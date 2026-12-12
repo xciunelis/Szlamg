@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Biada, biada! Zemsta Mirosława – Szlamowe Gry</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #14110e;
+      color: #f3e9dc;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+    }
+
+    .rotate-notice {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #14110e;
+      z-index: 999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      color: #f4a261;
+    }
+    .rotate-notice span { font-size: 48px; margin-bottom: 12px; display: block; }
+
+    @media (max-width: 768px) and (orientation: portrait) {
+      .rotate-notice { display: flex; }
+      .game-box { display: none; }
+    }
+
+    .game-box {
+      width: 100%;
+      max-width: 940px;
+      height: 100dvh;
+      max-height: 540px;
+      background: #1e1915;
+      border: 3px solid #6b4f3a;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #241d17, #16110d);
+      border-bottom: 2px solid #6b4f3a;
+      font-size: clamp(11px, 1.7vw, 13px);
+      font-weight: bold;
+      z-index: 2;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meter-bar {
+      width: 120px;
+      height: 13px;
+      background: #2b211a;
+      border: 1px solid #a98467;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e76f51, #d62828);
+      transition: width 0.15s ease-out, background 0.4s;
+    }
+
+    .meter-fill.love {
+      background: linear-gradient(90deg, #ff758f, #ff4d6d, #ffb3c1);
+    }
+
+    .pill {
+      background: #2b211a;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #6b4f3a;
+      white-space: nowrap;
+    }
+
+    .pill span { color: #f4a261; }
+
+    .mute-btn {
+      background: #2b211a;
+      color: #f4a261;
+      border: 1px solid #6b4f3a;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    canvas#parkCanvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* PRZYCISK AKCJI (DLA AKTU 2 I 3 ORAZ TELEFONU) */
+    .action-dock {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      z-index: 5;
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: linear-gradient(180deg, #f4a261, #e76f51);
+      color: #140c08;
+      border: 2px solid #fff3e6;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: clamp(12px, 1.9vw, 14px);
+      font-weight: 900;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 5px 18px rgba(231, 111, 81, 0.55);
+      transition: transform 0.08s;
+    }
+
+    .action-btn:active { transform: scale(0.95); }
+    .action-btn.love-btn {
+      background: linear-gradient(180deg, #ff8fa3, #ff4d6d);
+      color: #fff;
+      box-shadow: 0 5px 18px rgba(255, 77, 109, 0.55);
+    }
+
+    /* OVERLAY START / FINAŁ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 14, 11, 0.92);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      padding: 14px;
+    }
+
+    .modal {
+      background: radial-gradient(circle at top, #2e241c 0%, #1a1410 100%);
+      border: 2px solid #a98467;
+      border-radius: 14px;
+      padding: 20px 24px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.9);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(18px, 3vw, 24px);
+      color: #f4a261;
+    }
+
+    .quote {
+      font-style: italic;
+      font-size: clamp(11px, 1.6vw, 13px);
+      color: #e6ccb2;
+      background: rgba(15, 11, 8, 0.75);
+      padding: 9px 14px;
+      border-left: 3px solid #f4a261;
+      margin: 10px 0 14px 0;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .modal p {
+      font-size: clamp(12px, 1.8vw, 14px);
+      line-height: 1.45;
+      margin: 8px 0;
+    }
+
+    .btn {
+      margin-top: 10px;
+      background: linear-gradient(180deg, #f4a261, #e76f51);
+      color: #140c08;
+      border: none;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+
+<div class="rotate-notice">
+  <span>📱🔄</span>
+  <strong>OBRÓĆ TELEFON POZIOMO</strong>
+  <p style="color:#e6ccb2; font-size:14px;">Park i drzewo zemsty Mirosława najlepiej widać w poziomie.</p>
+</div>
+
+<div class="game-box">
+  <div class="hud">
+    <div class="hud-group">
+      <div class="bar-wrap">
+        <span id="meterLabel">💢 ZEMSTA:</span>
+        <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+      </div>
+      <div class="pill">AKT: <span id="actStat">1 / 4</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="pill" id="statusPill">Spacer po parku</div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+    </div>
+  </div>
+
+  <canvas id="parkCanvas" width="920" height="470"></canvas>
+
+  <div class="action-dock" id="actionDock" style="display: none;">
+    <button class="action-btn" id="mainActionBtn" onclick="triggerAction()">AKCJA</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modalBox">
+      <h1>🐦 BIADA, BIADA! (ZEMSTA MIROSŁAWA)</h1>
+      <div class="quote">
+        „Mirosław uważał, że ptaki uwzięły się na niego.<br>
+        Mirosław czuł się zaszczuty, opluty, obsrany.<br>
+        Mirosław poprzysiągł zemstę. Nadszedł czas! — zakrzyknął złowieszczo.”
+      </div>
+      <p>Przejdź przez 4 akty opowiadania Łukasza Inflacji: od spaceru pod ostrzałem wron, przez tabletkę przeczyszczającą na drzewie, aż po nieoczekiwane pojednanie.</p>
+      <p style="font-size:12px; color:#ddb892;">Sterowanie: <strong>A / D lub Strzałki</strong> (ruch/celowanie) + <strong>Spacja / przycisk akcji</strong></p>
+      <button class="btn" onclick="startGame()">WEJDŹ DO PARKU</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("parkCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // --- WEB AUDIO API: SZUM DRZEW + EFEKTY ---
+  let audioCtx = null;
+  let masterGain = null;
+  let windStarted = false;
+  let isMuted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(isMuted ? 0 : 1, audioCtx.currentTime, 0.05);
+    }
+  }
+
+  function startWindAmbient() {
+    try {
+      ensureAudio();
+      if (windStarted) return;
+      windStarted = true;
+
+      const bufferSize = audioCtx.sampleRate * 3;
+      const noiseBuf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const out = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) out[i] = Math.random() * 2 - 1;
+
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuf;
+      whiteNoise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(360, audioCtx.currentTime);
+      filter.Q.setValueAtTime(1.8, audioCtx.currentTime);
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.setValueAtTime(0.18, audioCtx.currentTime);
+      lfoGain.gain.setValueAtTime(140, audioCtx.currentTime);
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+
+      const windGain = audioCtx.createGain();
+      windGain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+
+      whiteNoise.connect(filter);
+      filter.connect(windGain);
+      windGain.connect(masterGain);
+
+      whiteNoise.start();
+      lfo.start();
+    } catch (e) {}
+  }
+
+  function playSound(freqStart, freqEnd, type = "sine", dur = 0.18, vol = 0.08) {
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch (e) {}
+  }
+
+  // --- STAN GRY I AKTY ---
+  // Akt 1: Spacer po parku (trafienia przez 2 wrony i 1 wróbla -> pasek zemsty)
+  // Akt 2: Przygotowania na drzewie (zanęta -> tabletka przeczyszczająca -> stado -> zsunąć spodnie)
+  // Akt 3: Ostrzał z gałęzi ("Biada biada!" - 5 strzałów, żaden nie trafia, ptaki wracają na gałąź)
+  // Akt 4: Spojrzenie z empatią -> przemiana w miłość -> finał zen
+
+  let running = false;
+  let act = 1;
+  let lastTime = 0;
+  let timeElapsed = 0;
+
+  // Akt 1 dane
+  const miroslaw = { x: 460, y: 375, speed: 270, hits: 0, stains: [] };
+  let act1Birds = [];
+  let birdDrops = [];
+
+  // Akt 2 dane
+  let prepStep = 0; // 0: zanęta, 1: tabletka, 2: czekanie/syczenie, 3: zsunąć spodnie
+  let gutBubble = 0;
+  let seedsOnGround = [];
+
+  // Akt 3 dane
+  let aimAngle = 0; // -0.7 do +0.7 rad
+  let shotsFired = 0;
+  const MAX_SHOTS = 5;
+  let miroShots = [];
+  let flockBirds = []; // 3 gawrony, 1 sroka, 1 gołąb
+  let flockLooping = false;
+  let loopProgress = 0;
+
+  // Akt 4 dane
+  let empathyProgress = 0;
+  let hearts = [];
+
+  // Efekty wspólne
+  let floatingShouts = [];
+  let leaves = [];
+  const keys = {};
+  let touchDir = 0;
+
+  window.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+    if (e.code === "Space" && running) {
+      e.preventDefault();
+      triggerAction();
+    }
+    if (e.key.toLowerCase() === "m") toggleMute();
+  });
+  window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+  // Sterowanie dotykowe po lewej stronie ekranu (ruch/celowanie)
+  canvas.addEventListener("touchstart", handleTouch, { passive: false });
+  canvas.addEventListener("touchmove", handleTouch, { passive: false });
+  canvas.addEventListener("touchend", () => touchDir = 0);
+  canvas.addEventListener("touchcancel", () => touchDir = 0);
+
+  function handleTouch(e) {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    if (!t) return;
+    const relX = (t.clientX - rect.left) / rect.width;
+    touchDir = relX < 0.35 ? -1 : (relX > 0.65 ? 1 : 0);
+  }
+
+  function addShout(text, x, y, color = "#f4a261", size = 24) {
+    floatingShouts.push({ text, x, y, vy: -35, life: 1.4, color, size });
+  }
+
+  function setMeter(pct, isLove = false) {
+    const fill = document.getElementById("meterFill");
+    const label = document.getElementById("meterLabel");
+    fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (isLove) {
+      fill.classList.add("love");
+      label.textContent = "❤️ MIŁOŚĆ:";
+    } else {
+      fill.classList.remove("love");
+      label.textContent = "💢 ZEMSTA:";
+    }
+  }
+
+  function startGame() {
+    startWindAmbient();
+    document.getElementById("overlay").style.display = "none";
+    running = true;
+    act = 1;
+    timeElapsed = 0;
+
+    miroslaw.x = 460;
+    miroslaw.hits = 0;
+    miroslaw.stains = [];
+    birdDrops = [];
+    floatingShouts = [];
+    hearts = [];
+
+    leaves = Array.from({ length: 22 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: -25 - Math.random() * 35,
+      vy: 18 + Math.random() * 25,
+      rot: Math.random() * Math.PI * 2,
+      color: Math.random() > 0.5 ? "#d4a373" : "#bc6c25"
+    }));
+
+    // 2 wrony i 1 wróbel z wiersza
+    act1Birds = [
+      { type: "wrona", x: 180, y: 85, vx: 195, dropTimer: 1.0 },
+      { type: "wrona", x: 720, y: 120, vx: -220, dropTimer: 1.7 },
+      { type: "wrobel", x: 450, y: 65, vx: 280, dropTimer: 0.7 }
+    ];
+
+    setMeter(0, false);
+    document.getElementById("actStat").textContent = "1 / 4";
+    document.getElementById("statusPill").textContent = "Daj się trafić 3 razy (2 wrony, 1 wróbel)";
+    document.getElementById("actionDock").style.display = "none";
+
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function enterAct2() {
+    act = 2;
+    prepStep = 0;
+    gutBubble = 0;
+    seedsOnGround = [];
+    document.getElementById("actStat").textContent = "2 / 4";
+    document.getElementById("statusPill").textContent = "Przygotowania na drzewie";
+
+    const dock = document.getElementById("actionDock");
+    const btn = document.getElementById("mainActionBtn");
+    dock.style.display = "flex";
+    btn.classList.remove("love-btn");
+    btn.textContent = "🌾 ROZSYP ZANĘTĘ POD DRZEWEM [SPACJA]";
+    addShout("NADSZEDŁ CZAS!", canvas.width / 2, 160, "#e76f51", 32);
+    playSound(180, 90, "sawtooth", 0.35, 0.09);
+  }
+
+  function enterAct3() {
+    act = 3;
+    aimAngle = 0;
+    shotsFired = 0;
+    miroShots = [];
+    flockLooping = false;
+    loopProgress = 0;
+
+    // 3 gawrony, 1 sroka, 1 gołąb
+    flockBirds = [
+      { type: "gawron", x: 240, y: 375, baseX: 240, offset: 0 },
+      { type: "gawron", x: 350, y: 382, baseX: 350, offset: 1.2 },
+      { type: "sroka",  x: 460, y: 372, baseX: 460, offset: 2.4 },
+      { type: "golab",  x: 570, y: 380, baseX: 570, offset: 3.6 },
+      { type: "gawron", x: 680, y: 374, baseX: 680, offset: 4.8 }
+    ];
+
+    document.getElementById("actStat").textContent = "3 / 4";
+    document.getElementById("statusPill").textContent = "Celuj (A/D) i strzelaj z gałęzi!";
+    const btn = document.getElementById("mainActionBtn");
+    btn.textContent = "💩 ZEMSTA Z CAŁEJ SIŁY! [SPACJA]";
+  }
+
+  function enterAct4() {
+    act = 4;
+    empathyProgress = 0;
+    document.getElementById("actStat").textContent = "4 / 4";
+    document.getElementById("statusPill").textContent = "Ptaki patrzą z empatią i troską...";
+    const btn = document.getElementById("mainActionBtn");
+    btn.classList.add("love-btn");
+    btn.textContent = "👁️ SPOJRZYJ IM W OCZY [SPACJA]";
+    addShout("Patrzyły mu w oczy. Bez gniewu, z empatią...", canvas.width / 2, 110, "#ffb3c1", 20);
+  }
+
+  function triggerAction() {
+    if (!running) return;
+
+    if (act === 2) {
+      const btn = document.getElementById("mainActionBtn");
+      if (prepStep === 0) {
+        // Rozsyp zanętę
+        for (let i = 0; i < 28; i++) {
+          seedsOnGround.push({
+            x: 220 + Math.random() * 480,
+            y: 412 + Math.random() * 16
+          });
+        }
+        prepStep = 1;
+        btn.textContent = "💊 ŁYKNIJ TABLETKĘ PRZECZYSZCZAJĄCĄ";
+        addShout("*syp, syp* — zanęta gotowa", 460, 290, "#e9c46a", 20);
+        playSound(520, 680, "triangle", 0.14);
+      } else if (prepStep === 1) {
+        // Tabletka przeczyszczająca
+        prepStep = 2;
+        gutBubble = 1;
+        btn.textContent = "😬 SYCZ PRZEZ ZĘBY: „ZOBACZYCIE JAK TO JEST...”";
+        addShout("*GULP!* Tabletka połknięta...", 460, 140, "#90be6d", 22);
+        playSound(140, 65, "sine", 0.45, 0.11);
+      } else if (prepStep === 2) {
+        // Syczenie i przylot ptaków
+        prepStep = 3;
+        btn.textContent = "👖 ZSUŃ SPODNIE I WYPNIJ SIĘ Z GAŁĘZI!";
+        addShout("„Zobaczycie jak to jest, zobaczycie!”", 460, 135, "#f4a261", 21);
+        playSound(220, 110, "sawtooth", 0.25, 0.08);
+      } else if (prepStep === 3) {
+        // Przejście do Aktu 3
+        addShout("BIADA!", 460, 120, "#e76f51", 34);
+        enterAct3();
+      }
+    } else if (act === 3) {
+      if (flockLooping || shotsFired >= MAX_SHOTS) return;
+      shotsFired++;
+      const startX = 460;
+      const startY = 175;
+      const speed = 420;
+      miroShots.push({
+        x: startX,
+        y: startY,
+        vx: Math.sin(aimAngle) * speed,
+        vy: Math.cos(aimAngle) * speed
+      });
+
+      addShout("BIADA, BIADA!", startX + (Math.random() - 0.5) * 120, startY - 25, "#e76f51", 28);
+      playSound(190, 55, "sawtooth", 0.28, 0.11);
+
+      if (shotsFired >= MAX_SHOTS) {
+        document.getElementById("mainActionBtn").textContent = "Nie trafił... Ptaki zataczają pętlę...";
+      }
+    } else if (act === 4) {
+      empathyProgress += 25;
+      setMeter(100 - empathyProgress, empathyProgress >= 50);
+      playSound(380 + empathyProgress * 3, 520 + empathyProgress * 3, "sine", 0.25, 0.07);
+
+      for (let i = 0; i < 6; i++) {
+        hearts.push({
+          x: 320 + Math.random() * 280,
+          y: 230 + Math.random() * 60,
+          vy: -40 - Math.random() * 40,
+          life: 1.5
+        });
+      }
+
+      if (empathyProgress === 25) {
+        addShout("One srały na niego z sympatii...", 460, 95, "#ffb3c1", 21);
+      } else if (empathyProgress === 50) {
+        addShout("...on na nie ze złości.", 460, 95, "#ffb3c1", 21);
+      } else if (empathyProgress === 75) {
+        addShout("Mirosław wybucha płaczem i rodzi się na nowo!", 460, 95, "#ffccd5", 20);
+      } else if (empathyProgress >= 100) {
+        finishGame();
+      }
+    }
+  }
+
+  function finishGame() {
+    running = false;
+    document.getElementById("actionDock").style.display = "none";
+    setMeter(100, true);
+
+    const overlay = document.getElementById("overlay");
+    const modal = document.getElementById("modalBox");
+    overlay.style.display = "flex";
+    modal.innerHTML = `
+      <h1 style="color:#ff8fa3;">❤️ MIŁOŚĆ JEST WSZĘDZIE</h1>
+      <div class="quote" style="border-left-color:#ff8fa3;">
+        „Ich guano było posłańcem uczucia, jego gówno – wyrazem przemocy.<br>
+        Mirosław przeszedł przemianę, urodził się na nowo. Kocha ptaki.<br>
+        Siedzą razem w parku, słuchają szumu drzew.<br>
+        Nikt już na nikogo nie sra. Miłość jest wszędzie.”
+      </div>
+      <p>Ukończyłeś wszystkie 4 akty opowiadania Łukasza Inflacji. Pokój i pojednanie zapanowały w parku.</p>
+      <button class="btn" onclick="startGame()">ZAGRAJ PONOWNIE</button>
+    `;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    timeElapsed += dt;
+
+    // Opadające liście
+    leaves.forEach(l => {
+      l.x += l.vx * dt;
+      l.y += l.vy * dt;
+      l.rot += dt * 2;
+      if (l.y > canvas.height + 10) { l.y = -10; l.x = Math.random() * canvas.width; }
+      if (l.x < -10) l.x = canvas.width + 10;
+    });
+
+    // Unoszące się okrzyki
+    floatingShouts = floatingShouts.filter(s => {
+      s.y += s.vy * dt;
+      s.life -= dt;
+      return s.life > 0;
+    });
+
+    // Serduszka w Akcie 4
+    hearts = hearts.filter(h => {
+      h.y += h.vy * dt;
+      h.life -= dt;
+      return h.life > 0;
+    });
+
+    if (act === 1) updateAct1(dt);
+    else if (act === 2) updateAct2(dt);
+    else if (act === 3) updateAct3(dt);
+
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function updateAct1(dt) {
+    let dir = touchDir;
+    if (keys["a"] || keys["arrowleft"]) dir = -1;
+    if (keys["d"] || keys["arrowright"]) dir = 1;
+
+    miroslaw.x = Math.max(60, Math.min(canvas.width - 60, miroslaw.x + dir * miroslaw.speed * dt));
+
+    // Ruch 2 wron i 1 wróbla
+    act1Birds.forEach(b => {
+      b.x += b.vx * dt;
+      if (b.x < 50 || b.x > canvas.width - 50) b.vx *= -1;
+
+      b.dropTimer -= dt;
+      if (b.dropTimer <= 0) {
+        // Celuje mniej więcej w stronę Mirosława
+        const lead = (miroslaw.x - b.x) * 0.25;
+        birdDrops.push({ x: b.x, y: b.y + 12, vx: lead, vy: 250 });
+        b.dropTimer = 0.85 + Math.random() * 0.8;
+      }
+    });
+
+    // Spadające „posłańce uczucia”
+    for (let i = birdDrops.length - 1; i >= 0; i--) {
+      const d = birdDrops[i];
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+
+      if (Math.hypot(d.x - miroslaw.x, d.y - (miroslaw.y - 25)) < 28) {
+        birdDrops.splice(i, 1);
+        miroslaw.hits++;
+        miroslaw.stains.push({ dx: (Math.random() - 0.5) * 20, dy: -35 + Math.random() * 25 });
+        setMeter((miroslaw.hits / 3) * 100, false);
+        addShout("BIADA!", miroslaw.x, miroslaw.y - 65, "#f4a261", 26);
+        playSound(300, 140, "triangle", 0.16);
+
+        if (miroslaw.hits >= 3) {
+          enterAct2();
+          return;
+        }
+        continue;
+      }
+
+      if (d.y > 425) birdDrops.splice(i, 1);
+    }
+  }
+
+  function updateAct2(dt) {
+    if (gutBubble > 0) gutBubble += dt * 4;
+  }
+
+  function updateAct3(dt) {
+    let dir = touchDir;
+    if (keys["a"] || keys["arrowleft"]) dir = -1;
+    if (keys["d"] || keys["arrowright"]) dir = 1;
+
+    aimAngle = Math.max(-0.75, Math.min(0.75, aimAngle + dir * 1.4 * dt));
+
+    // Ruch ptaków pod drzewem (zawsze robią unik przed pociskiem!)
+    if (!flockLooping) {
+      flockBirds.forEach(fb => {
+        fb.x = fb.baseX + Math.sin(timeElapsed * 2.2 + fb.offset) * 75;
+        // Odskok, gdy pocisk zbliża się do ptaka
+        miroShots.forEach(s => {
+          const dist = Math.hypot(s.x - fb.x, s.y - fb.y);
+          if (dist < 110) {
+            fb.baseX += (fb.x >= s.x ? 1 : -1) * 260 * dt;
+            fb.baseX = Math.max(130, Math.min(canvas.width - 130, fb.baseX));
+          }
+        });
+      });
+    } else {
+      // Zataczają pętlę i siadają na gałęzi naprzeciwko Mirosława
+      loopProgress += dt * 0.65;
+      flockBirds.forEach((fb, idx) => {
+        const targetX = 560 + idx * 42;
+        const targetY = 178 - (idx % 2) * 14;
+        const angle = loopProgress * Math.PI * 1.5;
+        fb.x = fb.x + (targetX - fb.x) * dt * 2.4 + Math.cos(angle) * 4;
+        fb.y = fb.y + (targetY - fb.y) * dt * 2.4 - Math.sin(angle) * 6;
+      });
+
+      if (loopProgress >= 2.2) {
+        enterAct4();
+        return;
+      }
+    }
+
+    // Lot pocisków Mirosława (żaden nie trafia!)
+    for (let i = miroShots.length - 1; i >= 0; i--) {
+      const s = miroShots[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+
+      if (s.y > 425) {
+        miroShots.splice(i, 1);
+        addShout("Pudło!", s.x, 405, "#ddb892", 18);
+
+        if (shotsFired >= MAX_SHOTS && miroShots.length === 0 && !flockLooping) {
+          flockLooping = true;
+          addShout("Nie trafił... Ptaki zataczają pętlę!", canvas.width / 2, 120, "#e9c46a", 22);
+        }
+      }
+    }
+  }
+
+  // --- RYSOWANIE SCEN ---
+  function drawParkBackground() {
+    // Jesienne niebo
+    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    if (act === 4) {
+      sky.addColorStop(0, "#3d2c3e");
+      sky.addColorStop(0.5, "#6d4c5b");
+      sky.addColorStop(1, "#2b211a");
+    } else {
+      sky.addColorStop(0, "#2b303a");
+      sky.addColorStop(0.55, "#4a4e58");
+      sky.addColorStop(1, "#241e18");
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Sylwetki drzew w tle
+    ctx.fillStyle = "rgba(25, 22, 18, 0.55)";
+    for (let i = 0; i < 7; i++) {
+      const tx = 70 + i * 140;
+      ctx.fillRect(tx - 10, 120, 20, 300);
+      ctx.beginPath();
+      ctx.arc(tx, 120, 65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Trawnik i alejka w parku
+    ctx.fillStyle = act === 4 ? "#384d2c" : "#2d3a24";
+    ctx.fillRect(0, 405, canvas.width, 65);
+    ctx.fillStyle = "#5c5346";
+    ctx.fillRect(0, 418, canvas.width, 52);
+
+    // Opadające liście
+    leaves.forEach(l => {
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.rotate(l.rot);
+      ctx.fillStyle = l.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawBird(x, y, type, facingRight = true, empathetic = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (!facingRight) ctx.scale(-1, 1);
+
+    const wingFlap = empathetic ? 0 : Math.sin(timeElapsed * 14) * 7;
+
+    if (type === "wrona" || type === "gawron") {
+      ctx.fillStyle = "#1b1d21";
+      ctx.beginPath(); ctx.ellipse(0, 0, 14, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(11, -5, 7, 0, Math.PI * 2); ctx.fill();
+      // Dziób
+      ctx.fillStyle = type === "gawron" ? "#adb5bd" : "#343a40";
+      ctx.beginPath(); ctx.moveTo(17, -6); ctx.lineTo(25, -4); ctx.lineTo(17, -2); ctx.fill();
+      // Skrzydło
+      ctx.fillStyle = "#2b2f36";
+      ctx.beginPath(); ctx.ellipse(-2, -2 - wingFlap * 0.4, 10, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (type === "sroka") {
+      ctx.fillStyle = "#1b1d21";
+      ctx.beginPath(); ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2); ctx.fill();
+      // Długi ogon sroki
+      ctx.fillRect(-24, -2, 14, 4);
+      // Biały brzuszek
+      ctx.fillStyle = "#f8f9fa";
+      ctx.beginPath(); ctx.ellipse(1, 3, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1b1d21";
+      ctx.beginPath(); ctx.arc(10, -5, 6.5, 0, Math.PI * 2); ctx.fill();
+    } else if (type === "golab") {
+      ctx.fillStyle = "#8d99ae";
+      ctx.beginPath(); ctx.ellipse(0, 0, 13, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -6, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e07a5f";
+      ctx.beginPath(); ctx.moveTo(16, -6); ctx.lineTo(21, -5); ctx.lineTo(16, -4); ctx.fill();
+    } else {
+      // Wróbel
+      ctx.fillStyle = "#7f5539";
+      ctx.beginPath(); ctx.ellipse(0, 0, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, -4, 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Oko (w Akcie 4 wielkie i pełne empatii)
+    ctx.fillStyle = empathetic ? "#ffccd5" : "#fff";
+    ctx.beginPath(); ctx.arc(12, -6, empathetic ? 3.2 : 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#111";
+    ctx.beginPath(); ctx.arc(12.5, -6, empathetic ? 1.8 : 1, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawMiroslawWalking() {
+    ctx.save();
+    ctx.translate(miroslaw.x, miroslaw.y);
+
+    // Nogi
+    ctx.strokeStyle = "#2b2d42";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-6, 15); ctx.lineTo(-8, 42);
+    ctx.moveTo(6, 15); ctx.lineTo(8, 42);
+    ctx.stroke();
+
+    // Płaszcz Mirosława
+    ctx.fillStyle = "#6c584c";
+    ctx.beginPath();
+    ctx.roundRect(-15, -22, 30, 40, 6);
+    ctx.fill();
+
+    // Głowa
+    ctx.fillStyle = "#ffddb3";
+    ctx.beginPath();
+    ctx.arc(0, -34, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Zmarszczone brwi (wkurzenie)
+    ctx.strokeStyle = "#222";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-7, -38); ctx.lineTo(-2, -35);
+    ctx.moveTo(7, -38); ctx.lineTo(2, -35);
+    ctx.stroke();
+
+    // Białe plamy po ptakach
+    ctx.fillStyle = "#f8f9fa";
+    miroslaw.stains.forEach(st => {
+      ctx.beginPath();
+      ctx.arc(st.dx, st.dy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  function drawBigTreeAndMiroslaw(pantsDown = false, cryingLove = false) {
+    // Potężny pień i konary drzewa w parku
+    ctx.fillStyle = "#3d2817";
+    ctx.fillRect(150, 80, 58, 345);
+
+    // Korona drzewa u góry
+    ctx.fillStyle = act === 4 ? "#4f772d" : "#3a5a40";
+    ctx.beginPath();
+    ctx.arc(210, 85, 110, 0, Math.PI * 2);
+    ctx.arc(360, 75, 95, 0, Math.PI * 2);
+    ctx.arc(540, 80, 105, 0, Math.PI * 2);
+    ctx.arc(690, 95, 90, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Główna gałąź pozioma (na wysokości y=185)
+    ctx.strokeStyle = "#4a321f";
+    ctx.lineWidth = 22;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(185, 195);
+    ctx.quadraticCurveTo(460, 175, 760, 185);
+    ctx.stroke();
+
+    // Zanęta rozsypana na ziemi
+    ctx.fillStyle = "#e9c46a";
+    seedsOnGround.forEach(s => {
+      ctx.fillRect(s.x, s.y, 4, 3);
+    });
+
+    // Mirosław na gałęzi (x=460, y=160)
+    ctx.save();
+    ctx.translate(460, 158);
+
+    // Korpus Mirosława na gałęzi
+    ctx.fillStyle = "#6c584c";
+    ctx.beginPath();
+    ctx.roundRect(-14, -18, 28, 32, 6);
+    ctx.fill();
+
+    // Zsunięte spodnie lub normalne spodnie
+    if (pantsDown) {
+      // Goły tyłek wystawiony do dołu (komiksowo-cenzuralnie)
+      ctx.fillStyle = "#ffddb3";
+      ctx.beginPath();
+      ctx.arc(-5, 15, 7, 0, Math.PI * 2);
+      ctx.arc(5, 15, 7, 0, Math.PI * 2);
+      ctx.fill();
+      // Spodnie zsunięte do kostek
+      ctx.fillStyle = "#2b2d42";
+      ctx.fillRect(-13, 22, 26, 10);
+    } else {
+      ctx.fillStyle = "#2b2d42";
+      ctx.fillRect(-12, 12, 24, 18);
+    }
+
+    // Głowa Mirosława
+    ctx.fillStyle = "#ffddb3";
+    ctx.beginPath();
+    ctx.arc(0, -30, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (cryingLove) {
+      // Łzy wzruszenia i uśmiech
+      ctx.fillStyle = "#90e0ef";
+      ctx.beginPath();
+      ctx.arc(-5, -26, 2.5, 0, Math.PI * 2);
+      ctx.arc(5, -26, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#d62828";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -26, 5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawParkBackground();
+
+    if (act === 1) {
+      drawMiroslawWalking();
+      act1Birds.forEach(b => drawBird(b.x, b.y, b.type, b.vx > 0, false));
+
+      ctx.fillStyle = "#ffffff";
+      birdDrops.forEach(d => {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (act === 2) {
+      drawBigTreeAndMiroslaw(false, false);
+    } else if (act === 3) {
+      drawBigTreeAndMiroslaw(true, false);
+
+      // Linia celownika z gałęzi
+      if (!flockLooping && shotsFired < MAX_SHOTS) {
+        ctx.save();
+        ctx.translate(460, 178);
+        ctx.strokeStyle = "rgba(244, 162, 97, 0.65)";
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.sin(aimAngle) * 210, Math.cos(aimAngle) * 210);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pociski Mirosława
+      ctx.fillStyle = "#6f4518";
+      miroShots.forEach(s => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Stado ptaków (3 gawrony, 1 sroka, 1 gołąb)
+      flockBirds.forEach(fb => {
+        drawBird(fb.x, fb.y, fb.type, fb.x < 460, flockLooping);
+      });
+    } else if (act === 4) {
+      drawBigTreeAndMiroslaw(false, true);
+
+      // Ptaki siedzące spokojnie na gałęzi naprzeciwko Mirosława
+      flockBirds.forEach((fb, idx) => {
+        drawBird(560 + idx * 42, 174 - (idx % 2) * 14, fb.type, false, true);
+      });
+
+      // Zbliżenie na pełne empatii oczy ptaków (w ramce na dole)
+      ctx.save();
+      ctx.fillStyle = "rgba(24, 18, 15, 0.88)";
+      ctx.strokeStyle = "#ff8fa3";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(210, 260, 500, 115, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffccd5";
+      ctx.font = "bold 14px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("„I patrzyły. Patrzyły mu w oczy. Bez gniewu, z empatią, z troską.”", 460, 286);
+
+      // Duże oczy ptaka patrzące z miłością
+      [-70, 70].forEach(ox => {
+        ctx.fillStyle = "#fff0f3";
+        ctx.beginPath(); ctx.arc(460 + ox, 328, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2b1d19";
+        ctx.beginPath(); ctx.arc(460 + ox, 328, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(460 + ox - 4, 324, 4, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      // Serduszka
+      ctx.font = "20px sans-serif";
+      hearts.forEach(h => {
+        ctx.globalAlpha = Math.max(0, h.life / 1.5);
+        ctx.fillText("❤️", h.x, h.y);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Unoszące się okrzyki („Biada, biada!”)
+    floatingShouts.forEach(s => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.life / 1.4);
+      ctx.font = `900 ${s.size}px 'Courier New', monospace`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#000";
+      ctx.fillText(s.text, s.x + 2, s.y + 2);
+      ctx.fillStyle = s.color;
+      ctx.fillText(s.text, s.x, s.y);
+      ctx.restore();
+    });
+  }
+</script>
+</body>
+</html>
