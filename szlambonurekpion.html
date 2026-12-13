@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Szlam-bo nurek (Pion) – Szlamowe Gry</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #040905;
+      color: #d8f3dc;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+    }
+
+    .game-box {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 860px;
+      background: #071209;
+      border: 3px solid #2d6a4f;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), inset 0 0 30px rgba(45, 106, 79, 0.25);
+      position: relative;
+    }
+
+    @media (max-width: 500px) {
+      .game-box {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        max-height: 100dvh;
+      }
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #0b1c0e, #061008);
+      border-bottom: 2px solid #2d6a4f;
+      font-size: clamp(10.5px, 2.8vw, 12.5px);
+      font-weight: bold;
+      z-index: 2;
+      gap: 4px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .beer-bar {
+      width: 76px;
+      height: 12px;
+      background: #142617;
+      border: 1px solid #52b788;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    .beer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #e67700, #fcc419, #fff3bf);
+      transition: width 0.08s linear;
+    }
+
+    .pill {
+      background: #102414;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid #2d6a4f;
+      white-space: nowrap;
+    }
+
+    .pill span { color: #80ed99; }
+
+    .mute-btn {
+      background: #102414;
+      color: #80ed99;
+      border: 1px solid #2d6a4f;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .mute-btn:hover { background: #19381f; }
+
+    /* Oryginalne kolory tabliczki FELLATIO na pasku po złapaniu */
+    .shield-banner {
+      position: absolute;
+      top: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #d4ccba;
+      border: 2px solid #244926;
+      color: #244926;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      display: none;
+      z-index: 3;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+      white-space: nowrap;
+    }
+
+    canvas#slimeCanvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* OVERLAY Z LEGENDĄ I EKRANEM KOŃCOWYM */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 11, 6, 0.94);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      background: radial-gradient(circle at top, #142c19 0%, #0b190e 100%);
+      border: 2px solid #52b788;
+      border-radius: 14px;
+      padding: 14px 14px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.9);
+      max-height: 96dvh;
+      overflow-y: auto;
+    }
+
+    .modal.compact {
+      padding: 22px 18px;
+    }
+
+    .modal h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(16px, 4.5vw, 20px);
+      color: #80ed99;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(128, 237, 153, 0.35);
+    }
+
+    .hero-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(6, 16, 8, 0.78);
+      border: 1px solid #2d6a4f;
+      border-left: 3px solid #80ed99;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .hero-preview {
+      width: 56px;
+      height: 68px;
+      background: #08140a;
+      border-radius: 6px;
+      border: 1px solid #1f422f;
+      flex-shrink: 0;
+    }
+
+    .poem-quote {
+      font-style: italic;
+      font-size: 11px;
+      color: #a3e4b7;
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .legend-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .legend-col {
+      background: rgba(7, 18, 9, 0.85);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid #234d37;
+    }
+
+    .legend-col.bad { border-color: #5c2b29; }
+
+    .legend-col h3 {
+      margin: 0 0 6px 0;
+      font-size: 11.5px;
+      letter-spacing: 0.5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .legend-col.good h3 { color: #80ed99; }
+    .legend-col.bad h3 { color: #ff8787; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    .legend-item:last-child { margin-bottom: 0; }
+
+    .legend-icon {
+      width: 44px;
+      height: 36px;
+      background: #061008;
+      border-radius: 7px;
+      border: 1px solid #1f422f;
+      flex-shrink: 0;
+    }
+
+    .legend-item strong { display: block; color: #fff; font-size: 11.5px; }
+    .legend-item span { color: #95b8a1; font-size: 10px; }
+
+    .controls-bar {
+      font-size: 11px;
+      color: #95d5b2;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #69db7c, #40c057);
+      color: #041006;
+      border: none;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(64, 192, 87, 0.4);
+      transition: transform 0.1s;
+    }
+
+    .btn:hover { background: #8ce99a; transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn.secondary {
+      background: #142c19;
+      color: #80ed99;
+      border: 2px solid #52b788;
+      box-shadow: none;
+    }
+    .btn.secondary:hover { background: #1c3d23; }
+  </style>
+</head>
+<body>
+
+<div class="game-box">
+  <div class="hud">
+    <div class="hud-group">
+      <div class="bar-wrap">
+        <span>🍺</span>
+        <div class="beer-bar"><div class="beer-fill" id="beerFill"></div></div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <div class="pill">GŁĘBIA: <span id="progressStat">0%</span></div>
+      <div class="pill">SZCZĘŚCIE: <span id="luckStat">0</span></div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Dźwięk (M)">🔊</button>
+    </div>
+  </div>
+
+  <div class="shield-banner" id="shieldPill">👏 FELLATIO: 5.0s</div>
+
+  <canvas id="slimeCanvas" width="460" height="780"></canvas>
+
+  <div class="overlay" id="overlay">
+    <!-- MODAL 1: LEGENDA / START -->
+    <div class="modal" id="startModal">
+      <h1>🤿 SZLAM-BO NUREK (GŁĘBINA)</h1>
+      <div class="hero-banner">
+        <canvas class="hero-preview" id="heroPreview" width="56" height="68"></canvas>
+        <p class="poem-quote">
+          Zanurzaj się głową w dół w szlamowy szyb, przesuwaj nurka w lewo i w prawo oraz czytaj wyryte wersami strofy ballady!
+        </p>
+      </div>
+
+      <div class="legend-stack">
+        <div class="legend-col good">
+          <h3>✅ ŁAP I ZBIERAJ:</h3>
+          <div class="legend-item">
+            <canvas class="legend-icon" data-icon="beer" width="44" height="36"></canvas>
+            <div>
+              <strong>Butelka Piwa Szlamowego</strong>
+              <span>Uzupełnia rurkę (+30%), żeby nie zabrakło tchu.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" data-icon="luck" width="44" height="36"></canvas>
+            <div>
+              <strong>Okruch Szczęścia</strong>
+              <span>+1 punkt szczęścia i mocniejsze światło latarki.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" data-icon="fellatio" width="44" height="36"></canvas>
+            <div>
+              <strong>Tabliczka „FELLATIO”</strong>
+              <span>Owacje i tarcza niszcząca przeszkody przez 5 sek.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend-col bad">
+          <h3>☠️ OMIJAJ W GŁĘBINACH:</h3>
+          <div class="legend-item">
+            <canvas class="legend-icon" data-icon="gruda" width="44" height="36"></canvas>
+            <div>
+              <strong>Dorodna Gruda</strong>
+              <span>Solidna konsystencja — natychmiast kończy nurkowanie.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" data-icon="ryba" width="44" height="36"></canvas>
+            <div>
+              <strong>Zmutowana Ryba</strong>
+              <span>Pływa zygzakiem na boki i drze rajstopy.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" data-icon="kapusta" width="44" height="36"></canvas>
+            <div>
+              <strong>Zgniły Płód Roli</strong>
+              <span>Toksyczna kapusta wirująca w szlamie.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        Ruch lewo/prawo: <strong>A / D, Strzałki</strong> lub <strong>przesuwanie palcem</strong>
+      </div>
+      <button class="btn" onclick="startGame()">ZANURKUJ GŁOWĄ W DÓŁ</button>
+    </div>
+
+    <!-- MODAL 2: KONIEC GRY / ZWYCIĘSTWO -->
+    <div class="modal compact" id="endModal" style="display: none;">
+      <h1 id="endTitle">🫧 WYNURZENIE AWARYJNE!</h1>
+      <p id="endReason" style="font-size:13.5px; color:#fff; font-weight:bold; margin: 10px 0;"></p>
+      <p id="endStats" style="font-size:12.5px; margin: 8px 0;"></p>
+      <div class="poem-quote" style="background: rgba(6,16,8,0.7); padding: 8px 10px; border-left: 3px solid #80ed99; margin: 10px 0; text-align: left;">
+        „I, żebyście to wiedzieli, jak je znajdzie, się podzieli.”
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="startGame()">⚡ ZAGRAJ OD RAZU</button>
+        <button class="btn secondary" onclick="showLegend()">📖 POKAŻ LEGENDĘ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("slimeCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // --- WERSY BALLADY WYRYTE PIONOWO NA ŚCIANIE JASKINI ---
+  const CAVE_VERSES = [
+    "★ BALLADA O SZLAM-BO NURKU ★",
+    "(Piotr Wielki)",
+    "",
+    "Wszyscy wznieśmy ręce w górę!",
+    "Oto idzie Szlam-bo nurek!",
+    "",
+    "Obszlamiony niesłychanie,",
+    "bo się właśnie taplał w Szlamie.",
+    "",
+    "W ustach tkwi mu z piwem rurka,",
+    "(standard to u Szlam-bo nurka).",
+    "",
+    "Kombinezon ma zrobiony",
+    "z sitka, rajstop i zasłony.",
+    "",
+    "Dzięki niemu – do kaduka –",
+    "może w Szlamie szczęścia szukać.",
+    "",
+    "I, żebyście to wiedzieli,",
+    "jak je znajdzie, się podzieli.",
+    "",
+    "★ GŁĘBIEJ W SZYBIE SZLAMU ★",
+    "",
+    "Wszyscy wznieśmy ręce w górę!",
+    "Oto idzie Szlam-bo nurek!",
+    "",
+    "Obszlamiony niesłychanie,",
+    "bo się właśnie taplał w Szlamie.",
+    "",
+    "W ustach tkwi mu z piwem rurka,",
+    "(standard to u Szlam-bo nurka).",
+    "",
+    "Kombinezon ma zrobiony",
+    "z sitka, rajstop i zasłony.",
+    "",
+    "Dzięki niemu – do kaduka –",
+    "może w Szlamie szczęścia szukać.",
+    "",
+    "I, żebyście to wiedzieli,",
+    "jak je znajdzie, się podzieli.",
+    "",
+    "★ DNO JASKINI — ZWYCIĘSTWO! ★"
+  ];
+
+  const VERSE_LINE_HEIGHT = 76;
+  let wallStartY = 0;
+  let wallTotalSpan = 3500;
+  let caveScrollY = 0;
+
+  // --- WEB AUDIO API: AMBIENT + EFEKTY + OKLASKI FELLATIO ---
+  let audioCtx = null;
+  let masterGain = null;
+  let ambientNodes = null;
+  let noiseBuffer = null;
+  let applauseTimer = 0;
+  let ambientChimeTimer = 0;
+  let isMuted = false;
+
+  const AMBIENT_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    if (!noiseBuffer) {
+      const length = audioCtx.sampleRate * 0.12;
+      noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(isMuted ? 0 : 1, audioCtx.currentTime, 0.05);
+    }
+  }
+
+  function startAmbientMusic() {
+    try {
+      ensureAudio();
+      if (ambientNodes) return;
+
+      const t = audioCtx.currentTime;
+      const ambGain = audioCtx.createGain();
+      ambGain.gain.setValueAtTime(0.001, t);
+      ambGain.gain.linearRampToValueAtTime(0.055, t + 2.0);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(320, t);
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(0.12, t);
+      lfoGain.gain.setValueAtTime(110, t);
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = "triangle";
+      osc1.frequency.setValueAtTime(65.41, t);
+
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(98.00, t);
+
+      const osc3 = audioCtx.createOscillator();
+      osc3.type = "sine";
+      osc3.frequency.setValueAtTime(130.81, t);
+      const osc3Gain = audioCtx.createGain();
+      osc3Gain.gain.setValueAtTime(0.35, t);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      osc3.connect(osc3Gain);
+      osc3Gain.connect(filter);
+
+      filter.connect(ambGain);
+      ambGain.connect(masterGain);
+
+      osc1.start();
+      osc2.start();
+      osc3.start();
+      lfo.start();
+
+      ambientNodes = { osc1, osc2, osc3, lfo, ambGain };
+    } catch (e) {}
+  }
+
+  function triggerAmbientChime() {
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const freq = AMBIENT_NOTES[Math.floor(Math.random() * AMBIENT_NOTES.length)];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.028, t + 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(t);
+      osc.stop(t + 3.5);
+    } catch (e) {}
+  }
+
+  function playTone(freq, type = "sine", duration = 0.14, vol = 0.08) {
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function triggerSingleClap(delay = 0) {
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime + delay;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(950 + Math.random() * 900, t);
+      filter.Q.setValueAtTime(1.4 + Math.random() * 1.2, t);
+
+      const gain = audioCtx.createGain();
+      const peak = 0.055 + Math.random() * 0.045;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      src.start(t);
+      src.stop(t + 0.08);
+    } catch (e) {}
+  }
+
+  function triggerCrowdClapBurst() {
+    const hands = 4 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < hands; i++) {
+      triggerSingleClap(Math.random() * 0.09);
+    }
+  }
+
+  // --- BUTELKA PIWA SZLAMOWEGO (DOKŁADNIE WG ZDJĘCIA: SMUKŁA SZYJKA + ETYKIETA SKŁAD BUTELEK) ---
+  function drawSlimeBeerBottle(c) {
+    c.save();
+
+    // Delikatna ciepła poświata wokół butelki w ciemnym szlamie
+    c.shadowColor = "rgba(255, 190, 90, 0.35)";
+    c.shadowBlur = 9;
+
+    // 1. Smukła brązowa butelka 0.5l z długą szyjką i kołnierzem u góry (bez kapsla, jak na zdjęciu)
+    const glassGrad = c.createLinearGradient(-9, 0, 9, 0);
+    glassGrad.addColorStop(0, "#261205");
+    glassGrad.addColorStop(0.32, "#4a2912");
+    glassGrad.addColorStop(0.7, "#331a09");
+    glassGrad.addColorStop(1, "#1c0d03");
+
+    c.fillStyle = glassGrad;
+    c.strokeStyle = "#140802";
+    c.lineWidth = 1.1;
+
+    c.beginPath();
+    // Szyjka i kołnierz u góry
+    c.moveTo(-2.6, -21);
+    c.lineTo(2.6, -21);
+    c.lineTo(3.1, -19.2);
+    c.lineTo(2.7, -18.2);
+    c.lineTo(3.4, -10.5);
+    // Łagodnie opadające ramiona butelki
+    c.bezierCurveTo(4.5, -6.5, 8.6, -4.5, 8.6, 1.5);
+    c.lineTo(8.4, 17.5);
+    c.quadraticCurveTo(8.4, 20.5, 5.5, 20.5);
+    c.lineTo(-5.5, 20.5);
+    c.quadraticCurveTo(-8.4, 20.5, -8.4, 17.5);
+    c.lineTo(-8.6, 1.5);
+    c.bezierCurveTo(-8.6, -4.5, -4.5, -6.5, -3.4, -10.5);
+    c.lineTo(-2.7, -18.2);
+    c.lineTo(-3.1, -19.2);
+    c.closePath();
+    c.fill();
+    c.shadowBlur = 0;
+    c.stroke();
+
+    // Pierścień szyjki
+    c.fillStyle = "#5c3417";
+    c.fillRect(-3.0, -20.2, 6.0, 1.4);
+
+    // Odbicie światła na brązowym szkle po lewej
+    c.fillStyle = "rgba(255, 224, 178, 0.28)";
+    c.beginPath();
+    c.moveTo(-2.0, -17.5);
+    c.lineTo(-1.1, -17.5);
+    c.lineTo(-1.6, -10.5);
+    c.quadraticCurveTo(-5.8, -5.0, -6.4, 1.5);
+    c.lineTo(-6.4, 17.5);
+    c.lineTo(-7.3, 17.5);
+    c.lineTo(-7.3, 1.5);
+    c.quadraticCurveTo(-6.8, -5.2, -2.4, -10.5);
+    c.closePath();
+    c.fill();
+
+    // 2. Owalna kraftowa etykieta PIWO SZLAMOWE (Skład Butelek)
+    c.save();
+    c.beginPath();
+    c.ellipse(0, 9.2, 7.3, 9.8, 0, 0, Math.PI * 2);
+    c.fillStyle = "#c88d55"; // ciepły kraftowy brąz
+    c.fill();
+    c.lineWidth = 0.8;
+    c.strokeStyle = "#3d220e";
+    c.stroke();
+    c.clip(); // przytnij wzór wewnątrz owalu etykiety
+
+    // Ciemnozielony łuk tła w górnej połowie etykiety
+    c.fillStyle = "#16291c";
+    c.beginPath();
+    c.arc(0, 8.8, 6.1, Math.PI, 0, false);
+    c.lineTo(6.1, 10.2);
+    c.lineTo(-6.1, 10.2);
+    c.closePath();
+    c.fill();
+
+    // Pomarańczowo-czerwony półksiężyc pod napisem "Skład Butelek"
+    c.fillStyle = "#d9532f";
+    c.beginPath();
+    c.arc(-0.3, 5.2, 2.2, 0.25 * Math.PI, 1.25 * Math.PI, false);
+    c.quadraticCurveTo(0.4, 6.1, 1.8, 5.6);
+    c.closePath();
+    c.fill();
+
+    // Pięć ognistych sylwetek butelek pośrodku etykiety
+    c.fillStyle = "#d96432";
+    const bottleXs = [-4.6, -2.4, 0, 2.4, 4.6];
+    const bottleHs = [3.6, 4.8, 5.2, 4.6, 3.8];
+    bottleXs.forEach((bx, idx) => {
+      const bh = bottleHs[idx];
+      c.fillRect(bx - 0.85, 11.2 - bh, 1.7, bh);
+      c.fillRect(bx - 0.35, 11.2 - bh - 1.3, 0.7, 1.3);
+    });
+
+    // Środkowa jasna butelka "21 lat!"
+    c.fillStyle = "#e3a869";
+    c.fillRect(-1.1, 6.3, 2.2, 4.8);
+    c.fillStyle = "#1c0e05";
+    c.fillRect(-0.5, 7.4, 1.0, 0.7);
+    c.fillRect(-0.5, 8.5, 1.0, 0.7);
+
+    // Wyrazisty ciemny napis "PIWO SZLAMOWE" w dolnej części etykiety
+    c.fillStyle = "#1a0d05";
+    c.font = "900 3.6px 'Arial Black', sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("PIWO", 0, 12.6);
+
+    c.font = "bold 2.0px Arial, sans-serif";
+    c.fillText("SZLAMOWE", 0, 14.8);
+
+    c.font = "bold 1.4px Arial, sans-serif";
+    c.fillText("SMAK ZOSTAJE", 0, 16.4);
+
+    c.restore();
+    c.restore();
+  }
+
+  // --- ORYGINALNA TABLICZKA FELLATIO ---
+  function drawFellatioPlaque(c, w, h) {
+    const x = -w / 2;
+    const y = -h / 2;
+
+    c.fillStyle = "#d4ccba";
+    c.fillRect(x, y, w, h);
+
+    c.strokeStyle = "#244926";
+    c.lineWidth = Math.max(1.5, h * 0.09);
+    c.strokeRect(x + 1, y + 1, w - 2, h - 2);
+
+    const green = "#244926";
+    c.fillStyle = green;
+    c.strokeStyle = green;
+
+    const padX = w * 0.05;
+    const topY = y + h * 0.17;
+    const letH = h * 0.66;
+    const textAreaW = w * 0.68;
+    const step = textAreaW / 8;
+    const sw = Math.max(1.5, step * 0.34);
+
+    // F
+    let lx = x + padX;
+    c.fillRect(lx, topY, sw, letH);
+    c.beginPath();
+    c.arc(lx + sw * 0.8, topY + letH * 0.25, letH * 0.25, -Math.PI * 0.5, Math.PI * 0.5);
+    c.fill();
+
+    // E
+    lx += step;
+    c.fillRect(lx, topY, sw, letH);
+    c.fillRect(lx, topY, step * 0.72, sw * 0.7);
+    c.fillRect(lx, topY + letH * 0.44, step * 0.62, sw * 0.65);
+    c.fillRect(lx, topY + letH - sw * 0.7, step * 0.72, sw * 0.7);
+
+    // L
+    lx += step;
+    c.fillRect(lx, topY, sw, letH);
+    c.fillRect(lx, topY + letH - sw * 0.7, step * 0.72, sw * 0.7);
+
+    // L
+    lx += step;
+    c.fillRect(lx, topY, sw, letH);
+    c.fillRect(lx, topY + letH - sw * 0.7, step * 0.72, sw * 0.7);
+
+    // A
+    lx += step;
+    c.beginPath();
+    c.roundRect(lx, topY, step * 0.82, letH, 2);
+    c.fill();
+    c.fillStyle = "#d4ccba";
+    c.beginPath();
+    c.arc(lx + step * 0.41, topY + letH * 0.26, step * 0.18, 0, Math.PI * 2);
+    c.fill();
+    c.fillRect(lx + step * 0.25, topY + letH * 0.52, step * 0.32, letH * 0.48);
+    c.fillStyle = green;
+
+    // T
+    lx += step;
+    c.fillRect(lx, topY, step * 0.86, sw * 0.75);
+    c.fillRect(lx + step * 0.26, topY, sw, letH);
+
+    // I
+    lx += step;
+    c.fillRect(lx + step * 0.18, topY, sw * 1.15, letH);
+
+    // O
+    lx += step * 0.85;
+    c.beginPath();
+    c.roundRect(lx, topY, step * 1.05, letH, 2.5);
+    c.fill();
+    c.fillStyle = "#d4ccba";
+    c.beginPath();
+    c.arc(lx + step * 0.52, topY + letH * 0.27, step * 0.23, 0, Math.PI * 2);
+    c.fill();
+
+    // Aniołek po prawej stronie
+    const ax = x + w * 0.86;
+    const ay = y + h * 0.52;
+    const s = h * 0.024;
+    c.strokeStyle = green;
+    c.lineWidth = Math.max(1, s * 1.1);
+    c.lineCap = "round";
+    c.lineJoin = "round";
+
+    c.beginPath();
+    c.arc(ax, ay - 9 * s, 4.2 * s, 0, Math.PI * 2);
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(ax - 1.5 * s, ay - 3 * s);
+    c.quadraticCurveTo(ax - 13 * s, ay - 14 * s, ax - 11 * s, ay - 2 * s);
+    c.quadraticCurveTo(ax - 7 * s, ay + 2 * s, ax - 1 * s, ay - 1 * s);
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(ax + 1.5 * s, ay - 3 * s);
+    c.quadraticCurveTo(ax + 13 * s, ay - 14 * s, ax + 11 * s, ay - 2 * s);
+    c.quadraticCurveTo(ax + 7 * s, ay + 2 * s, ax + 1 * s, ay - 1 * s);
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(ax - 4 * s, ay + 1 * s);
+    c.quadraticCurveTo(ax - 7 * s, ay + 9 * s, ax - 1 * s, ay + 11 * s);
+    c.moveTo(ax + 4 * s, ay + 1 * s);
+    c.quadraticCurveTo(ax + 7 * s, ay + 9 * s, ax + 1 * s, ay + 11 * s);
+    c.stroke();
+  }
+
+  // --- SZLAM-BO NUREK (OBRÓCONY GŁOWĄ W DÓŁ DO NURKOWANIA W PIONIE) ---
+  function drawDiverCharacter(c, phase, vx = 0, hasShield = false, beerRatio = 1) {
+    c.save();
+    c.rotate(Math.PI / 2 - vx * 0.00075);
+
+    if (hasShield) {
+      c.beginPath();
+      c.arc(0, 0, 34 + Math.sin(phase * 6) * 3, 0, Math.PI * 2);
+      c.strokeStyle = "#d4ccba";
+      c.lineWidth = 3;
+      c.stroke();
+
+      c.fillStyle = "rgba(212, 204, 186, 0.14)";
+      c.fill();
+    }
+
+    // Falująca zasłona / firanka
+    const wave1 = Math.sin(phase * 2.4) * 9;
+    const wave2 = Math.cos(phase * 2.1) * 7;
+    c.fillStyle = "rgba(232, 248, 236, 0.42)";
+    c.strokeStyle = "rgba(255, 255, 255, 0.65)";
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-4, -8);
+    c.bezierCurveTo(-20, -14 + wave1, -34, -4 - wave1, -46, 2 + wave2);
+    c.lineTo(-42, 12 + wave1);
+    c.bezierCurveTo(-28, 16 - wave2, -16, 11, -5, 8);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = "rgba(255, 135, 135, 0.65)";
+    c.beginPath();
+    c.arc(-22, 1 + wave1 * 0.4, 2.2, 0, Math.PI * 2);
+    c.arc(-33, 5 + wave2 * 0.5, 2.2, 0, Math.PI * 2);
+    c.fill();
+
+    // Nogi w rajstopach
+    const kick = Math.sin(phase * 4.5) * 6;
+    c.strokeStyle = "#2b8a3e";
+    c.lineWidth = 5.5;
+    c.lineCap = "round";
+
+    c.beginPath();
+    c.moveTo(-14, 5);
+    c.quadraticCurveTo(-24, 9 - kick * 0.5, -33, 12 - kick);
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(-13, 3);
+    c.quadraticCurveTo(-23, 2 + kick * 0.5, -32, 4 + kick);
+    c.stroke();
+
+    c.fillStyle = "#40c057";
+    c.beginPath();
+    c.ellipse(-34, 12 - kick, 4, 2.5, -0.3, 0, Math.PI * 2);
+    c.ellipse(-33, 4 + kick, 4, 2.5, 0.2, 0, Math.PI * 2);
+    c.fill();
+
+    // Korpus w rajstopach
+    c.fillStyle = "#2f9e44";
+    c.strokeStyle = "#1b4332";
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.ellipse(-2, 2, 16, 10, -0.08, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.strokeStyle = "rgba(178, 242, 187, 0.32)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-10, -5); c.lineTo(-4, 9);
+    c.moveTo(-3, -6); c.lineTo(3, 9);
+    c.moveTo(4, -5); c.lineTo(9, 7);
+    c.stroke();
+
+    c.fillStyle = "#fcc419";
+    c.fillRect(-7, 1, 5, 4);
+
+    // Ręka
+    const armWave = Math.cos(phase * 3.5) * 3;
+    c.strokeStyle = "#37b24d";
+    c.lineWidth = 4.5;
+    c.beginPath();
+    c.moveTo(2, 5);
+    c.quadraticCurveTo(10, 12 + armWave, 17, 10 + armWave);
+    c.stroke();
+
+    // Głowa + oko
+    c.fillStyle = "#ffec99";
+    c.beginPath();
+    c.arc(11, -2, 8.5, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = "#ffffff";
+    c.beginPath();
+    c.arc(15, -3, 2.8, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#111";
+    c.beginPath();
+    c.arc(16, -3, 1.4, 0, Math.PI * 2);
+    c.fill();
+
+    // Sitko kuchenne na głowie
+    c.save();
+    c.translate(10, -3);
+    c.rotate(-0.25);
+
+    c.strokeStyle = "#868e96";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-3, -10);
+    c.lineTo(-7, -20);
+    c.stroke();
+    c.strokeStyle = "#495057";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.arc(-8, -22, 2.5, 0, Math.PI * 2);
+    c.stroke();
+
+    c.fillStyle = "rgba(206, 212, 218, 0.72)";
+    c.beginPath();
+    c.arc(0, 0, 11.5, Math.PI * 0.92, Math.PI * 2.08);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = "rgba(52, 58, 64, 0.55)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-6, -9); c.lineTo(-6, 0);
+    c.moveTo(0, -11); c.lineTo(0, 0);
+    c.moveTo(6, -9); c.lineTo(6, 0);
+    c.moveTo(-10, -5); c.lineTo(10, -5);
+    c.stroke();
+
+    c.strokeStyle = "#adb5bd";
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(-12.5, 0);
+    c.lineTo(12.5, 0);
+    c.stroke();
+    c.restore();
+
+    // Rurka z piwem
+    c.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    c.lineWidth = 5;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(15, 3);
+    c.lineTo(24, 3);
+    c.lineTo(24, -18);
+    c.stroke();
+
+    c.strokeStyle = beerRatio > 0.25 ? "#fcc419" : "#ff6b6b";
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(15, 3);
+    c.lineTo(24, 3);
+    c.lineTo(24, -17);
+    c.stroke();
+
+    c.fillStyle = "#fff9db";
+    c.beginPath();
+    c.arc(24, -19, 3, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  // --- SPRITE'Y OBIEKTÓW ---
+  function drawEntitySprite(c, type, phase = 0) {
+    c.save();
+    if (type === "beer") {
+      drawSlimeBeerBottle(c);
+    } else if (type === "luck") {
+      const pulse = 1 + Math.sin(phase * 4) * 0.15;
+      const glow = c.createRadialGradient(0, 0, 2, 0, 0, 20 * pulse);
+      glow.addColorStop(0, "rgba(128, 237, 153, 0.95)");
+      glow.addColorStop(0.5, "rgba(82, 183, 136, 0.35)");
+      glow.addColorStop(1, "rgba(128, 237, 153, 0)");
+      c.fillStyle = glow;
+      c.beginPath();
+      c.arc(0, 0, 20 * pulse, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? 9 : 3.5;
+        const a = (i * Math.PI) / 4 + phase;
+        if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      c.closePath();
+      c.fill();
+    } else if (type === "fellatio") {
+      drawFellatioPlaque(c, 42, 17);
+    } else if (type === "gruda") {
+      c.fillStyle = "#5c4024";
+      c.beginPath();
+      c.arc(0, 0, 14, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#2b1d0e";
+      c.lineWidth = 2;
+      c.stroke();
+      c.fillStyle = "#3b2816";
+      c.beginPath();
+      c.arc(-5, -4, 4.5, 0, Math.PI * 2);
+      c.arc(5, 4, 3.5, 0, Math.PI * 2);
+      c.arc(3, -6, 2.5, 0, Math.PI * 2);
+      c.fill();
+    } else if (type === "ryba") {
+      c.fillStyle = "#845ef7";
+      c.beginPath();
+      c.ellipse(-2, 0, 13, 8, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#be4bdb";
+      c.beginPath();
+      c.moveTo(9, 0);
+      c.lineTo(17, -7);
+      c.lineTo(14, 0);
+      c.lineTo(17, 7);
+      c.closePath();
+      c.fill();
+      c.fillStyle = "#ffe066";
+      c.beginPath();
+      c.arc(-9, -2, 2.2, 0, Math.PI * 2);
+      c.arc(-5, -4, 2.2, 0, Math.PI * 2);
+      c.arc(-8, 3, 2.2, 0, Math.PI * 2);
+      c.fill();
+    } else if (type === "kapusta") {
+      c.rotate(phase);
+      c.fillStyle = "#667827";
+      c.beginPath();
+      c.arc(0, 0, 13, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#3b4713";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(0, 0, 9, 0.3, 4.2);
+      c.stroke();
+      c.beginPath();
+      c.arc(2, -1, 5, 1.5, 5.5);
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function renderLegendIcons() {
+    const heroCanvas = document.getElementById("heroPreview");
+    if (heroCanvas) {
+      const hc = heroCanvas.getContext("2d");
+      hc.clearRect(0, 0, 56, 68);
+      hc.save();
+      hc.translate(28, 38);
+      hc.scale(0.84, 0.84);
+      drawDiverCharacter(hc, 0.6, 0, false, 1);
+      hc.restore();
+    }
+
+    document.querySelectorAll(".legend-icon").forEach(ic => {
+      const c = ic.getContext("2d");
+      c.clearRect(0, 0, 44, 36);
+      c.save();
+      c.translate(22, 18);
+      if (ic.dataset.icon === "beer") c.scale(0.78, 0.78);
+      drawEntitySprite(c, ic.dataset.icon, 0.4);
+      c.restore();
+    });
+  }
+
+  // --- NAWIGACJA MODALI ---
+  const overlay = document.getElementById("overlay");
+  const startModal = document.getElementById("startModal");
+  const endModal = document.getElementById("endModal");
+
+  function showLegend() {
+    endModal.style.display = "none";
+    startModal.style.display = "block";
+    overlay.style.display = "flex";
+    renderLegendIcons();
+  }
+
+  // --- STAN GRY ---
+  let running = false;
+  let lastTime = 0;
+  let luck = 0;
+  let beer = 100;
+  let lightBoost = 0;
+  let shieldTimer = 0;
+  let shakeTimer = 0;
+  let wavePhase = 0;
+
+  const diver = {
+    x: 230,
+    y: 135,
+    vx: 0,
+    r: 18,
+    accel: 1250,
+    drag: 0.88
+  };
+
+  const keys = {};
+  const touchCtrl = { active: false, id: null, lastX: 0 };
+
+  let hazards = [];
+  let items = [];
+  let bubbles = [];
+  let particles = [];
+  let bgMotes = [];
+
+  window.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+    if (e.key.toLowerCase() === "m") toggleMute();
+  });
+  window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+  function getCanvasX(touch) {
+    const rect = canvas.getBoundingClientRect();
+    return (touch.clientX - rect.left) * (canvas.width / rect.width);
+  }
+
+  canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if (touchCtrl.active) return;
+    const t = e.changedTouches[0];
+    touchCtrl.active = true;
+    touchCtrl.id = t.identifier;
+    touchCtrl.lastX = getCanvasX(t);
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (!touchCtrl.active) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === touchCtrl.id) {
+        const curX = getCanvasX(t);
+        const deltaX = curX - touchCtrl.lastX;
+        touchCtrl.lastX = curX;
+        diver.x += deltaX * 1.15;
+        diver.vx = deltaX * 28;
+      }
+    }
+  }, { passive: false });
+
+  function stopTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === touchCtrl.id) {
+        touchCtrl.active = false;
+        touchCtrl.id = null;
+      }
+    }
+  }
+  canvas.addEventListener("touchend", stopTouch);
+  canvas.addEventListener("touchcancel", stopTouch);
+
+  function spawnBurst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 120;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.55,
+        color
+      });
+    }
+  }
+
+  function startGame() {
+    startAmbientMusic();
+    ambientChimeTimer = 1.5;
+
+    overlay.style.display = "none";
+    startModal.style.display = "none";
+    endModal.style.display = "none";
+
+    running = true;
+    luck = 0;
+    beer = 100;
+    lightBoost = 0;
+    shieldTimer = 0;
+    applauseTimer = 0;
+    shakeTimer = 0;
+    caveScrollY = 0;
+
+    diver.x = canvas.width / 2;
+    diver.y = 135;
+    diver.vx = 0;
+    touchCtrl.active = false;
+
+    wallStartY = canvas.height + 60;
+    wallTotalSpan = CAVE_VERSES.length * VERSE_LINE_HEIGHT + canvas.height + 120;
+
+    hazards = [];
+    items = [];
+    particles = [];
+
+    bubbles = Array.from({ length: 34 }, () => ({
+      x: 34 + Math.random() * (canvas.width - 68),
+      y: Math.random() * canvas.height,
+      r: 2 + Math.random() * 4,
+      spd: 75 + Math.random() * 90
+    }));
+
+    bgMotes = Array.from({ length: 42 }, () => ({
+      x: 34 + Math.random() * (canvas.width - 68),
+      y: Math.random() * canvas.height,
+      size: 1.5 + Math.random() * 2.5,
+      spdFactor: 0.35 + Math.random() * 0.45
+    }));
+
+    for (let i = 0; i < 4; i++) spawnItem(360 + i * 175);
+    for (let i = 0; i < 4; i++) spawnHazard(480 + i * 210);
+
+    playTone(260, "triangle", 0.2, 0.08);
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function spawnItem(yPos = canvas.height + 35) {
+    const roll = Math.random();
+    let type = "beer";
+    if (roll > 0.87) type = "fellatio";
+    else if (roll > 0.48) type = "luck";
+
+    items.push({
+      x: 48 + Math.random() * (canvas.width - 96),
+      y: yPos,
+      r: type === "fellatio" ? 21 : 17,
+      type,
+      bob: Math.random() * Math.PI * 2
+    });
+  }
+
+  function spawnHazard(yPos = canvas.height + 40) {
+    const types = ["gruda", "ryba", "kapusta"];
+    const type = types[Math.floor(Math.random() * types.length)];
+    hazards.push({
+      x: 52 + Math.random() * (canvas.width - 104),
+      y: yPos,
+      r: type === "gruda" ? 20 + Math.random() * 7 : 16,
+      type,
+      speedMult: type === "ryba" ? 1.28 : 1.0,
+      wobble: Math.random() * Math.PI * 2
+    });
+  }
+
+  function finishGame(won, reason) {
+    running = false;
+    shieldTimer = 0;
+    document.getElementById("shieldPill").style.display = "none";
+
+    if (won) {
+      playTone(523, "triangle", 0.25, 0.1);
+      setTimeout(() => playTone(659, "triangle", 0.35, 0.1), 140);
+      triggerCrowdClapBurst();
+      document.getElementById("endTitle").textContent = "🏆 DNO JASKINI — WYNURZENIE ZWYCIĘZCY!";
+      document.getElementById("endTitle").style.color = "#80ed99";
+    } else {
+      playTone(120, "sawtooth", 0.35, 0.12);
+      document.getElementById("endTitle").textContent = "🫧 WYNURZENIE AWARYJNE!";
+      document.getElementById("endTitle").style.color = "#ff8787";
+    }
+
+    const pct = Math.min(100, Math.round(((canvas.height + 60 - wallStartY) / wallTotalSpan) * 100));
+    document.getElementById("endReason").textContent = reason;
+    document.getElementById("endStats").innerHTML =
+      `Zanurzono na <strong>${pct}%</strong> głębi • Zebrane okruchy szczęścia: <strong>${luck}</strong>`;
+
+    startModal.style.display = "none";
+    endModal.style.display = "block";
+    overlay.style.display = "flex";
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    wavePhase += dt * 2.8;
+    beer -= dt * 5.2;
+    if (lightBoost > 0) lightBoost -= dt;
+    if (shakeTimer > 0) shakeTimer -= dt;
+
+    ambientChimeTimer -= dt;
+    if (ambientChimeTimer <= 0) {
+      triggerAmbientChime();
+      ambientChimeTimer = 2.6 + Math.random() * 2.8;
+    }
+
+    const wallSpeed = 52;
+    wallStartY -= wallSpeed * dt;
+    caveScrollY += wallSpeed * dt;
+
+    const traveled = (canvas.height + 60) - wallStartY;
+    const progressPct = Math.max(0, Math.min(100, Math.round((traveled / wallTotalSpan) * 100)));
+    document.getElementById("progressStat").textContent = `${progressPct}%`;
+
+    if (traveled >= wallTotalSpan) {
+      finishGame(true, "Zanurzyłeś się aż do ostatniego wersu ballady i wracasz ze skarbem!");
+      return;
+    }
+
+    if (shieldTimer > 0) {
+      shieldTimer -= dt;
+      applauseTimer -= dt;
+      if (applauseTimer <= 0) {
+        triggerCrowdClapBurst();
+        applauseTimer = 0.11 + Math.random() * 0.05;
+      }
+      document.getElementById("shieldPill").style.display = "block";
+      document.getElementById("shieldPill").textContent = `👏 FELLATIO: ${shieldTimer.toFixed(1)}s`;
+    } else {
+      document.getElementById("shieldPill").style.display = "none";
+    }
+
+    const diveSpeed = 200 + progressPct * 1.65;
+
+    if (beer <= 0) {
+      beer = 0;
+      updateHud();
+      finishGame(false, "Skończyło się piwo w rurce! Kombinezon z rajstop nie wytrzymał ciśnienia.");
+      return;
+    }
+
+    let ix = 0;
+    if (keys["a"] || keys["arrowleft"]) ix -= 1;
+    if (keys["d"] || keys["arrowright"]) ix += 1;
+
+    if (!touchCtrl.active) {
+      diver.vx = (diver.vx + ix * diver.accel * dt) * diver.drag;
+      diver.x += diver.vx * dt;
+    } else {
+      diver.vx *= 0.8;
+    }
+
+    const leftWall = 34;
+    const rightWall = canvas.width - 34;
+    diver.x = Math.max(leftWall + diver.r, Math.min(rightWall - diver.r, diver.x));
+
+    if (Math.random() < 0.35) {
+      bubbles.push({ x: diver.x + 18, y: diver.y + 20, r: 2 + Math.random() * 2.5, spd: 110 });
+    }
+    bubbles.forEach(b => {
+      b.y -= (b.spd + diveSpeed * 0.35) * dt;
+      if (b.y < -10) {
+        b.y = canvas.height + 10;
+        b.x = leftWall + Math.random() * (rightWall - leftWall);
+      }
+    });
+
+    bgMotes.forEach(m => {
+      m.y -= diveSpeed * m.spdFactor * dt;
+      if (m.y < -5) {
+        m.y = canvas.height + 5;
+        m.x = leftWall + Math.random() * (rightWall - leftWall);
+      }
+    });
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.bob += dt * 4;
+      it.y -= diveSpeed * dt;
+      it.x += Math.sin(it.bob) * 18 * dt;
+
+      if (Math.hypot(diver.x - it.x, diver.y - it.y) < diver.r + it.r) {
+        if (it.type === "beer") {
+          beer = Math.min(100, beer + 30);
+          spawnBurst(it.x, it.y, "#fcc419", 14);
+          playTone(440, "sine", 0.14);
+        } else if (it.type === "luck") {
+          luck++;
+          lightBoost = 4.5;
+          spawnBurst(it.x, it.y, "#80ed99", 16);
+          playTone(620, "triangle", 0.16);
+        } else {
+          shieldTimer = 5.0;
+          applauseTimer = 0;
+          triggerCrowdClapBurst();
+          spawnBurst(it.x, it.y, "#d4ccba", 22);
+          playTone(520, "square", 0.22);
+        }
+        items.splice(i, 1);
+        spawnItem();
+        continue;
+      }
+
+      if (it.y < -40) {
+        items.splice(i, 1);
+        spawnItem();
+      }
+    }
+
+    for (let i = hazards.length - 1; i >= 0; i--) {
+      const h = hazards[i];
+      h.wobble += dt * 4.2;
+      h.y -= diveSpeed * h.speedMult * dt;
+      if (h.type === "ryba") {
+        h.x += Math.sin(h.wobble) * 68 * dt;
+        h.x = Math.max(leftWall + h.r, Math.min(rightWall - h.r, h.x));
+      }
+
+      if (Math.hypot(diver.x - h.x, diver.y - h.y) < diver.r + h.r - 4) {
+        if (shieldTimer > 0) {
+          luck++;
+          shakeTimer = 0.18;
+          spawnBurst(h.x, h.y, "#d4ccba", 18);
+          playTone(340, "triangle", 0.12);
+          hazards.splice(i, 1);
+          spawnHazard();
+          continue;
+        } else {
+          const msg = h.type === "gruda"
+            ? "Uderzyłeś sitkiem w dorodną grudę solidnej konsystencji!"
+            : h.type === "ryba"
+            ? "Zmutowana ryba z głębin podarła Ci rajstopy!"
+            : "Zaplątałeś się w zgniłe płody roli!";
+          finishGame(false, msg);
+          return;
+        }
+      }
+
+      if (h.y < -50) {
+        hazards.splice(i, 1);
+        spawnHazard();
+      }
+    }
+
+    particles = particles.filter(pt => {
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      return pt.life > 0;
+    });
+
+    updateHud();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function updateHud() {
+    document.getElementById("beerFill").style.width = `${beer}%`;
+    document.getElementById("luckStat").textContent = luck;
+  }
+
+  function drawVerticalCaveWalls() {
+    const ribSpacing = 150;
+    const offset = caveScrollY % ribSpacing;
+    ctx.strokeStyle = "rgba(27, 67, 50, 0.25)";
+    ctx.lineWidth = 4;
+    for (let y = -offset; y < canvas.height + ribSpacing; y += ribSpacing) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.quadraticCurveTo(canvas.width * 0.35, y + 24, canvas.width * 0.65, y - 14);
+      ctx.quadraticCurveTo(canvas.width * 0.85, y + 18, canvas.width, y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#040c06";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let y = 0; y <= canvas.height + 40; y += 40) {
+      const worldY = y + caveScrollY;
+      const x = 22 + Math.sin(worldY * 0.015) * 8 + Math.cos(worldY * 0.038) * 4;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(0, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#1b4332";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#040c06";
+    ctx.beginPath();
+    ctx.moveTo(canvas.width, 0);
+    for (let y = 0; y <= canvas.height + 40; y += 40) {
+      const worldY = y + caveScrollY;
+      const x = canvas.width - (22 + Math.cos(worldY * 0.014) * 8 + Math.sin(worldY * 0.042) * 4);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#1b4332";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function draw() {
+    ctx.save();
+    if (shakeTimer > 0) {
+      ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    }
+
+    // Głębsze, ciemniejsze tło dla wyraźnego kontrastu napisów w jaskini
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    bgGrad.addColorStop(0, "#0a1f0e");
+    bgGrad.addColorStop(0.5, "#051208");
+    bgGrad.addColorStop(1, "#020703");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    drawVerticalCaveWalls();
+
+    // --- WERSY BALLADY NA ŚCIANIE JASKINI O WYSOKIM KONTRAŚCIE ---
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let i = 0; i < CAVE_VERSES.length; i++) {
+      const line = CAVE_VERSES[i];
+      if (!line) continue;
+      const ly = wallStartY + i * VERSE_LINE_HEIGHT;
+      if (ly < -50 || ly > canvas.height + 50) continue;
+
+      const isHeader = line.startsWith("★") || line.startsWith("(");
+      ctx.font = isHeader ? "bold 18px 'Courier New', monospace" : "bold 20px 'Courier New', monospace";
+
+      // Mocny, głęboki cień wyryty w ciemnej skale
+      ctx.fillStyle = "rgba(0, 3, 1, 0.96)";
+      ctx.fillText(line, canvas.width / 2 + 2.5, ly + 2.5);
+
+      // Jasny, wysokokontrastowy napis wyryty w szlamowej skale
+      ctx.fillStyle = isHeader ? "rgba(185, 252, 204, 0.90)" : "rgba(163, 240, 185, 0.78)";
+      ctx.fillText(line, canvas.width / 2, ly);
+
+      // Subtelny jaśniejszy kontur poprawiający ostrość liter
+      ctx.strokeStyle = "rgba(216, 243, 220, 0.25)";
+      ctx.lineWidth = 0.7;
+      ctx.strokeText(line, canvas.width / 2, ly);
+    }
+    ctx.restore();
+
+    // Drobinki zawiesiny
+    ctx.fillStyle = "rgba(149, 213, 178, 0.14)";
+    bgMotes.forEach(m => {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Bąbelki
+    ctx.strokeStyle = "rgba(183, 228, 199, 0.45)";
+    ctx.lineWidth = 1;
+    bubbles.forEach(b => {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Bonusy (z lekkim powiększeniem butelki Piwa Szlamowego, by etykieta była dobrze widoczna)
+    items.forEach(it => {
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      if (it.type === "beer") ctx.scale(1.18, 1.18);
+      drawEntitySprite(ctx, it.type, it.bob);
+      ctx.restore();
+    });
+
+    // Przeszkody
+    hazards.forEach(h => {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      const scale = h.r / 15;
+      ctx.scale(scale, scale);
+      drawEntitySprite(ctx, h.type, h.wobble);
+      ctx.restore();
+    });
+
+    // Szlam-bo nurek płynący głową w dół
+    ctx.save();
+    ctx.translate(diver.x, diver.y);
+    drawDiverCharacter(ctx, wavePhase, diver.vx, shieldTimer > 0, beer / 100);
+    ctx.restore();
+
+    // Cząsteczki
+    particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life / 0.55);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Snop latarki skierowany w dół przed nurkiem (łagodniejsza winieta, by tekst nie ginął w mroku)
+    const lightRadius = lightBoost > 0 ? 440 : 340;
+    const darkness = ctx.createRadialGradient(diver.x, diver.y + 110, 95, diver.x, diver.y + 110, lightRadius);
+    darkness.addColorStop(0, "rgba(4, 12, 6, 0)");
+    darkness.addColorStop(1, "rgba(2, 7, 3, 0.62)");
+    ctx.fillStyle = darkness;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.restore();
+  }
+
+  renderLegendIcons();
+</script>
+</body>
+</html>
