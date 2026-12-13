@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pobawmy się w walec! – Szlamowe Gry</title>
+  <title>Ballada o Szlam-bo nurku – Szlamowe Gry</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -15,8 +15,8 @@
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #140e1a;
-      color: #f8f0fc;
+      background: #040905;
+      color: #d8f3dc;
       font-family: 'Courier New', Courier, monospace;
       display: flex;
       justify-content: center;
@@ -28,14 +28,14 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: #140e1a;
+      background: #040905;
       z-index: 999;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 24px;
-      color: #ffd43b;
+      color: #74c69d;
     }
     .rotate-notice span { font-size: 48px; margin-bottom: 12px; display: block; }
 
@@ -49,13 +49,13 @@
       max-width: 940px;
       height: 100dvh;
       max-height: 540px;
-      background: #1e1526;
-      border: 3px solid #f59f00;
+      background: #071209;
+      border: 3px solid #2d6a4f;
       border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), 0 0 30px rgba(64, 145, 108, 0.15);
       position: relative;
       touch-action: none;
     }
@@ -65,8 +65,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 14px;
-      background: #150e1c;
-      border-bottom: 2px solid #5f3dc4;
+      background: linear-gradient(180deg, #0b1c0e, #050d07);
+      border-bottom: 2px solid #2d6a4f;
       font-size: clamp(11px, 1.7vw, 13px);
       font-weight: bold;
       z-index: 2;
@@ -79,42 +79,43 @@
       gap: 8px;
     }
 
-    .pill {
-      background: #261b33;
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid #7048e8;
-      white-space: nowrap;
-    }
-
-    .pill span { color: #ffd43b; }
-
-    .stamina-wrap {
+    .beer-wrap {
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .stamina-bar {
-      width: 105px;
-      height: 12px;
-      background: #2b1d38;
-      border: 1px solid #ffd43b;
+    .beer-bar {
+      width: 110px;
+      height: 13px;
+      background: #142417;
+      border: 1px solid #52b788;
       border-radius: 6px;
       overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
     }
 
-    .stamina-fill {
+    .beer-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ff6b6b, #fcc419, #51cf66);
-      transition: width 0.08s linear;
+      background: linear-gradient(90deg, #e09f3e, #ffd166, #fff3b0);
+      transition: width 0.1s linear;
     }
 
+    .pill {
+      background: #0f2414;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #2d6a4f;
+      white-space: nowrap;
+    }
+
+    .pill span { color: #74c69d; }
+
     .mute-btn {
-      background: #261b33;
-      color: #ffd43b;
-      border: 1px solid #7048e8;
+      background: #0f2414;
+      color: #74c69d;
+      border: 1px solid #2d6a4f;
       border-radius: 6px;
       padding: 4px 8px;
       font-family: inherit;
@@ -123,7 +124,26 @@
       cursor: pointer;
     }
 
-    canvas#walecCanvas {
+    .fellatio-badge {
+      display: none;
+      background: #d4ccba;
+      color: #244926;
+      border: 2px solid #244926;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      animation: pulseBadge 0.45s infinite alternate;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(212, 204, 186, 0.5);
+    }
+
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    canvas#slimeCanvas {
       flex: 1;
       width: 100%;
       height: 100%;
@@ -131,114 +151,151 @@
       touch-action: none;
     }
 
-    /* PRZYCISKI STEROWANIA NA DOLE (KOMPUTER + TELEFON) */
-    .touch-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      background: #150e1c;
-      border-top: 2px solid #3b2654;
-      z-index: 3;
-    }
-
-    .ctrl-btn {
-      flex: 1;
-      padding: 11px 14px;
-      font-family: inherit;
-      font-size: clamp(13px, 2vw, 15px);
-      font-weight: 900;
-      border-radius: 9px;
-      border: 2px solid #ffd43b;
-      background: linear-gradient(180deg, #5f3dc4, #3b2282);
-      color: #fff;
-      cursor: pointer;
-      text-align: center;
-      box-shadow: 0 3px 0 #1f1147;
-    }
-
-    .ctrl-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #1f1147;
-    }
-
-    .ctrl-btn.action-btn {
-      flex: 1.6;
-      background: linear-gradient(180deg, #f59f00, #d97706);
-      color: #140e1a;
-      border-color: #fff3bf;
-      box-shadow: 0 3px 0 #78350f;
-    }
-
+    /* OVERLAY START (LEGENDA) + KONIEC GRY */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(16, 10, 22, 0.94);
+      background: rgba(4, 10, 6, 0.93);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 10;
-      padding: 14px;
+      padding: 12px;
     }
 
     .modal {
-      background: radial-gradient(circle at top, #2c1e3b 0%, #170f21 100%);
-      border: 2px solid #f59f00;
+      background: radial-gradient(circle at top, #0f2615 0%, #071209 100%);
+      border: 2px solid #40916c;
       border-radius: 14px;
-      padding: 18px 22px;
-      max-width: 660px;
+      padding: 16px 20px;
+      max-width: 780px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 15px 45px rgba(0,0,0,0.9), inset 0 0 25px rgba(64, 145, 108, 0.15);
+    }
+
+    .hero-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 4px;
     }
 
     .modal h1 {
-      margin: 0 0 8px 0;
+      margin: 0;
       font-size: clamp(18px, 3vw, 24px);
-      color: #ffd43b;
+      color: #74c69d;
+      text-shadow: 0 2px 10px rgba(116, 198, 157, 0.35);
     }
 
     .quote {
       font-style: italic;
-      font-size: 12px;
-      color: #e5dbff;
-      background: rgba(10, 6, 15, 0.7);
-      padding: 8px 12px;
-      border-left: 3px solid #f59f00;
-      margin: 8px auto 12px auto;
-      text-align: left;
-      line-height: 1.4;
+      font-size: clamp(11px, 1.5vw, 12px);
+      color: #95d5b2;
+      background: rgba(5, 14, 7, 0.7);
+      padding: 6px 12px;
+      border-left: 3px solid #52b788;
+      margin: 6px auto 12px auto;
+      max-width: 640px;
+      line-height: 1.35;
     }
 
-    .phases-list {
+    /* LEGENDA OBIEKTÓW */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
       text-align: left;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #f3f0ff;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid #4c336b;
-      border-radius: 10px;
-      padding: 10px 14px;
       margin-bottom: 12px;
     }
 
-    .phases-list div { margin-bottom: 6px; }
-    .phases-list div:last-child { margin-bottom: 0; }
+    .legend-col {
+      background: rgba(9, 23, 13, 0.85);
+      border: 1px solid #2d6a4f;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .legend-col.bad { border-color: #9e2a2b; }
+
+    .legend-col h3 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(255,255,255,0.15);
+    }
+
+    .legend-col.good h3 { color: #80ed99; }
+    .legend-col.bad h3 { color: #ff758f; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+
+    .legend-item:last-child { margin-bottom: 0; }
+
+    .legend-icon {
+      width: 48px;
+      height: 36px;
+      background: #040b06;
+      border: 1px solid #1b4332;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .legend-item strong { color: #fff; display: block; font-size: 12px; }
+    .legend-item span { color: #b7e4c7; }
+
+    .controls-tip {
+      font-size: 12px;
+      color: #b7e4c7;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
 
     .btn {
-      background: linear-gradient(180deg, #fcc419, #f59f00);
-      color: #140e1a;
+      background: linear-gradient(180deg, #52b788, #2d6a4f);
+      color: #030a05;
       border: none;
       padding: 11px 24px;
       font-family: inherit;
       font-size: 15px;
-      font-weight: 900;
+      font-weight: bold;
       border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(245, 159, 0, 0.4);
+      box-shadow: 0 4px 15px rgba(82, 183, 136, 0.35);
+      transition: transform 0.1s, filter 0.15s;
     }
-    .btn:hover { filter: brightness(1.08); }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      background: #102a17;
+      color: #95d5b2;
+      border: 2px solid #40916c;
+      padding: 9px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: #183d22; }
   </style>
 </head>
 <body>
@@ -246,393 +303,1042 @@
 <div class="rotate-notice">
   <span>📱🔄</span>
   <strong>OBRÓĆ TELEFON POZIOMO</strong>
-  <p style="color:#e5dbff; font-size:14px;">Duży tapczan i sypialnia rodziców wymagają szerokiego ekranu.</p>
+  <p style="color:#95d5b2; font-size:14px;">Jaskinię Szlamu najlepiej przemierzać w poziomie.</p>
 </div>
 
 <div class="game-box">
   <div class="hud">
     <div class="hud-group">
-      <div class="pill">SYN: <span id="livesStat">❤️❤️❤️</span></div>
-      <div class="pill">FAZA: <span id="phaseStat">1/3 UNIKI</span></div>
+      <div class="beer-wrap">
+        <span>🍺 PIWO:</span>
+        <div class="beer-bar"><div class="beer-fill" id="beerFill"></div></div>
+      </div>
+      <div class="pill">BALLADA: <span id="progressStat">0%</span></div>
+      <div class="pill">SZCZĘŚCIE: <span id="luckStat">0</span></div>
     </div>
     <div class="hud-group">
-      <div class="stamina-wrap">
-        <span id="barLabel">💨 TCHU TATY:</span>
-        <div class="stamina-bar"><div class="stamina-fill" id="staminaFill"></div></div>
-      </div>
-      <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+      <div class="fellatio-badge" id="fellatioBadge">👏 FELLATIO!</div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Dźwięk (M)">🔊</button>
     </div>
   </div>
 
-  <canvas id="walecCanvas" width="920" height="420"></canvas>
+  <canvas id="slimeCanvas" width="920" height="470"></canvas>
 
-  <div class="touch-controls">
-    <button class="ctrl-btn" id="leftBtn">◀ LEWO</button>
-    <button class="ctrl-btn action-btn" id="actionBtn">⬆️ SKOK (SPACJA)</button>
-    <button class="ctrl-btn" id="rightBtn">PRAWO ▶</button>
-  </div>
-
+  <!-- EKRAN 1: LEGENDA PRZED GRĄ -->
   <div class="overlay" id="overlay">
-    <div class="modal" id="modalContent">
-      <h1>🛏️ POBAWMY SIĘ W WALEC!</h1>
+    <div class="modal" id="startModal">
+      <div class="hero-header">
+        <canvas class="legend-icon" id="iconHero" width="48" height="36"></canvas>
+        <h1>🤿 BALLADA O SZLAM-BO NURKU</h1>
+      </div>
       <div class="quote">
-        „W sypialni rodziców, na dużym tapczanie, synek ze swym tatą w taką bawią się zabawę: Pobawmy się w walec! Tata puszcza bąka — znak to wyraźny, że walec włączył silnik...” — Szlam 56
+        „Przepłyń szlamową jaskinię do końca wyrytej na ścianie ballady Piotra Wielkiego — rozświetlaj wersy latarką i zbieraj okruchy szczęścia!”
       </div>
-      <div class="phases-list">
-        <div><strong>1. Stary Walec (Uniki):</strong> Masz <strong>3 życia (❤️❤️❤️)</strong>. Przeskakuj nad Tatą turlającym się po tapczanie — uważaj, gdy krzyknie <strong>„TURBO!”</strong> i przyspieszy!</div>
-        <div><strong>2. Mały Walec (Kontratak):</strong> Gdy Tata się zasapie, zmieniasz się w Mały Walec. Klikaj szybko <strong>TOCZYĆ!</strong>, by zepchnąć stawiającego się Ojca ze skraju łóżka.</div>
-        <div><strong>3. Konik do Wesołego Miasteczka:</strong> Gdy Tata spadnie z łóżka na podłogę, zamienia się w <strong>Konika</strong> — wskakujesz na niego i jedziecie do wesołego miasteczka!</div>
+
+      <div class="legend-grid">
+        <div class="legend-col good">
+          <h3>✅ ŁAP I ZBIERAJ</h3>
+          <div class="legend-item">
+            <canvas class="legend-icon" id="iconBeer" width="48" height="36"></canvas>
+            <div>
+              <strong>Piwo Szlamowe ze Składu</strong>
+              <span>Uzupełnia poziom piwa w rurce (+35%) i daje +25 pkt.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" id="iconLuck" width="48" height="36"></canvas>
+            <div>
+              <strong>Okruch Szczęścia</strong>
+              <span>Powiększa zasięg latarki w jaskini i dodaje +100 pkt.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" id="iconTab" width="48" height="36"></canvas>
+            <div>
+              <strong>Tabliczka „FELLATIO”</strong>
+              <span>5 sek. oklasków i nieśmiertelności — rozbija przeszkody!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend-col bad">
+          <h3>☠️ OMIJAJ W GŁĘBINACH</h3>
+          <div class="legend-item">
+            <canvas class="legend-icon" id="iconLump" width="48" height="36"></canvas>
+            <div>
+              <strong>Dorodna Gruda</strong>
+              <span>Solidna konsystencja — natychmiast kończy nurkowanie.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" id="iconFish" width="48" height="36"></canvas>
+            <div>
+              <strong>Zmutowana Trójoka Ryba</strong>
+              <span>Pływa zygzakiem w ciemnościach — unikaj zderzenia!</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <canvas class="legend-icon" id="iconCrop" width="48" height="36"></canvas>
+            <div>
+              <strong>Zgniłe Płody Roli</strong>
+              <span>Toksyczne resztki unoszące się w zawiesinie.</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <button class="btn" onclick="startGame()">WEJDŹ NA TAPCZAN</button>
+
+      <div class="controls-tip">
+        Sterowanie: <strong>WASD / Strzałki</strong> (komputer) lub <strong>dotyk i przeciągnięcie palcem</strong> (telefon poziomo)
+      </div>
+      <button class="btn" onclick="startGame()">ZANURKUJ W JASKINIĘ</button>
+    </div>
+
+    <!-- EKRAN 2: KONIEC GRY / ZWYCIĘSTWO -->
+    <div class="modal" id="endModal" style="display: none; max-width: 560px;">
+      <h1 id="endTitle">💀 KONIEC NURKOWANIA</h1>
+      <p id="endReason" style="font-size: 15px; margin: 14px 0 8px 0;"></p>
+      <p id="endStats" style="color: #95d5b2; font-size: 14px; margin-bottom: 18px;"></p>
+      <div class="btn-row">
+        <button class="btn" onclick="startGame()">⚡ ZAGRAJ OD RAZU</button>
+        <button class="btn-secondary" onclick="showLegend()">📖 POKAŻ LEGENDĘ</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  const canvas = document.getElementById("walecCanvas");
+  const canvas = document.getElementById("slimeCanvas");
   const ctx = canvas.getContext("2d");
-  const overlay = document.getElementById("overlay");
-  const modalContent = document.getElementById("modalContent");
-  const actionBtn = document.getElementById("actionBtn");
 
-  // Blokada przewijania ekranu na telefonie
+  const overlay = document.getElementById("overlay");
+  const startModal = document.getElementById("startModal");
+  const endModal = document.getElementById("endModal");
+
+  // --- BLOKADA PRZEWIJANIA NA TELEFONIE ---
   document.addEventListener("touchmove", e => {
-    if (overlay.style.display === "none") e.preventDefault();
+    if (overlay.style.display === "none") {
+      e.preventDefault();
+    }
   }, { passive: false });
 
-  // --- DŹWIĘKI (WEB AUDIO API) ---
+  // --- PEŁNY TEKST BALLADY WYRYTY NA ŚCIANIE JASKINI ---
+  const BALLAD_LINES = [
+    "BALLADA O SZLAM-BO NURKU (Piotr Wielki)",
+    "Pływa nurek w szlamie gęstym, nie przeszkadza mu to wcale,",
+    "Kombinuje w kombinezonie, co z sitka, rajstop jest i z zasłony.",
+    "Rurka w ustach mu nie pęka, jest w niej piwo ze Składowej,",
+    "Z tej piwnicy pod sklepieniem, bo Składowa jest pod ziemią.",
+    "Pływa nurek, czegoś szuka — w szlamie szuka sobie szczęścia,",
+    "Omijając różne rzeczy, z których wiele to są grudy.",
+    "Nie ma w szlamie żadnej wody, tylko same takie grudy —",
+    "W większości całkiem dorodne, o solidnej konsystencji.",
+    "Ryby pływają zmutowane i zgniłe płody roli —",
+    "Wszystko się w tym szlamie miesza — on od tego ma swój strój.",
+    "Długo będzie nurek szukał, lecz w końcu znajdzie szczęście,",
+    "I, żebyście to wiedzieli, jak je znajdzie, się podzieli.   — KONIEC BALLADY —"
+  ];
+  const BALLAD_TEXT = "       " + BALLAD_LINES.join("     ✦     ") + "       ";
+
+  // --- SYNTETYZATOR DŹWIĘKÓW + MUZYKA AMBIENTOWA (WEB AUDIO API) ---
   let audioCtx = null;
+  let masterGain = null;
+  let applauseTimer = null;
+  let ambientStarted = false;
+  let chimeInterval = null;
   let isMuted = false;
 
   function ensureAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
   }
 
   function toggleMute() {
     isMuted = !isMuted;
     document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(isMuted ? 0 : 1, audioCtx.currentTime, 0.05);
+    }
   }
 
-  function playFartEngine(turbo = false) {
-    if (isMuted) return;
+  function startAmbientMusic() {
     try {
       ensureAudio();
-      const t = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(turbo ? 135 : 95, t);
-      osc.frequency.exponentialRampToValueAtTime(turbo ? 62 : 44, t + 0.35);
-      gain.gain.setValueAtTime(0.11, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.37);
+      if (ambientStarted) return;
+      ambientStarted = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(320, audioCtx.currentTime);
+
+      const padGain = audioCtx.createGain();
+      padGain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+
+      filter.connect(padGain);
+      padGain.connect(masterGain);
+
+      const freqs = [65.41, 98.00, 146.83];
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+        osc.detune.setValueAtTime((idx - 1) * 6, audioCtx.currentTime);
+        osc.connect(filter);
+        osc.start();
+      });
+
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+      chimeInterval = setInterval(() => {
+        if (!running || isMuted) return;
+        const note = scale[Math.floor(Math.random() * scale.length)];
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(note, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.022, t + 0.4);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 3.3);
+      }, 2800);
     } catch (e) {}
   }
 
-  function playBoing(freq = 320) {
-    if (isMuted) return;
+  function playTone(freq, type = "sine", duration = 0.15, vol = 0.06) {
     try {
       ensureAudio();
-      const t = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, t);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.9, t + 0.16);
-      gain.gain.setValueAtTime(0.09, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.18);
+      gain.connect(masterGain);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
     } catch (e) {}
   }
 
-  function playHit() {
-    if (isMuted) return;
+  function playSingleClap() {
     try {
       ensureAudio();
-      const t = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.022));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(950 + Math.random() * 750, audioCtx.currentTime);
+      filter.Q.setValueAtTime(1.4, audioCtx.currentTime);
+
       const gain = audioCtx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(160, t);
-      osc.frequency.exponentialRampToValueAtTime(55, t + 0.25);
-      gain.gain.setValueAtTime(0.11, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.27);
+      gain.gain.setValueAtTime(0.09 + Math.random() * 0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      noise.start();
     } catch (e) {}
   }
 
-  // --- WYMIARY TAPCZANU NA ŚRODKU SYPIALNI ---
-  // Po lewej (0..180) i prawej (740..920) jest podłoga z miejscem na lądowanie i konika!
-  const BED = {
-    x: 180,
-    w: 560,
-    topY: 285,
-    h: 72
-  };
-  const FLOOR_Y = 365;
+  function startApplause() {
+    stopApplause();
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => { if (fellatioTimer > 0 && running) playSingleClap(); }, i * 35);
+    }
+    applauseTimer = setInterval(() => {
+      if (!running || fellatioTimer <= 0) {
+        stopApplause();
+        return;
+      }
+      playSingleClap();
+      if (Math.random() > 0.35) {
+        setTimeout(() => { if (fellatioTimer > 0 && running) playSingleClap(); }, 30 + Math.random() * 45);
+      }
+    }, 95);
+  }
 
-  // --- STAN GRY ---
+  function stopApplause() {
+    if (applauseTimer) {
+      clearInterval(applauseTimer);
+      applauseTimer = null;
+    }
+  }
+
+  // --- RYSOWANIE SZLAM-BO NURKA ---
+  function drawDiverSprite(c, x, y, time, tiltAngle = 0, hasShield = false) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(tiltAngle);
+
+    if (hasShield) {
+      c.beginPath();
+      c.arc(0, 0, 42 + Math.sin(time * 12) * 3, 0, Math.PI * 2);
+      c.fillStyle = "rgba(212, 204, 186, 0.24)";
+      c.fill();
+      c.lineWidth = 2.5;
+      c.strokeStyle = "#d4ccba";
+      c.stroke();
+    }
+
+    const wave = Math.sin(time * 8) * 5;
+    c.beginPath();
+    c.moveTo(-6, -12);
+    c.bezierCurveTo(-24, -22 + wave, -38, -14 - wave, -52, -18 + wave * 1.4);
+    c.lineTo(-48, 16 - wave);
+    c.bezierCurveTo(-32, 10 + wave, -18, 15 - wave, -4, 10);
+    c.closePath();
+    c.fillStyle = "rgba(183, 110, 121, 0.72)";
+    c.fill();
+    c.strokeStyle = "#e5989b";
+    c.lineWidth = 1.2;
+    c.stroke();
+
+    c.fillStyle = "#ffb4a2";
+    [-38, -28, -18].forEach((fx, i) => {
+      c.beginPath();
+      c.arc(fx, -4 + (i % 2) * 8 + wave * 0.4, 2.2, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    const kick = Math.sin(time * 10) * 6;
+    c.strokeStyle = "#2d6a4f";
+    c.lineWidth = 6.5;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(-16, 4);
+    c.lineTo(-34, 11 + kick);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-16, -2);
+    c.lineTo(-35, -7 - kick);
+    c.stroke();
+
+    c.fillStyle = "#1b4332";
+    c.beginPath();
+    c.ellipse(-36, 12 + kick, 7, 3.5, 0.2, 0, Math.PI * 2);
+    c.ellipse(-37, -8 - kick, 7, 3.5, -0.2, 0, Math.PI * 2);
+    c.fill();
+
+    c.beginPath();
+    c.ellipse(-2, 1, 19, 11.5, 0, 0, Math.PI * 2);
+    c.fillStyle = "#40916c";
+    c.fill();
+    c.lineWidth = 1.8;
+    c.strokeStyle = "#95d5b2";
+    c.stroke();
+
+    c.strokeStyle = "rgba(27, 67, 50, 0.55)";
+    c.lineWidth = 1;
+    for (let gx = -14; gx <= 10; gx += 6) {
+      c.beginPath();
+      c.moveTo(gx, -8);
+      c.lineTo(gx - 3, 9);
+      c.stroke();
+    }
+    c.fillStyle = "#e9c46a";
+    c.fillRect(-10, -4, 6, 5);
+    c.fillStyle = "#e76f51";
+    c.fillRect(0, 3, 5, 5);
+
+    const armWave = Math.cos(time * 8) * 4;
+    c.strokeStyle = "#52b788";
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(4, 6);
+    c.quadraticCurveTo(10, 15, 18, 12 + armWave);
+    c.stroke();
+
+    c.beginPath();
+    c.arc(16, -1, 10.5, 0, Math.PI * 2);
+    c.fillStyle = "#f4cba8";
+    c.fill();
+
+    c.fillStyle = "#111";
+    c.beginPath();
+    c.arc(21, -2, 2.2, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#fff";
+    c.beginPath();
+    c.arc(21.7, -2.7, 0.8, 0, Math.PI * 2);
+    c.fill();
+
+    c.save();
+    c.translate(15, -3);
+    c.rotate(-0.22);
+
+    c.strokeStyle = "#ced4da";
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.moveTo(-8, -8);
+    c.lineTo(-16, -17);
+    c.stroke();
+    c.beginPath();
+    c.arc(-17, -18, 2.5, 0, Math.PI * 2);
+    c.stroke();
+
+    c.beginPath();
+    c.arc(0, -1, 11.5, Math.PI, 0, false);
+    c.fillStyle = "#adb5bd";
+    c.fill();
+    c.strokeStyle = "#495057";
+    c.lineWidth = 1.2;
+    c.stroke();
+
+    c.strokeStyle = "#6c757d";
+    c.lineWidth = 0.8;
+    for (let sx = -8; sx <= 8; sx += 4) {
+      c.beginPath();
+      c.moveTo(sx, -11);
+      c.lineTo(sx, -1);
+      c.stroke();
+    }
+    c.beginPath();
+    c.moveTo(-10, -6);
+    c.lineTo(10, -6);
+    c.stroke();
+
+    c.fillStyle = "#e9ecef";
+    c.fillRect(-13.5, -2.5, 27, 3.2);
+    c.restore();
+
+    c.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(22, 4);
+    c.quadraticCurveTo(32, 4, 34, -14);
+    c.stroke();
+
+    c.strokeStyle = "#ffd166";
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.moveTo(23, 4);
+    c.quadraticCurveTo(32, 4, 34, -11);
+    c.stroke();
+
+    c.fillStyle = "#fff";
+    c.beginPath();
+    c.arc(34, -15, 2.8, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  // --- RYSOWANIE BUTELKI PIWA SZLAMOWEGO ---
+  function drawBeerSprite(c, x, y, time, scale = 1) {
+    c.save();
+    c.translate(x, y + Math.sin(time * 4 + x) * 3);
+    c.rotate(Math.sin(time * 2.5 + x) * 0.14);
+    c.scale(scale, scale);
+
+    c.shadowColor = "rgba(255, 209, 102, 0.45)";
+    c.shadowBlur = 10;
+
+    c.beginPath();
+    c.moveTo(-3.2, -20);
+    c.lineTo(3.2, -20);
+    c.lineTo(4.0, -7);
+    c.quadraticCurveTo(8.5, -3, 8.5, 4);
+    c.lineTo(8.5, 16);
+    c.quadraticCurveTo(8.5, 19, 5.5, 19);
+    c.lineTo(-5.5, 19);
+    c.quadraticCurveTo(-8.5, 19, -8.5, 16);
+    c.lineTo(-8.5, 4);
+    c.quadraticCurveTo(-8.5, -3, -4.0, -7);
+    c.closePath();
+
+    const glassGrad = c.createLinearGradient(-8.5, 0, 8.5, 0);
+    glassGrad.addColorStop(0, "#2b1206");
+    glassGrad.addColorStop(0.35, "#5c2a0e");
+    glassGrad.addColorStop(0.7, "#3b1908");
+    glassGrad.addColorStop(1, "#1e0c03");
+    c.fillStyle = glassGrad;
+    c.fill();
+
+    c.shadowBlur = 0;
+    c.lineWidth = 1;
+    c.strokeStyle = "#8c4a27";
+    c.stroke();
+
+    c.fillStyle = "rgba(255, 225, 175, 0.28)";
+    c.beginPath();
+    c.roundRect(-6.2, 0, 2.2, 15, 1);
+    c.fill();
+    c.beginPath();
+    c.roundRect(-2.6, -16, 1.3, 8, 1);
+    c.fill();
+
+    c.fillStyle = "#140802";
+    c.fillRect(-3.6, -21.5, 7.2, 2.5);
+    c.fillStyle = "#a67c52";
+    c.fillRect(-3.2, -21, 6.4, 1);
+
+    c.fillStyle = "#e6d2b5";
+    c.strokeStyle = "#4a2e16";
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.ellipse(0, 8, 6.6, 8.2, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = "#2d1a0b";
+    c.beginPath();
+    c.arc(0, 6.2, 2.8, 0.15 * Math.PI, 0.85 * Math.PI);
+    c.fill();
+
+    c.fillStyle = "#3b2313";
+    c.fillRect(-2.4, 9.5, 1.3, 3.2);
+    c.fillRect(-0.6, 9.0, 1.3, 3.7);
+    c.fillRect(1.2, 9.5, 1.3, 3.2);
+
+    c.fillStyle = "#1f1209";
+    c.font = "bold 2.8px sans-serif";
+    c.textAlign = "center";
+    c.fillText("PIWO", 0, 3.6);
+    c.fillText("SZLAMOWE", 0, 14.3);
+
+    c.restore();
+  }
+
+  function drawLuckSprite(c, x, y, time, scale = 1) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    const pulse = 1 + Math.sin(time * 7 + x) * 0.14;
+    c.scale(pulse, pulse);
+
+    c.shadowColor = "#80ed99";
+    c.shadowBlur = 14;
+    c.fillStyle = "#c7f9cc";
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? 12 : 4.5;
+      const a = (i * Math.PI) / 4 + time * 1.5;
+      if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawTabSprite(c, x, y, time, scale = 1) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(Math.sin(time * 3 + x) * 0.08);
+    c.scale(scale, scale);
+
+    c.fillStyle = "#d4ccba";
+    c.fillRect(-34, -14, 68, 28);
+    c.strokeStyle = "#244926";
+    c.lineWidth = 2.2;
+    c.strokeRect(-32, -12, 64, 24);
+
+    c.fillStyle = "#244926";
+    c.font = "900 9.5px 'Arial Black', Impact, sans-serif";
+    c.textAlign = "left";
+    c.textBaseline = "middle";
+    c.fillText("FELLATI", -29, 0.5);
+
+    c.beginPath();
+    c.arc(-11.5, 1.5, 1.4, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillRect(10.5, -4, 5.5, 8);
+    c.fillStyle = "#d4ccba";
+    c.beginPath();
+    c.arc(13.25, 0, 1.5, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = "#244926";
+    c.beginPath();
+    c.ellipse(22, -2, 3.5, 2.2, -0.4, 0, Math.PI * 2);
+    c.ellipse(27, -2, 3.5, 2.2, 0.4, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.arc(24.5, -5.5, 2.2, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.ellipse(24.5, 2, 3, 4.5, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  function drawLumpSprite(c, x, y, r, rot = 0) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.fillStyle = "#432818";
+    c.strokeStyle = "#28160c";
+    c.lineWidth = 2;
+    c.beginPath();
+    const pts = 9;
+    for (let i = 0; i < pts; i++) {
+      const a = (i / pts) * Math.PI * 2;
+      const rad = r * (0.82 + ((i * 7) % 5) * 0.08);
+      if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = "#6f4518";
+    c.beginPath();
+    c.arc(-r * 0.28, -r * 0.25, r * 0.25, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  function drawFishSprite(c, x, y, r, time) {
+    c.save();
+    c.translate(x, y);
+    const tailWag = Math.sin(time * 14 + x) * 4;
+
+    c.fillStyle = "#7209b7";
+    c.beginPath();
+    c.moveTo(r * 0.7, 0);
+    c.lineTo(r * 1.45, -r * 0.65 + tailWag);
+    c.lineTo(r * 1.45, r * 0.65 + tailWag);
+    c.closePath();
+    c.fill();
+
+    c.fillStyle = "#9b5de5";
+    c.beginPath();
+    c.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "#3c096c";
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.fillStyle = "#f15bb5";
+    c.beginPath();
+    c.moveTo(-2, -r * 0.55);
+    c.lineTo(5, -r * 1.05);
+    c.lineTo(8, -r * 0.45);
+    c.closePath();
+    c.fill();
+
+    const eyeOffsets = [[-r * 0.48, -r * 0.15], [-r * 0.25, -r * 0.28], [-r * 0.35, r * 0.16]];
+    eyeOffsets.forEach(([ex, ey]) => {
+      c.fillStyle = "#fee440";
+      c.beginPath();
+      c.arc(ex, ey, 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#000";
+      c.beginPath();
+      c.arc(ex - 0.8, ey, 1.5, 0, Math.PI * 2);
+      c.fill();
+    });
+    c.restore();
+  }
+
+  function drawCropSprite(c, x, y, r, rot = 0) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+
+    c.fillStyle = "#8a817c";
+    c.strokeStyle = "#463f3a";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.ellipse(0, 0, r * 0.95, r * 0.52, 0.3, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = "#52796f";
+    c.beginPath();
+    c.arc(-r * 0.3, -2, 3.5, 0, Math.PI * 2);
+    c.arc(r * 0.25, 3, 4, 0, Math.PI * 2);
+    c.fill();
+
+    c.strokeStyle = "#6b705c";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(r * 0.7, -3);
+    c.quadraticCurveTo(r * 1.2, -9, r * 1.35, -2);
+    c.stroke();
+    c.restore();
+  }
+
+  function renderLegendIcons() {
+    const drawIcon = (id, fn) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const ic = el.getContext("2d");
+      ic.clearRect(0, 0, 48, 36);
+      fn(ic);
+    };
+
+    drawIcon("iconHero", ic => drawDiverSprite(ic, 25, 19, 0.6, 0, false));
+    drawIcon("iconBeer", ic => drawBeerSprite(ic, 24, 18, 0, 0.76));
+    drawIcon("iconLuck", ic => drawLuckSprite(ic, 24, 18, 0.5, 1.05));
+    drawIcon("iconTab",  ic => drawTabSprite(ic, 24, 18, 0, 0.62));
+    drawIcon("iconLump", ic => drawLumpSprite(ic, 24, 18, 12, 0.2));
+    drawIcon("iconFish", ic => drawFishSprite(ic, 22, 18, 13, 0.3));
+    drawIcon("iconCrop", ic => drawCropSprite(ic, 24, 18, 13, -0.2));
+  }
+
+  // --- STAN ROZGRYWKI ---
   let running = false;
+  let beer = 100;
+  let score = 0;
+  let luckCount = 0;
+  let flashlightBonus = 0;
+  let fellatioTimer = 0;
+  let shakeTimer = 0;
   let lastTime = 0;
   let timeElapsed = 0;
-  let phase = 1; // 1: Uniki, 2: Mały walec spycha Tatę, 3: Konik do wesołego miasteczka
-  let lives = 3;
-  let dadStamina = 100; // W fazie 1 spada do 0 aż Tata się zasapie
-  let shakeTimer = 0;
 
-  const son = {
-    x: 340,
-    y: BED.topY,
-    vx: 0,
-    vy: 0,
-    r: 18,
-    onGround: true,
-    jumpsLeft: 2,
-    invuln: 0,
-    rot: 0
-  };
+  // Przewijanie napisu wyrytego na ścianie jaskini
+  let tickerX = 0;
+  let balladTextWidth = 0;
+  let balladProgress = 0;
 
-  const dad = {
-    x: BED.x + BED.w - 45,
-    y: BED.topY,
-    vx: -230,
-    vy: 0,
-    r: 30,
-    dir: -1,
-    turbo: false,
-    passCount: 0,
-    rot: 0,
-    fallen: false,
-    isHorse: false,
-    horseRunX: 0
-  };
-
-  let fartClouds = [];
+  const player = { x: 140, y: 235, vx: 0, vy: 0, r: 17, accel: 940, drag: 0.91 };
+  let obstacles = [];
+  let pickups = [];
+  let bubbles = [];
   let floatingTexts = [];
-  let confetti = [];
-  let fairScroll = 0;
+  let dustMotes = [];
+  let spawnTimer = 0;
+  let pickupTimer = 0;
 
   const keys = {};
-  const touchHold = { left: false, right: false };
-
-  function addFloat(text, x, y, color = "#ffd43b") {
-    floatingTexts.push({ text, x, y, vy: -38, life: 1.15, color });
-  }
-
-  function spawnFartCloud(x, y, dir, turbo = false) {
-    for (let i = 0; i < (turbo ? 7 : 4); i++) {
-      fartClouds.push({
-        x: x - dir * 20 + (Math.random() - 0.5) * 14,
-        y: y - 16 + (Math.random() - 0.5) * 14,
-        vx: -dir * (45 + Math.random() * 55),
-        vy: -15 - Math.random() * 25,
-        r: (turbo ? 10 : 7) + Math.random() * 7,
-        life: 0.75 + Math.random() * 0.3,
-        color: turbo ? "rgba(169, 227, 75, 0.75)" : "rgba(130, 201, 30, 0.6)"
-      });
-    }
-  }
-
-  function triggerPrimaryAction() {
-    if (!running) return;
-    if (phase === 1) {
-      if (son.jumpsLeft > 0) {
-        son.vy = son.onGround ? -520 : -450;
-        son.onGround = false;
-        son.jumpsLeft--;
-        playBoing(son.jumpsLeft === 1 ? 310 : 420);
-      }
-    } else if (phase === 2) {
-      // Impuls Małego Walca spychającego Tatę w prawo ku krawędzi tapczanu
-      son.vx += 135;
-      son.rot += 0.45;
-      playBoing(250 + Math.random() * 90);
-      if (Math.random() < 0.35) {
-        addFloat("TURBO WALEC!", son.x, son.y - 35, "#ffd43b");
-      }
-    }
-  }
+  const joy = { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0 };
 
   window.addEventListener("keydown", e => {
-    const k = e.key.toLowerCase();
-    if (!keys[k]) {
-      if (k === " " || k === "w" || k === "arrowup") {
-        e.preventDefault();
-        triggerPrimaryAction();
-      }
-      if (phase === 2 && (k === "d" || k === "arrowright")) {
-        triggerPrimaryAction();
+    keys[e.key.toLowerCase()] = true;
+    if (e.key.toLowerCase() === "m") toggleMute();
+  });
+  window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+  function canvasCoords(t) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (t.clientX - rect.left) * (canvas.width / rect.width),
+      y: (t.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if (joy.active) return;
+    const t = e.changedTouches[0];
+    const p = canvasCoords(t);
+    joy.active = true;
+    joy.id = t.identifier;
+    joy.sx = p.x;
+    joy.sy = p.y;
+    joy.dx = 0;
+    joy.dy = 0;
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (!joy.active) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === joy.id) {
+        const p = canvasCoords(t);
+        const vx = p.x - joy.sx;
+        const vy = p.y - joy.sy;
+        const dist = Math.hypot(vx, vy);
+        const maxR = 46;
+        if (dist > 4) {
+          const clamp = Math.min(dist, maxR) / maxR;
+          joy.dx = (vx / dist) * clamp;
+          joy.dy = (vy / dist) * clamp;
+        } else {
+          joy.dx = 0;
+          joy.dy = 0;
+        }
       }
     }
-    keys[k] = true;
-  });
-  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+  }, { passive: false });
 
-  // Przyciski dotykowe / mysz
-  const leftBtn = document.getElementById("leftBtn");
-  const rightBtn = document.getElementById("rightBtn");
+  function endTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joy.id) {
+        joy.active = false;
+        joy.id = null;
+        joy.dx = 0;
+        joy.dy = 0;
+      }
+    }
+  }
+  canvas.addEventListener("touchend", endTouch);
+  canvas.addEventListener("touchcancel", endTouch);
 
-  leftBtn.addEventListener("pointerdown", e => { e.preventDefault(); touchHold.left = true; });
-  leftBtn.addEventListener("pointerup", () => { touchHold.left = false; });
-  leftBtn.addEventListener("pointerleave", () => { touchHold.left = false; });
+  function addFloatingText(text, x, y, color = "#fff") {
+    floatingTexts.push({ text, x, y, vy: -45, life: 1.0, color });
+  }
 
-  rightBtn.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    touchHold.right = true;
-    if (phase === 2) triggerPrimaryAction();
-  });
-  rightBtn.addEventListener("pointerup", () => { touchHold.right = false; });
-  rightBtn.addEventListener("pointerleave", () => { touchHold.right = false; });
-
-  actionBtn.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    triggerPrimaryAction();
-  });
-
-  canvas.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    triggerPrimaryAction();
-  });
+  function showLegend() {
+    stopApplause();
+    endModal.style.display = "none";
+    startModal.style.display = "block";
+    overlay.style.display = "flex";
+    renderLegendIcons();
+  }
 
   function startGame() {
-    ensureAudio();
+    startAmbientMusic();
+    stopApplause();
     overlay.style.display = "none";
+    startModal.style.display = "none";
+    endModal.style.display = "none";
 
     running = true;
-    timeElapsed = 0;
-    phase = 1;
-    lives = 3;
-    dadStamina = 100;
+    beer = 100;
+    score = 0;
+    luckCount = 0;
+    flashlightBonus = 0;
+    fellatioTimer = 0;
     shakeTimer = 0;
-    fairScroll = 0;
+    timeElapsed = 0;
 
-    son.x = BED.x + 130;
-    son.y = BED.topY;
-    son.vx = 0;
-    son.vy = 0;
-    son.r = 18;
-    son.onGround = true;
-    son.jumpsLeft = 2;
-    son.invuln = 0;
-    son.rot = 0;
+    player.x = 140;
+    player.y = 235;
+    player.vx = 0;
+    player.vy = 0;
 
-    dad.x = BED.x + BED.w - 42;
-    dad.y = BED.topY;
-    dad.dir = -1;
-    dad.turbo = false;
-    dad.vx = -225;
-    dad.vy = 0;
-    dad.r = 30;
-    dad.passCount = 0;
-    dad.rot = 0;
-    dad.fallen = false;
-    dad.isHorse = false;
-
-    fartClouds = [];
+    obstacles = [];
+    pickups = [];
+    bubbles = [];
     floatingTexts = [];
-    confetti = [];
+    spawnTimer = 0;
+    pickupTimer = 0.6;
 
-    playFartEngine(false);
-    spawnFartCloud(dad.x, dad.y, dad.dir, false);
-    addFloat("💨 PRRR! SILNIK WALCA WŁĄCZONY!", dad.x - 40, dad.y - 50, "#a9e34b");
+    // Pomiar szerokości wyrytej na ścianie ballady (duża czcionka 38px)
+    ctx.font = "900 38px 'Courier New', Courier, monospace";
+    balladTextWidth = ctx.measureText(BALLAD_TEXT).width;
+    tickerX = canvas.width * 0.45;
+    balladProgress = 0;
 
-    updateHud();
+    dustMotes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 2.5,
+      speed: 18 + Math.random() * 38,
+      alpha: 0.15 + Math.random() * 0.35
+    }));
+
+    document.getElementById("fellatioBadge").style.display = "none";
+    document.getElementById("luckStat").textContent = "0";
+    document.getElementById("progressStat").textContent = "0%";
     lastTime = performance.now();
     requestAnimationFrame(loop);
   }
 
-  function updateHud() {
-    document.getElementById("livesStat").textContent = lives > 0 ? "❤️".repeat(lives) : "💀";
-    if (phase === 1) {
-      document.getElementById("phaseStat").textContent = "1/3 UNIKI";
-      document.getElementById("barLabel").textContent = "💨 TCHU TATY:";
-      document.getElementById("staminaFill").style.width = `${Math.max(0, dadStamina)}%`;
-      actionBtn.textContent = "⬆️ SKOK (SPACJA / DOTYK)";
-    } else if (phase === 2) {
-      document.getElementById("phaseStat").textContent = "2/3 MAŁY WALEC";
-      document.getElementById("barLabel").textContent = "🛏️ SKRAJ ŁÓŻKA:";
-      const edgePct = Math.max(0, Math.min(100, ((dad.x - (BED.x + 180)) / (BED.w - 180)) * 100));
-      document.getElementById("staminaFill").style.width = `${edgePct}%`;
-      actionBtn.textContent = "⚡ TOCZYĆ MAŁY WALEC! (KLIKAJ)";
+  function endGame(reason, won = false) {
+    running = false;
+    stopApplause();
+    const titleEl = document.getElementById("endTitle");
+    if (won) {
+      titleEl.textContent = "🏆 KONIEC BALLADY — WYNURZENIE!";
+      titleEl.style.color = "#80ed99";
     } else {
-      document.getElementById("phaseStat").textContent = "3/3 KONIK!";
-      document.getElementById("barLabel").textContent = "🎡 WESOŁE MIASTECZKO:";
-      document.getElementById("staminaFill").style.width = "100%";
-      actionBtn.textContent = "🎠 IHAA! JEDZIEMY!";
+      titleEl.textContent = "💀 KONIEC NURKOWANIA";
+      titleEl.style.color = "#ff758f";
     }
-  }
+    document.getElementById("endReason").textContent = reason;
+    document.getElementById("endStats").innerHTML = `Ukończono balladę w: <strong>${Math.round(balladProgress * 100)}%</strong> &nbsp;|&nbsp; Zebrane szczęście: <strong>${luckCount}</strong> &nbsp;|&nbsp; Wynik: <strong>${Math.floor(score)} pkt</strong>`;
 
-  function startPhase2() {
-    phase = 2;
-    dadStamina = 0;
-    son.y = BED.topY;
-    son.vy = 0;
-    son.onGround = true;
-    son.x = BED.x + 150;
-    son.vx = 0;
-    son.r = 22;
-
-    dad.x = BED.x + 330;
-    dad.y = BED.topY;
-    dad.vx = 0;
-    dad.turbo = false;
-
-    playBoing(520);
-    addFloat("STARY WALEC SIĘ ZASAPAŁ! CZAS NA MAŁY WALEC!", canvas.width / 2, 120, "#69db7c");
-    updateHud();
-  }
-
-  function endGameLoss() {
-    running = false;
-    playHit();
+    startModal.style.display = "none";
+    endModal.style.display = "block";
     overlay.style.display = "flex";
-    modalContent.innerHTML = `
-      <h1 style="color:#ff6b6b;">💥 SYNEK ROZJECHANY NA MIAZGĘ!</h1>
-      <p style="font-size:15px; margin:12px 0;">Straciłeś wszystkie <strong>3 życia</strong> pod kołami Starego Walca na dużym tapczanie!</p>
-      <div class="quote">„Nie jest to zadanie łatwe, gdyż walec co jakiś czas przyśpiesza — wtedy okrzyk Turbo! się z walca wydobywa.”</div>
-      <button class="btn" onclick="startGame()">ZAGRAJ JESZCZE RAZ</button>
-    `;
   }
 
-  function endGameWin() {
-    running = false;
-    overlay.style.display = "flex";
-    modalContent.innerHTML = `
-      <h1 style="color:#69db7c;">🎡 DOJECHALIŚCIE DO WESOŁEGO MIASTECZKA!</h1>
-      <p style="font-size:15px; margin:12px 0;">Tata spadł z tapczanu, zamienił się w Konika, a Synek dzielnie na niego wskoczył!</p>
-      <div class="quote">„Z walca zmienia się w konika, na którego syn wsiada. Razem jadą do wesołego miasteczka — i tak kończy się ta zabawa.”</div>
-      <p style="color:#ffd43b; font-size:13px;">Zachowane życia: <strong>${"❤️".repeat(lives)}</strong></p>
-      <button class="btn" onclick="startGame()">BAWIMY SIĘ JESZCZE RAZ!</button>
-    `;
+  function spawnObstacle() {
+    const types = ["gruda", "gruda", "ryba", "plod"];
+    const type = types[Math.floor(Math.random() * types.length)];
+    const r = type === "gruda" ? 18 + Math.random() * 14 : (type === "ryba" ? 17 : 18);
+    obstacles.push({
+      type,
+      x: canvas.width + 45,
+      y: 55 + Math.random() * (canvas.height - 110),
+      r,
+      vx: -(140 + Math.random() * 90 + balladProgress * 75),
+      vy: type === "ryba" ? (Math.random() > 0.5 ? 65 : -65) : 0,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 2.2
+    });
   }
 
-  // --- GŁÓWNA PĘTLA GRY ---
+  function spawnPickup() {
+    const roll = Math.random();
+    const type = roll < 0.52 ? "piwo" : (roll < 0.88 ? "szczescie" : "tabliczka");
+    pickups.push({
+      type,
+      x: canvas.width + 35,
+      y: 58 + Math.random() * (canvas.height - 116),
+      r: type === "tabliczka" ? 26 : 16,
+      vx: -135
+    });
+  }
+
   function loop(now) {
     if (!running) return;
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     timeElapsed += dt;
 
-    if (shakeTimer > 0) shakeTimer -= dt;
-    if (son.invuln > 0) son.invuln -= dt;
+    // Przesuwanie napisu wyrytego na ścianie jaskini (68 px/s -> ok. 1 min 20 s wyprawy)
+    const scrollSpeed = 68;
+    tickerX -= scrollSpeed * dt;
+    const totalDistance = balladTextWidth + canvas.width * 0.45;
+    const traveled = (canvas.width * 0.45) - tickerX;
+    balladProgress = Math.max(0, Math.min(1, traveled / totalDistance));
+    document.getElementById("progressStat").textContent = `${Math.floor(balladProgress * 100)}%`;
 
-    // Aktualizacja chmurek i napisów
-    fartClouds = fartClouds.filter(c => {
-      c.x += c.vx * dt;
-      c.y += c.vy * dt;
-      c.r += 14 * dt;
-      c.life -= dt;
-      return c.life > 0;
+    if (tickerX + balladTextWidth < 0) {
+      score += 500;
+      playTone(660, "triangle", 0.35, 0.08);
+      endGame("Przepłynąłeś całą jaskinię Szlamu aż do ostatniego wersu ballady Piotra Wielkiego! („Jak je znajdzie, się podzieli”)", true);
+      return;
+    }
+
+    beer -= (3.9 + balladProgress * 1.4) * dt;
+    score += dt * 10;
+
+    if (flashlightBonus > 0) flashlightBonus -= dt;
+    if (shakeTimer > 0) shakeTimer -= dt;
+    if (fellatioTimer > 0) {
+      fellatioTimer -= dt;
+      if (fellatioTimer <= 0) {
+        stopApplause();
+        document.getElementById("fellatioBadge").style.display = "none";
+      }
+    }
+
+    document.getElementById("beerFill").style.width = `${Math.max(0, Math.min(100, beer))}%`;
+
+    if (beer <= 0) {
+      endGame("Skończyło się piwo ze Składowej w rurce! Odwodnienie na dnie jaskini.");
+      return;
+    }
+
+    let ax = 0, ay = 0;
+    if (joy.active) {
+      ax = joy.dx * player.accel;
+      ay = joy.dy * player.accel;
+    } else {
+      if (keys["w"] || keys["arrowup"]) ay -= player.accel;
+      if (keys["s"] || keys["arrowdown"]) ay += player.accel;
+      if (keys["a"] || keys["arrowleft"]) ax -= player.accel;
+      if (keys["d"] || keys["arrowright"]) ax += player.accel;
+    }
+
+    player.vx = (player.vx + ax * dt) * Math.pow(player.drag, dt * 60);
+    player.vy = (player.vy + ay * dt) * Math.pow(player.drag, dt * 60);
+    player.x = Math.max(30, Math.min(canvas.width - 30, player.x + player.vx * dt));
+    player.y = Math.max(42, Math.min(canvas.height - 42, player.y + player.vy * dt));
+
+    if (Math.random() < 0.35) {
+      bubbles.push({
+        x: player.x - 10,
+        y: player.y + (Math.random() - 0.5) * 10,
+        r: 2 + Math.random() * 3.5,
+        vy: -30 - Math.random() * 45,
+        vx: -25 - Math.random() * 25
+      });
+    }
+
+    spawnTimer += dt;
+    const spawnInterval = Math.max(0.55, 1.15 - balladProgress * 0.45);
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      spawnObstacle();
+    }
+
+    pickupTimer += dt;
+    if (pickupTimer >= 1.75) {
+      pickupTimer = 0;
+      spawnPickup();
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.x += o.vx * dt;
+      o.y += o.vy * dt;
+      o.rot += o.rotSpeed * dt;
+      if (o.type === "ryba" && (o.y < 52 || o.y > canvas.height - 52)) o.vy *= -1;
+
+      if (Math.hypot(player.x - o.x, player.y - o.y) < player.r + o.r - 4) {
+        if (fellatioTimer > 0) {
+          score += 50;
+          shakeTimer = 0.15;
+          playTone(220, "sawtooth", 0.12, 0.05);
+          addFloatingText("ROZBITA! +50", o.x, o.y, "#d4ccba");
+          obstacles.splice(i, 1);
+          continue;
+        } else {
+          const names = {
+            gruda: "Zderzyłeś się z dorodną grudą o solidnej konsystencji!",
+            ryba: "Zmutowana trójoka ryba rozerwała kombinezon z rajstop!",
+            plod: "Zgniłe płody roli zablokowały Ci sitko na głowie!"
+          };
+          playTone(110, "sawtooth", 0.3, 0.08);
+          endGame(names[o.type]);
+          return;
+        }
+      }
+      if (o.x < -70) obstacles.splice(i, 1);
+    }
+
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const p = pickups[i];
+      p.x += p.vx * dt;
+
+      if (Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r) {
+        if (p.type === "piwo") {
+          beer = Math.min(100, beer + 35);
+          score += 25;
+          playTone(440, "sine", 0.14);
+          addFloatingText("+35% PIWA!", p.x, p.y - 10, "#ffd166");
+        } else if (p.type === "szczescie") {
+          luckCount++;
+          score += 100;
+          flashlightBonus = 4.5;
+          document.getElementById("luckStat").textContent = luckCount;
+          playTone(660, "triangle", 0.22);
+          addFloatingText("SZCZĘŚCIE! +100", p.x, p.y - 10, "#80ed99");
+        } else if (p.type === "tabliczka") {
+          fellatioTimer = 5.0;
+          score += 150;
+          document.getElementById("fellatioBadge").style.display = "inline-block";
+          startApplause();
+          addFloatingText("👏 FELLATIO! TARCZA 5s", p.x, p.y - 14, "#d4ccba");
+        }
+        pickups.splice(i, 1);
+        continue;
+      }
+      if (p.x < -70) pickups.splice(i, 1);
+    }
+
+    bubbles = bubbles.filter(b => {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      return b.y > 0;
     });
 
     floatingTexts = floatingTexts.filter(ft => {
@@ -641,556 +1347,175 @@
       return ft.life > 0;
     });
 
-    if (phase === 1) {
-      updatePhase1(dt);
-    } else if (phase === 2) {
-      updatePhase2(dt);
-    } else {
-      updatePhase3(dt);
-    }
-
-    updateHud();
-    draw();
-    if (running) requestAnimationFrame(loop);
-  }
-
-  function updatePhase1(dt) {
-    // Ruch Synka na tapczanie
-    let moveDir = 0;
-    if (keys["a"] || keys["arrowleft"] || touchHold.left) moveDir -= 1;
-    if (keys["d"] || keys["arrowright"] || touchHold.right) moveDir += 1;
-
-    son.vx = moveDir * 290;
-    son.x += son.vx * dt;
-    son.x = Math.max(BED.x + son.r + 6, Math.min(BED.x + BED.w - son.r - 6, son.x));
-
-    // Grawitacja i skok na materacu
-    son.vy += 1280 * dt;
-    son.y += son.vy * dt;
-    if (son.y >= BED.topY) {
-      son.y = BED.topY;
-      son.vy = 0;
-      son.onGround = true;
-      son.jumpsLeft = 2;
-    }
-
-    // Stary Walec (Tata) turla się między krawędziami łóżka
-    const speed = dad.turbo ? 430 : 235;
-    dad.x += dad.dir * speed * dt;
-    dad.rot += dad.dir * (dad.turbo ? 12 : 6.5) * dt;
-    dadStamina -= (dad.turbo ? 8.5 : 5.2) * dt;
-
-    // Odbicie na skraju tapczanu + odpalenie silnika (bąk / Turbo!)
-    if (dad.x <= BED.x + dad.r + 4) {
-      dad.x = BED.x + dad.r + 4;
-      dad.dir = 1;
-      dad.passCount++;
-      dad.turbo = dad.passCount % 2 === 0;
-      playFartEngine(dad.turbo);
-      spawnFartCloud(dad.x, dad.y, dad.dir, dad.turbo);
-      if (dad.turbo) {
-        addFloat("🚀 TURBO!!", dad.x + 30, dad.y - 52, "#ff6b6b");
-      } else {
-        addFloat("💨 PRRR!", dad.x + 25, dad.y - 46, "#a9e34b");
+    dustMotes.forEach(m => {
+      m.x -= m.speed * dt;
+      if (m.x < 0) {
+        m.x = canvas.width;
+        m.y = Math.random() * canvas.height;
       }
-    } else if (dad.x >= BED.x + BED.w - dad.r - 4) {
-      dad.x = BED.x + BED.w - dad.r - 4;
-      dad.dir = -1;
-      dad.passCount++;
-      dad.turbo = dad.passCount % 3 === 1;
-      playFartEngine(dad.turbo);
-      spawnFartCloud(dad.x, dad.y, dad.dir, dad.turbo);
-      if (dad.turbo) {
-        addFloat("🚀 TURBO!!", dad.x - 30, dad.y - 52, "#ff6b6b");
-      } else {
-        addFloat("💨 PRRR!", dad.x - 25, dad.y - 46, "#a9e34b");
-      }
-    }
-
-    // Kolizja walca z Synkiem (3 życia)
-    const dist = Math.hypot(son.x - (dad.x), (son.y - son.r) - (dad.y - dad.r));
-    if (dist < son.r + dad.r - 6 && son.invuln <= 0) {
-      lives--;
-      son.invuln = 1.4;
-      son.vy = -380;
-      son.onGround = false;
-      shakeTimer = 0.25;
-      playHit();
-      if (lives <= 0) {
-        updateHud();
-        draw();
-        endGameLoss();
-        return;
-      } else {
-        addFloat(`AUĆ! ZOSTAŁY ${lives} ŻYCIA!`, son.x, son.y - 45, "#ff6b6b");
-      }
-    }
-
-    // Gdy Tata się zasapie -> Przejście do Fazy 2 (Mały Walec)
-    if (dadStamina <= 0) {
-      startPhase2();
-    }
-  }
-
-  function updatePhase2(dt) {
-    // Ojciec stawia się mocno, żeby nie spaść z łóżka (pcha w lewo)
-    const dadResist = 165 + Math.sin(timeElapsed * 8) * 35;
-    son.vx -= dadResist * dt;
-    son.vx *= Math.pow(0.88, dt * 60);
-
-    son.x += son.vx * dt;
-    son.x = Math.max(BED.x + 40, son.x);
-    son.rot += son.vx * 0.03 * dt;
-
-    // Mały Walec popycha Ojca Walca ku prawej krawędzi tapczanu
-    if (son.x + son.r >= dad.x - dad.r + 4) {
-      dad.x = son.x + son.r + dad.r - 4;
-      dad.rot += 4 * dt;
-    } else {
-      // Jeśli gracz przestaje klikać, Tata powoli odpycha się od krawędzi
-      dad.x = Math.max(BED.x + 280, dad.x - 52 * dt);
-    }
-
-    // Sprawdzenie, czy Tata spadł z prawego skraju łóżka na podłogę!
-    if (dad.x >= BED.x + BED.w + 12 && !dad.fallen) {
-      dad.fallen = true;
-      shakeTimer = 0.3;
-      playBoing(480);
-      addFloat("TATA SPADŁ Z ŁÓŻKA! ZMIANA W KONIKA! 🐴", dad.x - 60, dad.y - 60, "#ffd43b");
-    }
-
-    if (dad.fallen) {
-      dad.vy += 1100 * dt;
-      dad.y += dad.vy * dt;
-      dad.x += 55 * dt;
-      if (dad.y >= FLOOR_Y) {
-        dad.y = FLOOR_Y;
-        dad.vy = 0;
-        // Przejście do Fazy 3: Konik i jazda do wesołego miasteczka!
-        phase = 3;
-        dad.isHorse = true;
-        dad.horseRunX = dad.x;
-        son.x = dad.x - 4;
-        son.y = dad.y - 42;
-        for (let i = 0; i < 45; i++) {
-          confetti.push({
-            x: Math.random() * canvas.width,
-            y: -20 - Math.random() * 200,
-            vy: 80 + Math.random() * 110,
-            vx: (Math.random() - 0.5) * 60,
-            color: ["#ffd43b", "#ff6b6b", "#51cf66", "#339af0", "#f06595"][i % 5]
-          });
-        }
-        addFloat("🎠 IHAA! JEDZIEMY DO WESOŁEGO MIASTECZKA!", canvas.width / 2, 115, "#69db7c");
-      }
-    }
-  }
-
-  function updatePhase3(dt) {
-    fairScroll += 220 * dt;
-    confetti.forEach(c => {
-      c.x += c.vx * dt;
-      c.y += c.vy * dt;
-      if (c.y > canvas.height) c.y = -10;
     });
 
-    // Galop konika w stronę wesołego miasteczka
-    dad.horseRunX += 115 * dt;
-    const gallopBob = Math.abs(Math.sin(timeElapsed * 12)) * 10;
-    dad.x = Math.min(canvas.width - 140, dad.horseRunX);
-    dad.y = FLOOR_Y - gallopBob;
-    son.x = dad.x - 6;
-    son.y = dad.y - 38;
-
-    if (dad.horseRunX > canvas.width + 80) {
-      endGameWin();
-    }
+    draw();
+    requestAnimationFrame(loop);
   }
 
-  // --- RYSOWANIE SCENY (SYPIALNIA RODZICÓW + TAPCZAN NA ŚRODKU + WESOŁE MIASTECZKO) ---
+  // --- RYSOWANIE JASKINI Z WYRYTYM TEKSTEM ---
+  function drawCaveWallsAndInscription() {
+    ctx.save();
+    ctx.font = "900 38px 'Courier New', Courier, monospace";
+    ctx.textBaseline = "middle";
+    const wallY = canvas.height / 2;
+
+    ctx.fillStyle = "rgba(4, 10, 5, 0.85)";
+    ctx.fillText(BALLAD_TEXT, tickerX + 3, wallY + 3);
+
+    ctx.fillStyle = "rgba(45, 106, 79, 0.34)";
+    ctx.fillText(BALLAD_TEXT, tickerX, wallY);
+
+    const beamRadius = flashlightBonus > 0 ? 360 : 255;
+    ctx.beginPath();
+    ctx.moveTo(player.x + 12, player.y);
+    ctx.arc(player.x + 12, player.y, beamRadius, -0.58, 0.58);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.fillStyle = "rgba(183, 228, 199, 0.85)";
+    ctx.shadowColor = "rgba(116, 198, 157, 0.5)";
+    ctx.shadowBlur = 12;
+    ctx.fillText(BALLAD_TEXT, tickerX, wallY);
+    ctx.restore();
+
+    const scrollOffset = (1 - balladProgress) * balladTextWidth * 0.45;
+    ctx.fillStyle = "#040a05";
+    ctx.strokeStyle = "#1b4332";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let x = 0; x <= canvas.width + 40; x += 40) {
+      const worldX = x - scrollOffset;
+      const rockY = 24 + Math.sin(worldX * 0.015) * 10 + Math.cos(worldX * 0.042) * 5;
+      ctx.lineTo(x, rockY);
+    }
+    ctx.lineTo(canvas.width, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height);
+    for (let x = 0; x <= canvas.width + 40; x += 40) {
+      const worldX = x - scrollOffset;
+      const rockY = canvas.height - (24 + Math.cos(worldX * 0.017) * 10 + Math.sin(worldX * 0.038) * 5);
+      ctx.lineTo(x, rockY);
+    }
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
   function draw() {
     ctx.save();
     if (shakeTimer > 0) {
-      ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+      ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
     }
 
-    // Tło sypialni (w Fazie 3 płynnie przechodzi w bajkowe wesołe miasteczko!)
-    if (phase < 3) {
-      drawBedroomBackground();
-    } else {
-      drawAmusementParkBackground();
-    }
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    bgGrad.addColorStop(0, "#0b2412");
+    bgGrad.addColorStop(0.5, "#07180c");
+    bgGrad.addColorStop(1, "#030b05");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Duży tapczan na środku (w Fazie 3 odjeżdża w lewo, robiąc miejsce na wesołe miasteczko)
-    const bedOffsetX = phase === 3 ? -fairScroll * 0.9 : 0;
-    if (BED.x + BED.w + bedOffsetX > -50) {
-      drawCenterBed(bedOffsetX);
-    }
-
-    // Zielone chmurki silnika walca
-    fartClouds.forEach(c => {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, c.life);
-      ctx.fillStyle = c.color;
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const rx = ((i * 290 - timeElapsed * 22) % (canvas.width + 200)) - 100;
+      const rayGrad = ctx.createLinearGradient(rx, 0, rx + 70, canvas.height);
+      rayGrad.addColorStop(0, "rgba(116, 198, 157, 0.08)");
+      rayGrad.addColorStop(1, "rgba(116, 198, 157, 0)");
+      ctx.fillStyle = rayGrad;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      ctx.moveTo(rx, 0);
+      ctx.lineTo(rx + 90, 0);
+      ctx.lineTo(rx + 210, canvas.height);
+      ctx.lineTo(rx + 60, canvas.height);
+      ctx.closePath();
       ctx.fill();
-      ctx.restore();
-    });
-
-    // Rysowanie Taty (Walec -> Spadający -> Konik) i Synka
-    if (phase === 1) {
-      drawDadRoller(dad.x, dad.y, dad.r, dad.rot, dad.turbo, false);
-      drawSonNormal(son.x, son.y, son.r, son.invuln > 0 && Math.floor(timeElapsed * 16) % 2 === 0);
-    } else if (phase === 2) {
-      drawDadRoller(dad.x, dad.y, dad.r, dad.rot, false, true);
-      drawSonMiniRoller(son.x, son.y, son.r, son.rot);
-    } else {
-      drawDadHorseWithSon(dad.x, dad.y);
     }
+    ctx.restore();
 
-    // Konfetti w finale
-    confetti.forEach(c => {
-      ctx.fillStyle = c.color;
-      ctx.fillRect(c.x, c.y, 7, 7);
+    drawCaveWallsAndInscription();
+
+    dustMotes.forEach(m => {
+      ctx.fillStyle = `rgba(149, 213, 178, ${m.alpha})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
     });
 
-    // Pływające komunikaty
+    const beamRadius = flashlightBonus > 0 ? 360 : 255;
+    const beamGrad = ctx.createRadialGradient(player.x + 12, player.y, 10, player.x + 12, player.y, beamRadius);
+    beamGrad.addColorStop(0, "rgba(216, 243, 220, 0.24)");
+    beamGrad.addColorStop(0.65, "rgba(116, 198, 157, 0.07)");
+    beamGrad.addColorStop(1, "rgba(116, 198, 157, 0)");
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(player.x + 12, player.y);
+    ctx.arc(player.x + 12, player.y, beamRadius, -0.58, 0.58);
+    ctx.closePath();
+    ctx.fill();
+
+    bubbles.forEach(b => {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(183, 228, 199, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+
+    pickups.forEach(p => {
+      if (p.type === "piwo") drawBeerSprite(ctx, p.x, p.y, timeElapsed, 1.08);
+      else if (p.type === "szczescie") drawLuckSprite(ctx, p.x, p.y, timeElapsed, 1);
+      else drawTabSprite(ctx, p.x, p.y, timeElapsed, 1);
+    });
+
+    obstacles.forEach(o => {
+      if (o.type === "gruda") drawLumpSprite(ctx, o.x, o.y, o.r, o.rot);
+      else if (o.type === "ryba") drawFishSprite(ctx, o.x, o.y, o.r, timeElapsed);
+      else drawCropSprite(ctx, o.x, o.y, o.r, o.rot);
+    });
+
+    const tilt = Math.max(-0.38, Math.min(0.38, player.vy * 0.0014));
+    drawDiverSprite(ctx, player.x, player.y, timeElapsed, tilt, fellatioTimer > 0);
+
     floatingTexts.forEach(ft => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, ft.life);
-      ctx.font = "bold 15px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#000";
-      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.font = "bold 14px 'Courier New', monospace";
       ctx.fillStyle = ft.color;
+      ctx.textAlign = "center";
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
     });
 
-    ctx.restore();
-  }
-
-  function drawBedroomBackground() {
-    // Ściana sypialni rodziców
-    const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-    wallGrad.addColorStop(0, "#261b33");
-    wallGrad.addColorStop(1, "#1a1224");
-    ctx.fillStyle = wallGrad;
-    ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
-
-    // Okno z księżycem i gwiazdami po lewej
-    ctx.fillStyle = "#12182b";
-    ctx.fillRect(42, 46, 96, 120);
-    ctx.strokeStyle = "#845ef7";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(42, 46, 96, 120);
-    ctx.beginPath();
-    ctx.moveTo(90, 46);
-    ctx.lineTo(90, 166);
-    ctx.moveTo(42, 106);
-    ctx.lineTo(138, 106);
-    ctx.stroke();
-
-    // Księżyc w oknie
-    ctx.fillStyle = "#ffe066";
-    ctx.beginPath();
-    ctx.arc(112, 74, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Obrazek nad łóżkiem na środku
-    ctx.fillStyle = "#2f2140";
-    ctx.fillRect(canvas.width / 2 - 75, 48, 150, 74);
-    ctx.strokeStyle = "#f59f00";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(canvas.width / 2 - 75, 48, 150, 74);
-    ctx.fillStyle = "#ffd43b";
-    ctx.font = "bold 11px 'Courier New', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("SYPIALNIA", canvas.width / 2, 80);
-    ctx.fillText("RODZICÓW", canvas.width / 2, 96);
-
-    // Lampka nocna po prawej
-    ctx.fillStyle = "#f59f00";
-    ctx.beginPath();
-    ctx.moveTo(815, 195);
-    ctx.lineTo(855, 195);
-    ctx.lineTo(845, 168);
-    ctx.lineTo(825, 168);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#adb5bd";
-    ctx.fillRect(832, 195, 6, 35);
-    ctx.fillStyle = "#493267";
-    ctx.fillRect(805, 230, 60, 135);
-
-    // Podłoga sypialni (z wolnym miejscem po obu bokach łóżka!)
-    ctx.fillStyle = "#3b2416";
-    ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
-    ctx.strokeStyle = "#5c3a24";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, FLOOR_Y);
-    ctx.lineTo(canvas.width, FLOOR_Y);
-    ctx.stroke();
-
-    // Miękki dywanik / poduszki po prawej stronie (strefa lądowania konika)
-    ctx.fillStyle = "#7048e8";
-    ctx.beginPath();
-    ctx.roundRect(755, FLOOR_Y - 10, 130, 16, 8);
-    ctx.fill();
-    ctx.fillStyle = "#b197fc";
-    ctx.font = "bold 10px 'Courier New', monospace";
-    ctx.fillText("STREFA KONIKA", 820, FLOOR_Y + 22);
-  }
-
-  function drawCenterBed(offsetX = 0) {
-    const bx = BED.x + offsetX;
-    // Wezgłowie tapczanu
-    ctx.fillStyle = "#5c341d";
-    ctx.beginPath();
-    ctx.roundRect(bx - 12, BED.topY - 46, BED.w + 24, 56, 10);
-    ctx.fill();
-    ctx.strokeStyle = "#8c5230";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Materac tapczanu
-    ctx.fillStyle = "#e5dbff";
-    ctx.beginPath();
-    ctx.roundRect(bx, BED.topY, BED.w, 34, 8);
-    ctx.fill();
-    ctx.strokeStyle = "#9775fa";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Rama dolna i nóżki tapczanu
-    ctx.fillStyle = "#4a2815";
-    ctx.fillRect(bx + 6, BED.topY + 34, BED.w - 12, 24);
-    ctx.fillRect(bx + 18, BED.topY + 58, 16, 14);
-    ctx.fillRect(bx + BED.w - 34, BED.topY + 58, 16, 14);
-
-    // Poduszki na krawędziach
-    ctx.fillStyle = "#ffd43b";
-    ctx.beginPath();
-    ctx.ellipse(bx + 36, BED.topY - 6, 28, 11, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawAmusementParkBackground() {
-    // Niebo wesołego miasteczka
-    const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-    sky.addColorStop(0, "#1971c2");
-    sky.addColorStop(1, "#74c0fc");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
-
-    // Wielki diabelski młyn w tle
-    const wheelX = 680 - (fairScroll * 0.15) % 200;
-    const wheelY = 175;
-    ctx.strokeStyle = "#ffd43b";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(wheelX, wheelY, 105, 0, Math.PI * 2);
-    ctx.stroke();
-
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + timeElapsed * 0.7;
-      const gx = wheelX + Math.cos(a) * 105;
-      const gy = wheelY + Math.sin(a) * 105;
+    if (joy.active) {
       ctx.beginPath();
-      ctx.moveTo(wheelX, wheelY);
-      ctx.lineTo(gx, gy);
+      ctx.arc(joy.sx, joy.sy, 46, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(116, 198, 157, 0.5)";
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = i % 2 === 0 ? "#ff6b6b" : "#51cf66";
-      ctx.fillRect(gx - 9, gy - 6, 18, 12);
+      ctx.beginPath();
+      ctx.arc(joy.sx + joy.dx * 46, joy.sy + joy.dy * 46, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(116, 198, 157, 0.65)";
+      ctx.fill();
     }
 
-    // Namiot cyrkowy / wesołe miasteczko
-    ctx.fillStyle = "#fa5252";
-    ctx.beginPath();
-    ctx.moveTo(310, FLOOR_Y);
-    ctx.lineTo(390, 210);
-    ctx.lineTo(470, FLOOR_Y);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#ffd43b";
-    ctx.font = "bold 20px 'Courier New', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("🎡 WESOŁE MIASTECZKO! 🎠", canvas.width / 2, 54);
-
-    // Kolorowa alejka
-    ctx.fillStyle = "#40c057";
-    ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
-  }
-
-  function drawDadRoller(x, y, r, rot, turbo, exhausted) {
-    ctx.save();
-    ctx.translate(x, y - r);
-    ctx.rotate(rot);
-
-    // Ciało Taty zwinięte w potężny walec
-    ctx.fillStyle = turbo ? "#ff6b6b" : (exhausted ? "#adb5bd" : "#339af0");
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#fff";
-    ctx.stroke();
-
-    // Paski piżamy Taty
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-r + 5, -8);
-    ctx.lineTo(r - 5, -8);
-    ctx.moveTo(-r + 5, 8);
-    ctx.lineTo(r - 5, 8);
-    ctx.stroke();
-
-    // Głowa i wąsy Taty w środku walca
-    ctx.fillStyle = "#ffd8a8";
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Oczy i wąs
-    ctx.fillStyle = "#111";
-    ctx.beginPath();
-    ctx.arc(-4, -3, 2, 0, Math.PI * 2);
-    ctx.arc(4, -3, 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(-6, 2, 12, 3);
-
-    ctx.restore();
-
-    if (exhausted) {
-      ctx.fillStyle = "#ffd43b";
-      ctx.font = "bold 12px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("UFF... STAWIAM SIĘ!", x, y - r * 2 - 10);
-    }
-  }
-
-  function drawSonNormal(x, y, r, blink) {
-    if (blink) return;
-    ctx.save();
-    ctx.translate(x, y - r);
-
-    // Koszulka Synka
-    ctx.fillStyle = "#fcc419";
-    ctx.beginPath();
-    ctx.roundRect(-11, -4, 22, 18, 6);
-    ctx.fill();
-
-    // Głowa Synka
-    ctx.fillStyle = "#ffe8cc";
-    ctx.beginPath();
-    ctx.arc(0, -12, 11, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Czapeczka / czupryna
-    ctx.fillStyle = "#fa5252";
-    ctx.beginPath();
-    ctx.arc(0, -15, 10, Math.PI, 0);
-    ctx.fill();
-
-    // Oczy
-    ctx.fillStyle = "#111";
-    ctx.beginPath();
-    ctx.arc(-3, -12, 1.8, 0, Math.PI * 2);
-    ctx.arc(4, -12, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.restore();
   }
 
-  function drawSonMiniRoller(x, y, r, rot) {
-    ctx.save();
-    ctx.translate(x, y - r);
-    ctx.rotate(rot);
-
-    ctx.fillStyle = "#fcc419";
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#fa5252";
-    ctx.stroke();
-
-    ctx.fillStyle = "#ffe8cc";
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#111";
-    ctx.beginPath();
-    ctx.arc(-3, -2, 2, 0, Math.PI * 2);
-    ctx.arc(4, -2, 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawDadHorseWithSon(x, y) {
-    ctx.save();
-    ctx.translate(x, y);
-
-    // Nogi konika w galopie
-    const legSwing = Math.sin(timeElapsed * 14) * 10;
-    ctx.strokeStyle = "#8c5230";
-    ctx.lineWidth = 6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-18, -18);
-    ctx.lineTo(-24 - legSwing, 0);
-    ctx.moveTo(18, -18);
-    ctx.lineTo(24 + legSwing, 0);
-    ctx.stroke();
-
-    // Tułów konika (Tata)
-    ctx.fillStyle = "#a6633c";
-    ctx.beginPath();
-    ctx.ellipse(0, -24, 28, 14, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Szyja i głowa konika z uśmiechem Taty
-    ctx.beginPath();
-    ctx.ellipse(24, -38, 10, 15, 0.35, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Grzywa
-    ctx.fillStyle = "#4a2815";
-    ctx.fillRect(12, -48, 8, 16);
-
-    // Oko konika
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(27, -42, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#000";
-    ctx.beginPath();
-    ctx.arc(28, -42, 1.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Synek siedzący na grzbiecie konika
-    ctx.fillStyle = "#fcc419";
-    ctx.beginPath();
-    ctx.roundRect(-10, -48, 18, 16, 5);
-    ctx.fill();
-    ctx.fillStyle = "#ffe8cc";
-    ctx.beginPath();
-    ctx.arc(-1, -56, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fa5252";
-    ctx.beginPath();
-    ctx.arc(-1, -59, 8.5, Math.PI, 0);
-    ctx.fill();
-
-    ctx.restore();
-  }
+  renderLegendIcons();
 </script>
 </body>
 </html>
