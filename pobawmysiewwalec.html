@@ -140,6 +140,7 @@
       background: #150e1c;
       border-top: 2px solid #3b2654;
       z-index: 3;
+      touch-action: none;
     }
 
     .ctrl-btn {
@@ -155,11 +156,13 @@
       cursor: pointer;
       text-align: center;
       box-shadow: 0 3px 0 #1f1147;
+      touch-action: none;
     }
 
-    .ctrl-btn:active {
+    .ctrl-btn:active, .ctrl-btn.pressed {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #1f1147;
+      filter: brightness(1.15);
     }
 
     .ctrl-btn.action-btn {
@@ -278,7 +281,7 @@
         „W sypialni rodziców, na dużym tapczanie, synek ze swym tatą w taką bawią się zabawę: Pobawmy się w walec! Tata puszcza bąka — znak to wyraźny, że walec włączył silnik...” — Szlam 56
       </div>
       <div class="phases-list">
-        <div><strong>1. Uniki przed Dużym Walcem:</strong> Masz <strong>3 życia (❤️❤️❤️)</strong>. Przeskakuj nad Tatą turlającym się po tapczanie — uważaj, gdy krzyknie <strong>„TURBO!”</strong> i przyspieszy!</div>
+        <div><strong>1. Uniki przed Dużym Walcem:</strong> Masz <strong>3 życia (❤️❤️❤️)</strong>. Przesuwaj palcem po ekranie (lub przyciskami na dole) i przeskakuj nad Tatą turlającym się po tapczanie — uważaj, gdy krzyknie <strong>„TURBO!”</strong> i przyspieszy!</div>
         <div><strong>2. Zrzuć Duży Walec z łóżka:</strong> Gdy Tata się zasapie, zmieniasz się w <strong>Mały Walec</strong>. Masz <strong>6 sekund</strong>, by szybko klikać i zepchnąć Duży Walec z krawędzi łóżka — inaczej Tata znów odpali silnik!</div>
       </div>
       <button class="btn" onclick="startGame()">WEJDŹ NA TAPCZAN</button>
@@ -368,13 +371,11 @@
     } catch (e) {}
   }
 
-  // Triumfalna fanfara na trąbce po wygranej!
   function playTriumphantTrumpet() {
     if (isMuted) return;
     try {
       ensureAudio();
       const now = audioCtx.currentTime;
-      // Fanfara: C5 - E5 - G5 - C6 (krótkie staccato + długi finał z vibrato)
       const notes = [
         { freq: 523.25, start: 0.00, dur: 0.15, vol: 0.12 },
         { freq: 659.25, start: 0.16, dur: 0.15, vol: 0.12 },
@@ -388,7 +389,6 @@
         const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
 
-        // Barwa dęta (piła + prostokąt przez filtr pasmowy)
         osc1.type = "sawtooth";
         osc2.type = "square";
         osc1.frequency.setValueAtTime(n.freq, now + n.start);
@@ -443,7 +443,7 @@
   let running = false;
   let lastTime = 0;
   let timeElapsed = 0;
-  let phase = 1; // 1: Uniki, 2: Mały walec (6s), 3: Finał na plac zabaw
+  let phase = 1;
   let lives = 3;
   let dadStamina = 100;
   let phase2Timer = PHASE2_MAX_TIME;
@@ -486,6 +486,7 @@
 
   const keys = {};
   const touchHold = { left: false, right: false };
+  const canvasTouch = { active: false, id: null, startX: 0, lastX: 0, moved: false, pushAccum: 0 };
 
   function addFloat(text, x, y, color = "#ffd43b") {
     floatingTexts.push({ text, x, y, vy: -38, life: 1.35, color });
@@ -549,31 +550,105 @@
   });
   window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
+  // --- OBSŁUGA DOTYKU NA PRZYCISKACH DOLNYCH ---
   const leftBtn = document.getElementById("leftBtn");
   const rightBtn = document.getElementById("rightBtn");
 
+  function setLeftHold(state) {
+    touchHold.left = state;
+    leftBtn.classList.toggle("pressed", state);
+  }
+  function setRightHold(state) {
+    touchHold.right = state;
+    rightBtn.classList.toggle("pressed", state);
+  }
+
   leftBtn.addEventListener("pointerdown", e => {
     e.preventDefault();
-    touchHold.left = true;
+    if (leftBtn.setPointerCapture) leftBtn.setPointerCapture(e.pointerId);
+    setLeftHold(true);
     if (phase === 2) pushMiniRoller(-1);
   });
-  leftBtn.addEventListener("pointerup", () => { touchHold.left = false; });
-  leftBtn.addEventListener("pointerleave", () => { touchHold.left = false; });
+  leftBtn.addEventListener("pointerup", () => setLeftHold(false));
+  leftBtn.addEventListener("pointercancel", () => setLeftHold(false));
 
   rightBtn.addEventListener("pointerdown", e => {
     e.preventDefault();
-    touchHold.right = true;
+    if (rightBtn.setPointerCapture) rightBtn.setPointerCapture(e.pointerId);
+    setRightHold(true);
     if (phase === 2) pushMiniRoller(1);
   });
-  rightBtn.addEventListener("pointerup", () => { touchHold.right = false; });
-  rightBtn.addEventListener("pointerleave", () => { touchHold.right = false; });
+  rightBtn.addEventListener("pointerup", () => setRightHold(false));
+  rightBtn.addEventListener("pointercancel", () => setRightHold(false));
 
   actionBtn.addEventListener("pointerdown", e => {
     e.preventDefault();
     triggerPrimaryAction();
   });
 
-  canvas.addEventListener("pointerdown", e => {
+  // --- PRZESUWANIE PALCEM BEZPOŚREDNIO PO EKRANIE GRY (CANVAS) ---
+  function getCanvasX(touch) {
+    const rect = canvas.getBoundingClientRect();
+    return (touch.clientX - rect.left) * (canvas.width / rect.width);
+  }
+
+  canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if (!running || phase === 3 || canvasTouch.active) return;
+    const t = e.changedTouches[0];
+    const cx = getCanvasX(t);
+    canvasTouch.active = true;
+    canvasTouch.id = t.identifier;
+    canvasTouch.startX = cx;
+    canvasTouch.lastX = cx;
+    canvasTouch.moved = false;
+    canvasTouch.pushAccum = 0;
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (!canvasTouch.active || !running) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === canvasTouch.id) {
+        const curX = getCanvasX(t);
+        const dx = curX - canvasTouch.lastX;
+        canvasTouch.lastX = curX;
+
+        if (Math.abs(curX - canvasTouch.startX) > 10) {
+          canvasTouch.moved = true;
+        }
+
+        if (phase === 1) {
+          son.x += dx * 1.15;
+          son.x = Math.max(BED.x + son.r + 6, Math.min(BED.x + BED.w - son.r - 6, son.x));
+        } else if (phase === 2) {
+          canvasTouch.pushAccum += dx;
+          if (Math.abs(canvasTouch.pushAccum) >= 24) {
+            pushMiniRoller(canvasTouch.pushAccum > 0 ? 1 : -1);
+            canvasTouch.pushAccum = 0;
+          }
+        }
+      }
+    }
+  }, { passive: false });
+
+  function endCanvasTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === canvasTouch.id) {
+        // Krótkie stuknięcie palcem bez przesuwania wywołuje skok / pchnięcie
+        if (!canvasTouch.moved && running) {
+          triggerPrimaryAction();
+        }
+        canvasTouch.active = false;
+        canvasTouch.id = null;
+      }
+    }
+  }
+  canvas.addEventListener("touchend", endCanvasTouch);
+  canvas.addEventListener("touchcancel", endCanvasTouch);
+
+  // Obsługa kliknięcia myszą na komputerze
+  canvas.addEventListener("mousedown", e => {
     e.preventDefault();
     triggerPrimaryAction();
   });
@@ -590,6 +665,9 @@
     phase2Timer = PHASE2_MAX_TIME;
     shakeTimer = 0;
     parkScroll = 0;
+    setLeftHold(false);
+    setRightHold(false);
+    canvasTouch.active = false;
 
     son.x = BED.x + 130;
     son.y = BED.topY;
@@ -632,7 +710,7 @@
       document.getElementById("phaseStat").textContent = "UNIKI";
       document.getElementById("barLabel").textContent = "💨 TCHU TATY:";
       document.getElementById("staminaFill").style.width = `${Math.max(0, dadStamina)}%`;
-      actionBtn.textContent = "⬆️ SKOK (SPACJA / DOTYK)";
+      actionBtn.textContent = "⬆️ SKOK (SPACJA / TAP)";
     } else if (phase === 2) {
       document.getElementById("phaseStat").textContent = `MAŁY WALEC (${phase2Timer.toFixed(1)}s)`;
       document.getElementById("barLabel").textContent = "⏳ CZAS:";
@@ -654,7 +732,6 @@
     dadStamina = 0;
     phase2Timer = PHASE2_MAX_TIME;
 
-    // Mały walec pojawia się dokładnie tam, gdzie był ostatnio gracz
     son.y = BED.topY;
     son.vy = 0;
     son.onGround = true;
@@ -772,8 +849,10 @@
     if (keys["a"] || keys["arrowleft"] || touchHold.left) moveDir -= 1;
     if (keys["d"] || keys["arrowright"] || touchHold.right) moveDir += 1;
 
-    son.vx = moveDir * 290;
-    son.x += son.vx * dt;
+    if (!canvasTouch.active) {
+      son.vx = moveDir * 290;
+      son.x += son.vx * dt;
+    }
     son.x = Math.max(BED.x + son.r + 6, Math.min(BED.x + BED.w - son.r - 6, son.x));
 
     son.vy += 1280 * dt;
@@ -902,7 +981,6 @@
         son.x = dad.x;
         son.y = dad.y - 38;
 
-        // Triumfalna trąbka na zwycięstwo!
         playTriumphantTrumpet();
 
         for (let i = 0; i < 45; i++) {
@@ -952,7 +1030,7 @@
     }
 
     const bedOffsetX = phase === 3 ? -dad.horseDir * parkScroll * 0.9 : 0;
-    if (BED.x + BED.w + bedOffsetX > -60 && BED.x + bedOffsetX < canvas.width + 60) {
+    if (BED.x + BED.w + bedOffsetX > -60 && BED.x + BED.w + bedOffsetX < canvas.width + 60) {
       drawCenterBed(bedOffsetX);
     }
 
@@ -1032,12 +1110,10 @@
     ctx.restore();
   }
 
-  // --- MONIDŁO TATY I MAMY NAD ŁÓŻKIEM ---
   function drawMonidloPortrait(cx, cy) {
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Zewnętrzna ozdobna złota rama
     const frameW = 148;
     const frameH = 104;
     const frameGrad = ctx.createLinearGradient(-frameW / 2, -frameH / 2, frameW / 2, frameH / 2);
@@ -1053,7 +1129,6 @@
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Wewnętrzne passe-partout w kolorze sepii / pudrowego kremu
     const innerW = 128;
     const innerH = 84;
     ctx.save();
@@ -1066,7 +1141,6 @@
     ctx.stroke();
     ctx.clip();
 
-    // Miękkie, podmalowane tło monidła (błękitno-różowy gradient studio)
     const studioGrad = ctx.createRadialGradient(0, -6, 8, 0, 0, 72);
     studioGrad.addColorStop(0, "#fff9db");
     studioGrad.addColorStop(0.6, "#e7d8c9");
@@ -1074,17 +1148,15 @@
     ctx.fillStyle = studioGrad;
     ctx.fillRect(-innerW / 2, -innerH / 2, innerW, innerH);
 
-    // --- MAMA (po lewej stronie monidła) ---
+    // Mama
     const mx = -26;
     const my = 4;
 
-    // Delikatny biały welon za głową Mamy
     ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
     ctx.beginPath();
     ctx.ellipse(mx, my - 10, 21, 26, -0.08, 0, Math.PI * 2);
     ctx.fill();
 
-    // Suknia ślubna Mamy
     ctx.fillStyle = "#ffffff";
     ctx.strokeStyle = "#d6ccc2";
     ctx.lineWidth = 1.2;
@@ -1093,26 +1165,22 @@
     ctx.fill();
     ctx.stroke();
 
-    // Włosy Mamy
     ctx.fillStyle = "#6f4518";
     ctx.beginPath();
     ctx.arc(mx, my - 12, 13.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Twarz Mamy
     ctx.fillStyle = "#ffe8d6";
     ctx.beginPath();
     ctx.arc(mx, my - 10, 11, 0, Math.PI * 2);
     ctx.fill();
 
-    // Różowe policzki (charakterystyczne podmalowanie monidła!)
     ctx.fillStyle = "rgba(255, 107, 129, 0.45)";
     ctx.beginPath();
     ctx.arc(mx - 6, my - 8, 3.2, 0, Math.PI * 2);
     ctx.arc(mx + 6, my - 8, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Oczy, brwi i uśmiech Mamy
     ctx.fillStyle = "#2b1d19";
     ctx.beginPath();
     ctx.arc(mx - 4, my - 12, 1.5, 0, Math.PI * 2);
@@ -1124,7 +1192,6 @@
     ctx.arc(mx, my - 7, 3.2, 0.2, Math.PI - 0.2);
     ctx.stroke();
 
-    // Wianek z kwiatuszków na głowie Mamy
     ctx.fillStyle = "#ff8fa3";
     [-7, -2.5, 2.5, 7].forEach(wx => {
       ctx.beginPath();
@@ -1132,17 +1199,15 @@
       ctx.fill();
     });
 
-    // --- TATA (po prawej stronie monidła) ---
+    // Tata
     const dx = 26;
     const dy = 2;
 
-    // Garnitur Taty
     ctx.fillStyle = "#2b2d42";
     ctx.beginPath();
     ctx.ellipse(dx, dy + 34, 25, 22, 0, Math.PI, 0);
     ctx.fill();
 
-    // Biała koszula i muszka Taty
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.moveTo(dx - 6, dy + 14);
@@ -1160,26 +1225,22 @@
     ctx.closePath();
     ctx.fill();
 
-    // Twarz Taty
     ctx.fillStyle = "#ffd8be";
     ctx.beginPath();
     ctx.arc(dx, dy - 11, 11.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Zaczesane włosy Taty
     ctx.fillStyle = "#3d2817";
     ctx.beginPath();
     ctx.arc(dx, dy - 14, 11.5, Math.PI, 0);
     ctx.fill();
 
-    // Różowe policzki monidła u Taty
     ctx.fillStyle = "rgba(255, 107, 129, 0.4)";
     ctx.beginPath();
     ctx.arc(dx - 6.5, dy - 9, 3.2, 0, Math.PI * 2);
     ctx.arc(dx + 6.5, dy - 9, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Oczy i elegancki wąsik Taty
     ctx.fillStyle = "#1b1d21";
     ctx.beginPath();
     ctx.arc(dx - 4, dy - 13, 1.5, 0, Math.PI * 2);
@@ -1193,7 +1254,6 @@
     ctx.quadraticCurveTo(dx, dy - 9.5, dx + 5, dy - 7.5);
     ctx.stroke();
 
-    // Małe serduszko między Mamą a Tatą
     ctx.fillStyle = "#e63946";
     ctx.font = "11px sans-serif";
     ctx.textAlign = "center";
@@ -1210,7 +1270,6 @@
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
 
-    // Okno po lewej
     ctx.fillStyle = "#12182b";
     ctx.fillRect(42, 46, 96, 120);
     ctx.strokeStyle = "#845ef7";
@@ -1226,10 +1285,8 @@
     ctx.arc(112, 74, 12, 0, Math.PI * 2);
     ctx.fill();
 
-    // Monidło Taty i Mamy nad łóżkiem
     drawMonidloPortrait(canvas.width / 2, 84);
 
-    // Lampka nocna po prawej
     ctx.fillStyle = "#f59f00";
     ctx.beginPath();
     ctx.moveTo(815, 195); ctx.lineTo(855, 195);
@@ -1241,7 +1298,6 @@
     ctx.fillStyle = "#493267";
     ctx.fillRect(805, 230, 60, 135);
 
-    // Podłoga sypialni (czysta, bez widocznych stref konika)
     ctx.fillStyle = "#3b2416";
     ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
     ctx.strokeStyle = "#5c3a24";
@@ -1282,7 +1338,6 @@
     ctx.fill();
   }
 
-  // --- PLAC ZABAW W PARKU (FINAŁ) ---
   function drawParkPlaygroundBackground() {
     const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
     sky.addColorStop(0, "#4dabf7");
@@ -1295,7 +1350,6 @@
     ctx.arc(105, 85, 32, 0, Math.PI * 2);
     ctx.fill();
 
-    // Parkowe drzewa w tle
     [180, 420, 740].forEach(tx => {
       ctx.fillStyle = "#5c341d";
       ctx.fillRect(tx - 10, 210, 20, 155);
@@ -1307,7 +1361,6 @@
       ctx.fill();
     });
 
-    // Zjeżdżalnia
     const slideX = 560;
     ctx.strokeStyle = "#868e96";
     ctx.lineWidth = 6;
@@ -1334,7 +1387,6 @@
     ctx.quadraticCurveTo(slideX + 75, 325, slideX + 135, FLOOR_Y - 4);
     ctx.stroke();
 
-    // Huśtawki
     const swingX = 285;
     ctx.strokeStyle = "#fa5252";
     ctx.lineWidth = 6;
@@ -1359,7 +1411,6 @@
       ctx.fillRect(sx + swingSway - 10, 315, 20, 6);
     });
 
-    // Piaskownica
     ctx.fillStyle = "#e67700";
     ctx.fillRect(435, FLOOR_Y - 14, 95, 14);
     ctx.fillStyle = "#ffd43b";
@@ -1367,7 +1418,6 @@
     ctx.arc(482, FLOOR_Y - 14, 34, Math.PI, 0);
     ctx.fill();
 
-    // Zielona trawa i parkowa alejka
     ctx.fillStyle = "#40c057";
     ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
     ctx.fillStyle = "#e9d8a6";
