@@ -389,14 +389,14 @@
           <div class="legend-item">
             <canvas class="legend-icon" data-icon="wir" width="42" height="32"></canvas>
             <div>
-              <strong>Gęsty Wir Szlamu</strong>
+              <strong>Gęsty Wir Szlamu (od 50% głębi)</strong>
               <span>Zero wody — wciąga w bok i zatyka rurkę!</span>
             </div>
           </div>
           <div class="legend-item">
             <canvas class="legend-icon" data-icon="sklepienie" width="42" height="32"></canvas>
             <div>
-              <strong>Sklepienie Piwnicy (Stalaktyt)</strong>
+              <strong>Sklepienie Piwnicy / Kolce (od 50% głębi)</strong>
               <span>Wystaje ze ściany jaskini i zwęża przejście.</span>
             </div>
           </div>
@@ -1292,7 +1292,6 @@
       c.arc(2, -1, 5, 1.5, 5.5);
       c.stroke();
     } else if (type === "wir") {
-      // Gęsty wir szlamu (brak wody, wciąga w bok)
       c.rotate(phase * 2.2);
       const vortexGrad = c.createRadialGradient(0, 0, 2, 0, 0, 16);
       vortexGrad.addColorStop(0, "#040d06");
@@ -1314,7 +1313,6 @@
         c.restore();
       }
     } else if (type === "sklepienie") {
-      // Sklepienie piwnicy / stalaktyt wystający ze ściany
       if (side < 0) c.scale(-1, 1);
       c.fillStyle = "#1b4332";
       c.strokeStyle = "#52b788";
@@ -1328,7 +1326,6 @@
       c.fill();
       c.stroke();
 
-      // Kapiąca kropla szlamu
       c.fillStyle = "#80ed99";
       c.beginPath();
       c.arc(10, 8 + Math.sin(phase * 3) * 2, 2.2, 0, Math.PI * 2);
@@ -1388,6 +1385,8 @@
   let shieldTimer = 0;
   let shakeTimer = 0;
   let wavePhase = 0;
+  let currentDepthPct = 0;
+  let announcedDeepZone = false;
 
   const diver = {
     x: 230,
@@ -1411,7 +1410,7 @@
   let floatingTexts = [];
 
   function addFloat(text, x, y, color = "#ffd43b") {
-    floatingTexts.push({ text, x, y, vy: -42, life: 1.1, color });
+    floatingTexts.push({ text, x, y, vy: -42, life: 1.25, color });
   }
 
   window.addEventListener("keydown", e => {
@@ -1502,6 +1501,8 @@
     applauseTimer = 0;
     shakeTimer = 0;
     caveScrollY = 0;
+    currentDepthPct = 0;
+    announcedDeepZone = false;
 
     diver.x = canvas.width / 2;
     diver.y = 135;
@@ -1555,13 +1556,15 @@
   }
 
   function spawnHazard(yPos = canvas.height + 45) {
-    const types = ["gruda", "ryba", "kapusta", "wir", "sklepienie"];
-    const type = types[Math.floor(Math.random() * types.length)];
+    // Wiry i kolce (sklepienie) pojawiają się dopiero od 50% głębi
+    const availableTypes = currentDepthPct >= 50
+      ? ["gruda", "ryba", "kapusta", "wir", "sklepienie"]
+      : ["gruda", "ryba", "kapusta"];
+    const type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
     const leftWall = 34;
     const rightWall = canvas.width - 34;
 
     if (type === "sklepienie") {
-      // Stalaktyt wystający ze ściany jaskini z lewej lub prawej strony
       const fromLeft = Math.random() < 0.5;
       const protrusion = 78 + Math.random() * 36;
       hazards.push({
@@ -1736,7 +1739,14 @@
 
     const traveled = (canvas.height + 60) - wallStartY;
     const progressPct = Math.max(0, Math.min(100, Math.round((traveled / wallTotalSpan) * 100)));
+    currentDepthPct = progressPct;
     document.getElementById("progressStat").textContent = `${progressPct}%`;
+
+    if (progressPct >= 50 && !announcedDeepZone) {
+      announcedDeepZone = true;
+      addFloat("⚠️ 50% GŁĘBI! UWAGA NA WIRY I KOLCE!", canvas.width / 2, 230, "#ff8787");
+      playTone(210, "sawtooth", 0.22, 0.08);
+    }
 
     if (traveled >= wallTotalSpan) {
       startStageFinale();
@@ -1837,7 +1847,6 @@
       }
     }
 
-    // Przeszkody z obsługą 3 żyć i grawitacji wiru
     for (let i = hazards.length - 1; i >= 0; i--) {
       const h = hazards[i];
       h.wobble += dt * 4.2;
@@ -1847,14 +1856,12 @@
         h.x += Math.sin(h.wobble) * 72 * dt;
         h.x = Math.max(leftWall + h.r, Math.min(rightWall - h.r, h.x));
       } else if (h.type === "wir") {
-        // Lekkie przyciąganie nurka w stronę wiru, gdy przepływa blisko
         const distToVortex = Math.hypot(diver.x - h.x, diver.y - h.y);
         if (distToVortex < 95 && shieldTimer <= 0) {
           diver.x += (h.x - diver.x) * 1.45 * dt;
         }
       }
 
-      // Sprawdzanie kolizji (prostokątnej dla sklepienia piwnicy, kołowej dla reszty)
       let hit = false;
       if (h.type === "sklepienie") {
         const dx = Math.abs(diver.x - h.x);
