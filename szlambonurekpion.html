@@ -7,11 +7,14 @@
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
+      position: fixed;
+      inset: 0;
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #040905;
       color: #d8f3dc;
       font-family: 'Courier New', Courier, monospace;
@@ -34,6 +37,7 @@
       flex-direction: column;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), inset 0 0 30px rgba(45, 106, 79, 0.25);
       position: relative;
+      touch-action: none;
     }
 
     @media (max-width: 500px) {
@@ -110,7 +114,6 @@
     }
     .mute-btn:hover { background: #19381f; }
 
-    /* Oryginalne kolory tabliczki FELLATIO na pasku po złapaniu */
     .shield-banner {
       position: absolute;
       top: 46px;
@@ -135,19 +138,25 @@
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
     }
 
-    /* OVERLAY Z LEGENDĄ I EKRANEM KOŃCOWYM */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(4, 11, 6, 0.94);
+      background: rgba(4, 11, 6, 0.92);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 10;
       padding: 12px;
       overflow-y: auto;
+    }
+
+    .overlay.finale-mode {
+      background: rgba(4, 11, 6, 0.45);
+      align-items: flex-start;
+      padding-top: 56px;
     }
 
     .modal {
@@ -164,7 +173,7 @@
     }
 
     .modal.compact {
-      padding: 22px 18px;
+      padding: 18px 16px;
     }
 
     .modal h1 {
@@ -266,7 +275,7 @@
       justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .btn {
@@ -388,9 +397,9 @@
     <!-- MODAL 2: KONIEC GRY / ZWYCIĘSTWO -->
     <div class="modal compact" id="endModal" style="display: none;">
       <h1 id="endTitle">🫧 WYNURZENIE AWARYJNE!</h1>
-      <p id="endReason" style="font-size:13.5px; color:#fff; font-weight:bold; margin: 10px 0;"></p>
-      <p id="endStats" style="font-size:12.5px; margin: 8px 0;"></p>
-      <div class="poem-quote" style="background: rgba(6,16,8,0.7); padding: 8px 10px; border-left: 3px solid #80ed99; margin: 10px 0; text-align: left;">
+      <p id="endReason" style="font-size:13px; color:#fff; font-weight:bold; margin: 8px 0;"></p>
+      <p id="endStats" style="font-size:12.5px; margin: 6px 0;"></p>
+      <div class="poem-quote" style="background: rgba(6,16,8,0.75); padding: 7px 10px; border-left: 3px solid #80ed99; margin: 8px 0; text-align: left;">
         „I, żebyście to wiedzieli, jak je znajdzie, się podzieli.”
       </div>
       <div class="btn-row">
@@ -448,7 +457,7 @@
     "I, żebyście to wiedzieli,",
     "jak je znajdzie, się podzieli.",
     "",
-    "★ DNO JASKINI — ZWYCIĘSTWO! ★"
+    "★ PODZIEMNA SCENA — FINAŁ! ★"
   ];
 
   const VERSE_LINE_HEIGHT = 76;
@@ -456,7 +465,7 @@
   let wallTotalSpan = 3500;
   let caveScrollY = 0;
 
-  // --- WEB AUDIO API: AMBIENT + EFEKTY + OKLASKI FELLATIO ---
+  // --- WEB AUDIO API: AMBIENT + EFEKTY + OKLASKI ---
   let audioCtx = null;
   let masterGain = null;
   let ambientNodes = null;
@@ -622,15 +631,12 @@
     }
   }
 
-  // --- BUTELKA PIWA SZLAMOWEGO (DOKŁADNIE WG ZDJĘCIA: SMUKŁA SZYJKA + ETYKIETA SKŁAD BUTELEK) ---
+  // --- BUTELKA PIWA SZLAMOWEGO ---
   function drawSlimeBeerBottle(c) {
     c.save();
-
-    // Delikatna ciepła poświata wokół butelki w ciemnym szlamie
     c.shadowColor = "rgba(255, 190, 90, 0.35)";
     c.shadowBlur = 9;
 
-    // 1. Smukła brązowa butelka 0.5l z długą szyjką i kołnierzem u góry (bez kapsla, jak na zdjęciu)
     const glassGrad = c.createLinearGradient(-9, 0, 9, 0);
     glassGrad.addColorStop(0, "#261205");
     glassGrad.addColorStop(0.32, "#4a2912");
@@ -642,13 +648,11 @@
     c.lineWidth = 1.1;
 
     c.beginPath();
-    // Szyjka i kołnierz u góry
     c.moveTo(-2.6, -21);
     c.lineTo(2.6, -21);
     c.lineTo(3.1, -19.2);
     c.lineTo(2.7, -18.2);
     c.lineTo(3.4, -10.5);
-    // Łagodnie opadające ramiona butelki
     c.bezierCurveTo(4.5, -6.5, 8.6, -4.5, 8.6, 1.5);
     c.lineTo(8.4, 17.5);
     c.quadraticCurveTo(8.4, 20.5, 5.5, 20.5);
@@ -663,11 +667,9 @@
     c.shadowBlur = 0;
     c.stroke();
 
-    // Pierścień szyjki
     c.fillStyle = "#5c3417";
     c.fillRect(-3.0, -20.2, 6.0, 1.4);
 
-    // Odbicie światła na brązowym szkle po lewej
     c.fillStyle = "rgba(255, 224, 178, 0.28)";
     c.beginPath();
     c.moveTo(-2.0, -17.5);
@@ -681,18 +683,16 @@
     c.closePath();
     c.fill();
 
-    // 2. Owalna kraftowa etykieta PIWO SZLAMOWE (Skład Butelek)
     c.save();
     c.beginPath();
     c.ellipse(0, 9.2, 7.3, 9.8, 0, 0, Math.PI * 2);
-    c.fillStyle = "#c88d55"; // ciepły kraftowy brąz
+    c.fillStyle = "#c88d55";
     c.fill();
     c.lineWidth = 0.8;
     c.strokeStyle = "#3d220e";
     c.stroke();
-    c.clip(); // przytnij wzór wewnątrz owalu etykiety
+    c.clip();
 
-    // Ciemnozielony łuk tła w górnej połowie etykiety
     c.fillStyle = "#16291c";
     c.beginPath();
     c.arc(0, 8.8, 6.1, Math.PI, 0, false);
@@ -701,7 +701,6 @@
     c.closePath();
     c.fill();
 
-    // Pomarańczowo-czerwony półksiężyc pod napisem "Skład Butelek"
     c.fillStyle = "#d9532f";
     c.beginPath();
     c.arc(-0.3, 5.2, 2.2, 0.25 * Math.PI, 1.25 * Math.PI, false);
@@ -709,7 +708,6 @@
     c.closePath();
     c.fill();
 
-    // Pięć ognistych sylwetek butelek pośrodku etykiety
     c.fillStyle = "#d96432";
     const bottleXs = [-4.6, -2.4, 0, 2.4, 4.6];
     const bottleHs = [3.6, 4.8, 5.2, 4.6, 3.8];
@@ -719,14 +717,12 @@
       c.fillRect(bx - 0.35, 11.2 - bh - 1.3, 0.7, 1.3);
     });
 
-    // Środkowa jasna butelka "21 lat!"
     c.fillStyle = "#e3a869";
     c.fillRect(-1.1, 6.3, 2.2, 4.8);
     c.fillStyle = "#1c0e05";
     c.fillRect(-0.5, 7.4, 1.0, 0.7);
     c.fillRect(-0.5, 8.5, 1.0, 0.7);
 
-    // Wyrazisty ciemny napis "PIWO SZLAMOWE" w dolnej części etykiety
     c.fillStyle = "#1a0d05";
     c.font = "900 3.6px 'Arial Black', sans-serif";
     c.textAlign = "center";
@@ -766,31 +762,26 @@
     const step = textAreaW / 8;
     const sw = Math.max(1.5, step * 0.34);
 
-    // F
     let lx = x + padX;
     c.fillRect(lx, topY, sw, letH);
     c.beginPath();
     c.arc(lx + sw * 0.8, topY + letH * 0.25, letH * 0.25, -Math.PI * 0.5, Math.PI * 0.5);
     c.fill();
 
-    // E
     lx += step;
     c.fillRect(lx, topY, sw, letH);
     c.fillRect(lx, topY, step * 0.72, sw * 0.7);
     c.fillRect(lx, topY + letH * 0.44, step * 0.62, sw * 0.65);
     c.fillRect(lx, topY + letH - sw * 0.7, step * 0.72, sw * 0.7);
 
-    // L
     lx += step;
     c.fillRect(lx, topY, sw, letH);
     c.fillRect(lx, topY + letH - sw * 0.7, step * 0.72, sw * 0.7);
 
-    // L
     lx += step;
     c.fillRect(lx, topY, sw, letH);
     c.fillRect(lx, topY + letH - sw * 0.7, step * 0.72, sw * 0.7);
 
-    // A
     lx += step;
     c.beginPath();
     c.roundRect(lx, topY, step * 0.82, letH, 2);
@@ -802,16 +793,13 @@
     c.fillRect(lx + step * 0.25, topY + letH * 0.52, step * 0.32, letH * 0.48);
     c.fillStyle = green;
 
-    // T
     lx += step;
     c.fillRect(lx, topY, step * 0.86, sw * 0.75);
     c.fillRect(lx + step * 0.26, topY, sw, letH);
 
-    // I
     lx += step;
     c.fillRect(lx + step * 0.18, topY, sw * 1.15, letH);
 
-    // O
     lx += step * 0.85;
     c.beginPath();
     c.roundRect(lx, topY, step * 1.05, letH, 2.5);
@@ -821,7 +809,6 @@
     c.arc(lx + step * 0.52, topY + letH * 0.27, step * 0.23, 0, Math.PI * 2);
     c.fill();
 
-    // Aniołek po prawej stronie
     const ax = x + w * 0.86;
     const ay = y + h * 0.52;
     const s = h * 0.024;
@@ -854,7 +841,7 @@
     c.stroke();
   }
 
-  // --- SZLAM-BO NUREK (OBRÓCONY GŁOWĄ W DÓŁ DO NURKOWANIA W PIONIE) ---
+  // --- SZLAM-BO NUREK (PŁYWAJĄCY GŁOWĄ W DÓŁ) ---
   function drawDiverCharacter(c, phase, vx = 0, hasShield = false, beerRatio = 1) {
     c.save();
     c.rotate(Math.PI / 2 - vx * 0.00075);
@@ -865,12 +852,10 @@
       c.strokeStyle = "#d4ccba";
       c.lineWidth = 3;
       c.stroke();
-
       c.fillStyle = "rgba(212, 204, 186, 0.14)";
       c.fill();
     }
 
-    // Falująca zasłona / firanka
     const wave1 = Math.sin(phase * 2.4) * 9;
     const wave2 = Math.cos(phase * 2.1) * 7;
     c.fillStyle = "rgba(232, 248, 236, 0.42)";
@@ -891,7 +876,6 @@
     c.arc(-33, 5 + wave2 * 0.5, 2.2, 0, Math.PI * 2);
     c.fill();
 
-    // Nogi w rajstopach
     const kick = Math.sin(phase * 4.5) * 6;
     c.strokeStyle = "#2b8a3e";
     c.lineWidth = 5.5;
@@ -913,7 +897,6 @@
     c.ellipse(-33, 4 + kick, 4, 2.5, 0.2, 0, Math.PI * 2);
     c.fill();
 
-    // Korpus w rajstopach
     c.fillStyle = "#2f9e44";
     c.strokeStyle = "#1b4332";
     c.lineWidth = 1.6;
@@ -933,7 +916,6 @@
     c.fillStyle = "#fcc419";
     c.fillRect(-7, 1, 5, 4);
 
-    // Ręka
     const armWave = Math.cos(phase * 3.5) * 3;
     c.strokeStyle = "#37b24d";
     c.lineWidth = 4.5;
@@ -942,7 +924,6 @@
     c.quadraticCurveTo(10, 12 + armWave, 17, 10 + armWave);
     c.stroke();
 
-    // Głowa + oko
     c.fillStyle = "#ffec99";
     c.beginPath();
     c.arc(11, -2, 8.5, 0, Math.PI * 2);
@@ -957,7 +938,6 @@
     c.arc(16, -3, 1.4, 0, Math.PI * 2);
     c.fill();
 
-    // Sitko kuchenne na głowie
     c.save();
     c.translate(10, -3);
     c.rotate(-0.25);
@@ -997,7 +977,6 @@
     c.stroke();
     c.restore();
 
-    // Rurka z piwem
     c.strokeStyle = "rgba(255, 255, 255, 0.75)";
     c.lineWidth = 5;
     c.lineCap = "round";
@@ -1019,6 +998,210 @@
     c.fillStyle = "#fff9db";
     c.beginPath();
     c.arc(24, -19, 3, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  // --- SZLAM-BO NUREK STOJĄCY NA SCENIE PRZED MIKROFONEM ---
+  function drawStandingDiverOnStage(c, phase, singEnergy = 1) {
+    c.save();
+
+    // Falująca zasłona za plecami
+    const w1 = Math.sin(phase * 2.5) * 7;
+    const w2 = Math.cos(phase * 2.2) * 6;
+    c.fillStyle = "rgba(232, 248, 236, 0.45)";
+    c.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-8, -32);
+    c.bezierCurveTo(-22, -26 + w1, -30, -8 - w2, -26, 4 + w1);
+    c.lineTo(-10, 2);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Nogi w rajstopach stojące stabilnie na deskach sceny (stopy na y = 0)
+    c.strokeStyle = "#2b8a3e";
+    c.lineWidth = 6;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(-5, -18);
+    c.lineTo(-7, -2);
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(5, -18);
+    c.lineTo(7, -2);
+    c.stroke();
+
+    // Buty / stopy w rajstopach na deskach sceny
+    c.fillStyle = "#40c057";
+    c.beginPath();
+    c.ellipse(-5, -1, 5.5, 2.8, 0, 0, Math.PI * 2);
+    c.ellipse(9, -1, 5.5, 2.8, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Korpus w rajstopach
+    const bounce = Math.abs(Math.sin(phase * 3.8)) * 1.8 * singEnergy;
+    c.translate(0, -bounce);
+
+    c.fillStyle = "#2f9e44";
+    c.strokeStyle = "#1b4332";
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.ellipse(0, -28, 11, 15, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Łatka na rajstopach
+    c.fillStyle = "#fcc419";
+    c.fillRect(-5, -31, 5, 4);
+
+    // Lewa ręka wzniesiona w geście tryumfu
+    const armWave = Math.sin(phase * 5.0) * 5;
+    c.strokeStyle = "#37b24d";
+    c.lineWidth = 4.5;
+    c.beginPath();
+    c.moveTo(-9, -34);
+    c.quadraticCurveTo(-18, -46 + armWave, -15, -56 + armWave);
+    c.stroke();
+
+    // Prawa ręka trzymająca statyw mikrofonu
+    c.beginPath();
+    c.moveTo(9, -34);
+    c.quadraticCurveTo(17, -36, 22, -39);
+    c.stroke();
+
+    // Głowa nurka skierowana w prawo do mikrofonu
+    c.fillStyle = "#ffec99";
+    c.beginPath();
+    c.arc(1, -48, 8.8, 0, Math.PI * 2);
+    c.fill();
+
+    // Oko i uśmiech śpiewającego nurka
+    c.fillStyle = "#ffffff";
+    c.beginPath();
+    c.arc(5, -50, 2.6, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#111";
+    c.beginPath();
+    c.arc(6, -50, 1.3, 0, Math.PI * 2);
+    c.fill();
+
+    // Usta śpiewające do mikrofonu
+    c.fillStyle = "#862e2e";
+    c.beginPath();
+    c.ellipse(7, -45, 2.2, 1.5 + Math.abs(Math.sin(phase * 8)) * 1.4, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Sitko kuchenne jako hełm na czubku głowy
+    c.save();
+    c.translate(0, -51);
+    c.rotate(-0.15);
+
+    c.strokeStyle = "#868e96";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-5, -9);
+    c.lineTo(-12, -18);
+    c.stroke();
+
+    c.fillStyle = "rgba(206, 212, 218, 0.78)";
+    c.beginPath();
+    c.arc(0, 0, 11.5, Math.PI, 0, false);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = "rgba(52, 58, 64, 0.55)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-6, -9); c.lineTo(-6, 0);
+    c.moveTo(0, -11); c.lineTo(0, 0);
+    c.moveTo(6, -9); c.lineTo(6, 0);
+    c.stroke();
+
+    c.strokeStyle = "#adb5bd";
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(-12.5, 0);
+    c.lineTo(12.5, 0);
+    c.stroke();
+    c.restore();
+
+    c.restore();
+  }
+
+  // --- ŚWIECĄCA KREWETKA NA WIDOWNI ---
+  function drawGlowingShrimp(c, x, y, phase, hue, flipX = false, scale = 1) {
+    c.save();
+    const jump = Math.abs(Math.sin(phase * 4.2)) * 8;
+    c.translate(x, y - jump);
+    if (flipX) c.scale(-scale, scale);
+    else c.scale(scale, scale);
+
+    // Bioluminescencyjna poświata krewetki
+    const glow = c.createRadialGradient(0, -6, 2, 0, -6, 24);
+    glow.addColorStop(0, `hsla(${hue}, 100%, 70%, 0.65)`);
+    glow.addColorStop(0.55, `hsla(${hue}, 95%, 55%, 0.22)`);
+    glow.addColorStop(1, `hsla(${hue}, 95%, 50%, 0)`);
+    c.fillStyle = glow;
+    c.beginPath();
+    c.arc(0, -6, 24, 0, Math.PI * 2);
+    c.fill();
+
+    // Segmentowany pancerz krewetki (wygięty w łuk)
+    c.fillStyle = `hsl(${hue}, 92%, 64%)`;
+    c.strokeStyle = `hsl(${hue}, 100%, 82%)`;
+    c.lineWidth = 1.1;
+
+    const segs = [
+      { cx: 5, cy: -14, rx: 5.5, ry: 4.5 },
+      { cx: 1, cy: -9, rx: 5.0, ry: 4.0 },
+      { cx: -3, cy: -4, rx: 4.4, ry: 3.6 },
+      { cx: -6, cy: 1, rx: 3.6, ry: 3.0 }
+    ];
+    segs.forEach(s => {
+      c.beginPath();
+      c.ellipse(s.cx, s.cy, s.rx, s.ry, -0.3, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    });
+
+    // Wachlarz ogonowy
+    c.beginPath();
+    c.moveTo(-7, 2);
+    c.lineTo(-14, 6);
+    c.lineTo(-11, 8);
+    c.lineTo(-5, 3);
+    c.closePath();
+    c.fill();
+
+    // Wiwatujące przednie odnóża / szczypce w górze!
+    const cheerWave = Math.sin(phase * 7.5) * 4;
+    c.strokeStyle = `hsl(${hue}, 100%, 76%)`;
+    c.lineWidth = 1.8;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(8, -12);
+    c.lineTo(15, -21 + cheerWave);
+    c.moveTo(7, -9);
+    c.lineTo(14, -16 - cheerWave);
+    c.stroke();
+
+    // Długie świecące czułki falujące w powietrzu
+    c.lineWidth = 1.0;
+    c.beginPath();
+    c.moveTo(9, -16);
+    c.quadraticCurveTo(18, -26 + cheerWave, 24, -22 - cheerWave);
+    c.moveTo(10, -14);
+    c.quadraticCurveTo(20, -21 - cheerWave, 26, -16 + cheerWave);
+    c.stroke();
+
+    // Oko krewetki
+    c.fillStyle = "#040905";
+    c.beginPath();
+    c.arc(8, -15, 1.5, 0, Math.PI * 2);
     c.fill();
 
     c.restore();
@@ -1132,14 +1315,19 @@
   const endModal = document.getElementById("endModal");
 
   function showLegend() {
+    finaleMode = false;
+    overlay.classList.remove("finale-mode");
     endModal.style.display = "none";
     startModal.style.display = "block";
     overlay.style.display = "flex";
     renderLegendIcons();
   }
 
-  // --- STAN GRY ---
+  // --- STAN GRY I SCENY FINAŁOWEJ ---
   let running = false;
+  let finaleMode = false;
+  let finaleTime = 0;
+  let finaleModalShown = false;
   let lastTime = 0;
   let luck = 0;
   let beer = 100;
@@ -1156,6 +1344,8 @@
     accel: 1250,
     drag: 0.88
   };
+
+  let shrimpAudience = [];
 
   const keys = {};
   const touchCtrl = { active: false, id: null, lastX: 0 };
@@ -1179,7 +1369,7 @@
 
   canvas.addEventListener("touchstart", e => {
     e.preventDefault();
-    if (touchCtrl.active) return;
+    if (touchCtrl.active || finaleMode) return;
     const t = e.changedTouches[0];
     touchCtrl.active = true;
     touchCtrl.id = t.identifier;
@@ -1188,7 +1378,7 @@
 
   canvas.addEventListener("touchmove", e => {
     e.preventDefault();
-    if (!touchCtrl.active) return;
+    if (!touchCtrl.active || finaleMode) return;
     for (const t of e.changedTouches) {
       if (t.identifier === touchCtrl.id) {
         const curX = getCanvasX(t);
@@ -1197,6 +1387,12 @@
         diver.x += deltaX * 1.15;
         diver.vx = deltaX * 28;
       }
+    }
+  }, { passive: false });
+
+  document.addEventListener("touchmove", e => {
+    if (overlay.style.display === "none") {
+      e.preventDefault();
     }
   }, { passive: false });
 
@@ -1230,10 +1426,15 @@
     ambientChimeTimer = 1.5;
 
     overlay.style.display = "none";
+    overlay.classList.remove("finale-mode");
     startModal.style.display = "none";
     endModal.style.display = "none";
 
     running = true;
+    finaleMode = false;
+    finaleTime = 0;
+    finaleModalShown = false;
+
     luck = 0;
     beer = 100;
     lightBoost = 0;
@@ -1304,22 +1505,69 @@
     });
   }
 
-  function finishGame(won, reason) {
-    running = false;
+  // --- URUCHOMIENIE FINAŁU NA SCENIE ZE ŚWIECĄCYMI KREWETKAMI ---
+  function startStageFinale() {
+    finaleMode = true;
+    finaleTime = 0;
+    finaleModalShown = false;
     shieldTimer = 0;
     document.getElementById("shieldPill").style.display = "none";
+    document.getElementById("progressStat").textContent = "100%";
 
-    if (won) {
-      playTone(523, "triangle", 0.25, 0.1);
-      setTimeout(() => playTone(659, "triangle", 0.35, 0.1), 140);
-      triggerCrowdClapBurst();
-      document.getElementById("endTitle").textContent = "🏆 DNO JASKINI — WYNURZENIE ZWYCIĘZCY!";
-      document.getElementById("endTitle").style.color = "#80ed99";
-    } else {
-      playTone(120, "sawtooth", 0.35, 0.12);
-      document.getElementById("endTitle").textContent = "🫧 WYNURZENIE AWARYJNE!";
-      document.getElementById("endTitle").style.color = "#ff8787";
+    hazards = [];
+    items = [];
+
+    // Wygeneruj widownię świecących krewetek w dwóch rzędach
+    const hues = [145, 175, 45, 295, 195, 120];
+    shrimpAudience = [];
+    for (let row = 0; row < 2; row++) {
+      const count = row === 0 ? 7 : 8;
+      for (let i = 0; i < count; i++) {
+        const sx = 46 + (i * (canvas.width - 92)) / (count - 1) + (row === 1 ? 10 : -6);
+        const sy = 678 + row * 56;
+        shrimpAudience.push({
+          x: sx,
+          y: sy,
+          phase: Math.random() * Math.PI * 2,
+          hue: hues[(i + row * 2) % hues.length],
+          flipX: sx > canvas.width / 2,
+          scale: row === 0 ? 0.92 : 1.08
+        });
+      }
     }
+
+    // Fanfara zwycięstwa i start owacji krewetek
+    playTone(523.25, "triangle", 0.22, 0.11);
+    setTimeout(() => playTone(659.25, "triangle", 0.25, 0.11), 130);
+    setTimeout(() => playTone(783.99, "triangle", 0.42, 0.12), 260);
+    triggerCrowdClapBurst();
+  }
+
+  function showFinaleSummaryModal() {
+    finaleModalShown = true;
+    document.getElementById("endTitle").textContent = "🎤 KONCERT W GŁĘBINACH — 100%!";
+    document.getElementById("endTitle").style.color = "#80ed99";
+    document.getElementById("endReason").textContent =
+      "Wylądowałeś na scenie przed mikrofonem, a świecące krewetki szaleją z zachwytu!";
+    document.getElementById("endStats").innerHTML =
+      `Głębia: <strong>100%</strong> • Zebrane okruchy szczęścia: <strong>${luck}</strong>`;
+
+    startModal.style.display = "none";
+    endModal.style.display = "block";
+    overlay.classList.add("finale-mode");
+    overlay.style.display = "flex";
+  }
+
+  function failGame(reason) {
+    running = false;
+    finaleMode = false;
+    shieldTimer = 0;
+    document.getElementById("shieldPill").style.display = "none";
+    overlay.classList.remove("finale-mode");
+
+    playTone(120, "sawtooth", 0.35, 0.12);
+    document.getElementById("endTitle").textContent = "🫧 WYNURZENIE AWARYJNE!";
+    document.getElementById("endTitle").style.color = "#ff8787";
 
     const pct = Math.min(100, Math.round(((canvas.height + 60 - wallStartY) / wallTotalSpan) * 100));
     document.getElementById("endReason").textContent = reason;
@@ -1337,8 +1585,6 @@
     lastTime = now;
 
     wavePhase += dt * 2.8;
-    beer -= dt * 5.2;
-    if (lightBoost > 0) lightBoost -= dt;
     if (shakeTimer > 0) shakeTimer -= dt;
 
     ambientChimeTimer -= dt;
@@ -1346,6 +1592,51 @@
       triggerAmbientChime();
       ambientChimeTimer = 2.6 + Math.random() * 2.8;
     }
+
+    // --- TRYB SCENY FINAŁOWEJ (PO OSIĄGNIĘCIU 100% GŁĘBI) ---
+    if (finaleMode) {
+      finaleTime += dt;
+
+      // Wiwaty i oklaski świecących krewetek
+      applauseTimer -= dt;
+      if (applauseTimer <= 0 && finaleTime < 8.5) {
+        triggerCrowdClapBurst();
+        applauseTimer = 0.13 + Math.random() * 0.08;
+      }
+
+      // Świetliste konfetti / bąbelki szczęścia unoszące się nad widownią
+      if (Math.random() < 0.45) {
+        const colors = ["#80ed99", "#fcc419", "#66d9e8", "#f783ac"];
+        particles.push({
+          x: 40 + Math.random() * (canvas.width - 80),
+          y: 660,
+          vx: (Math.random() - 0.5) * 45,
+          vy: -55 - Math.random() * 75,
+          life: 1.6,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      particles = particles.filter(pt => {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        return pt.life > 0;
+      });
+
+      // Pokaż okienko z wynikiem i przyciskiem "Zagraj ponownie" po 2.4s podziwiania sceny
+      if (finaleTime >= 2.4 && !finaleModalShown) {
+        showFinaleSummaryModal();
+      }
+
+      drawStageFinale();
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    // --- ZWYKŁA ROZGRYWKA (NURKOWANIE W SZYBIE) ---
+    beer -= dt * 5.2;
+    if (lightBoost > 0) lightBoost -= dt;
 
     const wallSpeed = 52;
     wallStartY -= wallSpeed * dt;
@@ -1356,7 +1647,8 @@
     document.getElementById("progressStat").textContent = `${progressPct}%`;
 
     if (traveled >= wallTotalSpan) {
-      finishGame(true, "Zanurzyłeś się aż do ostatniego wersu ballady i wracasz ze skarbem!");
+      startStageFinale();
+      requestAnimationFrame(loop);
       return;
     }
 
@@ -1378,7 +1670,7 @@
     if (beer <= 0) {
       beer = 0;
       updateHud();
-      finishGame(false, "Skończyło się piwo w rurce! Kombinezon z rajstop nie wytrzymał ciśnienia.");
+      failGame("Skończyło się piwo w rurce! Kombinezon z rajstop nie wytrzymał ciśnienia.");
       return;
     }
 
@@ -1474,7 +1766,7 @@
             : h.type === "ryba"
             ? "Zmutowana ryba z głębin podarła Ci rajstopy!"
             : "Zaplątałeś się w zgniłe płody roli!";
-          finishGame(false, msg);
+          failGame(msg);
           return;
         }
       }
@@ -1500,6 +1792,177 @@
   function updateHud() {
     document.getElementById("beerFill").style.width = `${beer}%`;
     document.getElementById("luckStat").textContent = luck;
+  }
+
+  // --- RYSOWANIE SCENY FINAŁOWEJ (NUREK PRZED MIKROFONEM + ŚWIECĄCE KREWETKI) ---
+  function drawStageFinale() {
+    const cx = canvas.width / 2;
+    const stageTopY = 545;
+
+    // 1. Głębinowe tło podziemnej sali koncertowej
+    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    bg.addColorStop(0, "#051008");
+    bg.addColorStop(0.55, "#0a2110");
+    bg.addColorStop(1, "#030a05");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Ściany jaskini po bokach
+    drawVerticalCaveWalls();
+
+    // 2. Snopy reflektorów scenicznych z góry na Szlam-bo nurka
+    const spotPositions = [cx - 115, cx, cx + 115];
+    spotPositions.forEach((sx, idx) => {
+      const sway = Math.sin(wavePhase * 0.9 + idx * 1.4) * 22;
+      const grad = ctx.createLinearGradient(sx, 0, cx + sway, stageTopY);
+      grad.addColorStop(0, "rgba(185, 252, 204, 0.22)");
+      grad.addColorStop(0.75, "rgba(128, 237, 153, 0.08)");
+      grad.addColorStop(1, "rgba(128, 237, 153, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(sx - 18, 0);
+      ctx.lineTo(sx + 18, 0);
+      ctx.lineTo(cx + 85 + sway, stageTopY);
+      ctx.lineTo(cx - 85 + sway, stageTopY);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 3. Ozdobny baner z tyłu sceny ("SKŁAD BUTELEK • LIVE")
+    ctx.save();
+    ctx.fillStyle = "#0e2615";
+    ctx.strokeStyle = "#52b788";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(cx - 145, 432, 290, 38, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#80ed99";
+    ctx.font = "bold 14px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("★ SKŁAD BUTELEK — NA ŻYWO ★", cx, 451);
+    ctx.restore();
+
+    // 4. Deski sceny
+    const stageGrad = ctx.createLinearGradient(0, stageTopY, 0, stageTopY + 52);
+    stageGrad.addColorStop(0, "#4a2c16");
+    stageGrad.addColorStop(0.3, "#361f0e");
+    stageGrad.addColorStop(1, "#1c0f06");
+    ctx.fillStyle = stageGrad;
+    ctx.beginPath();
+    ctx.roundRect(38, stageTopY, canvas.width - 76, 48, [10, 10, 4, 4]);
+    ctx.fill();
+
+    ctx.strokeStyle = "#80ed99";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Lampki na krawędzi sceny
+    for (let lx = 58; lx <= canvas.width - 58; lx += 38) {
+      const blink = Math.sin(wavePhase * 3 + lx) > 0;
+      ctx.fillStyle = blink ? "#fcc419" : "#80ed99";
+      ctx.beginPath();
+      ctx.arc(lx, stageTopY + 7, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Lądowanie Szlam-bo nurka na scenie (płynne zejście z góry + obrót do pionu w 1.1s)
+    const landProgress = Math.min(1, finaleTime / 1.1);
+    const ease = 1 - Math.pow(1 - landProgress, 3);
+
+    const startX = diver.x;
+    const startY = diver.y;
+    const targetX = cx - 22;
+    const targetY = stageTopY;
+
+    const curX = startX + (targetX - startX) * ease;
+    const curY = startY + (targetY - startY) * ease;
+
+    if (landProgress < 0.75) {
+      // Nurek jeszcze nurkuje i prostuje się w locie
+      ctx.save();
+      ctx.translate(curX, curY - 22 * (1 - ease));
+      ctx.rotate(-(Math.PI / 2) * ease);
+      drawDiverCharacter(ctx, wavePhase, 0, false, beer / 100);
+      ctx.restore();
+    } else {
+      // Nurek stoi na nogach na scenie!
+      ctx.save();
+      ctx.translate(curX, curY);
+      ctx.scale(1.18, 1.18);
+      drawStandingDiverOnStage(ctx, wavePhase, 1);
+      ctx.restore();
+    }
+
+    // 6. Statyw z mikrofonem przed nurkiem
+    const micX = cx + 22;
+    const micBaseY = stageTopY;
+    ctx.strokeStyle = "#ced4da";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    // Podstawa statywu
+    ctx.moveTo(micX - 12, micBaseY);
+    ctx.lineTo(micX + 12, micBaseY);
+    // Pionowa rurka
+    ctx.moveTo(micX, micBaseY);
+    ctx.lineTo(micX, micBaseY - 56);
+    // Ramię mikrofonu skierowane do ust nurka
+    ctx.lineTo(micX - 11, micBaseY - 62);
+    ctx.stroke();
+
+    // Główka mikrofonu
+    ctx.fillStyle = "#adb5bd";
+    ctx.strokeStyle = "#495057";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(micX - 13, micBaseY - 63, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fale dźwiękowe z mikrofonu, gdy nurek już stoi
+    if (landProgress >= 0.85) {
+      ctx.strokeStyle = "rgba(128, 237, 153, 0.55)";
+      ctx.lineWidth = 1.5;
+      for (let w = 1; w <= 2; w++) {
+        const r = ((wavePhase * 14 + w * 10) % 24) + 6;
+        ctx.beginPath();
+        ctx.arc(micX - 13, micBaseY - 63, r, -0.7, 0.7);
+        ctx.stroke();
+      }
+    }
+
+    // 7. Widownia świecących krewetek wiwatujących pod sceną!
+    ctx.fillStyle = "#030904";
+    ctx.fillRect(28, stageTopY + 48, canvas.width - 56, canvas.height - (stageTopY + 48));
+
+    shrimpAudience.forEach(sh => {
+      drawGlowingShrimp(ctx, sh.x, sh.y, wavePhase + sh.phase, sh.hue, sh.flipX, sh.scale);
+    });
+
+    // Napis z wiwatami krewetek na dole ekranu
+    const cheerPulse = 1 + Math.sin(wavePhase * 5) * 0.04;
+    ctx.save();
+    ctx.translate(cx, canvas.height - 22);
+    ctx.scale(cheerPulse, cheerPulse);
+    ctx.font = "bold 14px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#80ed99";
+    ctx.shadowColor = "rgba(128, 237, 153, 0.8)";
+    ctx.shadowBlur = 10;
+    ctx.fillText("🦐 WIWATY KREWETEK: BRAWO SZLAM-BO NUREK! 🦐", 0, 0);
+    ctx.restore();
+
+    // 8. Świetliste cząsteczki radości
+    particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, Math.min(1, pt.life));
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
   }
 
   function drawVerticalCaveWalls() {
@@ -1552,7 +2015,6 @@
       ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
 
-    // Głębsze, ciemniejsze tło dla wyraźnego kontrastu napisów w jaskini
     const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
     bgGrad.addColorStop(0, "#0a1f0e");
     bgGrad.addColorStop(0.5, "#051208");
@@ -1562,7 +2024,7 @@
 
     drawVerticalCaveWalls();
 
-    // --- WERSY BALLADY NA ŚCIANIE JASKINI O WYSOKIM KONTRAŚCIE ---
+    // Wersy ballady o wysokim kontraście
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -1576,22 +2038,18 @@
       const isHeader = line.startsWith("★") || line.startsWith("(");
       ctx.font = isHeader ? "bold 18px 'Courier New', monospace" : "bold 20px 'Courier New', monospace";
 
-      // Mocny, głęboki cień wyryty w ciemnej skale
       ctx.fillStyle = "rgba(0, 3, 1, 0.96)";
       ctx.fillText(line, canvas.width / 2 + 2.5, ly + 2.5);
 
-      // Jasny, wysokokontrastowy napis wyryty w szlamowej skale
       ctx.fillStyle = isHeader ? "rgba(185, 252, 204, 0.90)" : "rgba(163, 240, 185, 0.78)";
       ctx.fillText(line, canvas.width / 2, ly);
 
-      // Subtelny jaśniejszy kontur poprawiający ostrość liter
       ctx.strokeStyle = "rgba(216, 243, 220, 0.25)";
       ctx.lineWidth = 0.7;
       ctx.strokeText(line, canvas.width / 2, ly);
     }
     ctx.restore();
 
-    // Drobinki zawiesiny
     ctx.fillStyle = "rgba(149, 213, 178, 0.14)";
     bgMotes.forEach(m => {
       ctx.beginPath();
@@ -1599,7 +2057,6 @@
       ctx.fill();
     });
 
-    // Bąbelki
     ctx.strokeStyle = "rgba(183, 228, 199, 0.45)";
     ctx.lineWidth = 1;
     bubbles.forEach(b => {
@@ -1608,7 +2065,6 @@
       ctx.stroke();
     });
 
-    // Bonusy (z lekkim powiększeniem butelki Piwa Szlamowego, by etykieta była dobrze widoczna)
     items.forEach(it => {
       ctx.save();
       ctx.translate(it.x, it.y);
@@ -1617,7 +2073,6 @@
       ctx.restore();
     });
 
-    // Przeszkody
     hazards.forEach(h => {
       ctx.save();
       ctx.translate(h.x, h.y);
@@ -1627,13 +2082,11 @@
       ctx.restore();
     });
 
-    // Szlam-bo nurek płynący głową w dół
     ctx.save();
     ctx.translate(diver.x, diver.y);
     drawDiverCharacter(ctx, wavePhase, diver.vx, shieldTimer > 0, beer / 100);
     ctx.restore();
 
-    // Cząsteczki
     particles.forEach(pt => {
       ctx.globalAlpha = Math.max(0, pt.life / 0.55);
       ctx.fillStyle = pt.color;
@@ -1643,7 +2096,6 @@
     });
     ctx.globalAlpha = 1;
 
-    // Snop latarki skierowany w dół przed nurkiem (łagodniejsza winieta, by tekst nie ginął w mroku)
     const lightRadius = lightBoost > 0 ? 440 : 340;
     const darkness = ctx.createRadialGradient(diver.x, diver.y + 110, 95, diver.x, diver.y + 110, lightRadius);
     darkness.addColorStop(0, "rgba(4, 12, 6, 0)");
