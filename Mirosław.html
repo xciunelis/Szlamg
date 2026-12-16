@@ -334,10 +334,10 @@
 
   // --- PARAMETRY LOSOWYCH PTAKÓW (BEZ POWTÓREK W JEDNEJ GRZE) ---
   const BIRD_SPECS = {
-    wrobel: { name: "Wróbel", speed: 350, cooldown: 0.38, dropRadius: 6,  pedBonus: 50  },
-    gawron: { name: "Gawron", speed: 295, cooldown: 0.55, dropRadius: 10, pedBonus: 50  },
-    sroka:  { name: "Sroka",  speed: 325, cooldown: 0.48, dropRadius: 7,  pedBonus: 100 },
-    golab:  { name: "Gołąb",  speed: 280, cooldown: 0.52, dropRadius: 11, pedBonus: 60  }
+    wrobel: { name: "Wróbel", speed: 350, cooldown: 0.38, dropRadius: 6,  pedMult: 1.0 },
+    gawron: { name: "Gawron", speed: 295, cooldown: 0.55, dropRadius: 10, pedMult: 1.0 },
+    sroka:  { name: "Sroka",  speed: 325, cooldown: 0.48, dropRadius: 7,  pedMult: 2.0 },
+    golab:  { name: "Gołąb",  speed: 280, cooldown: 0.52, dropRadius: 11, pedMult: 1.2 }
   };
   const ALL_BIRD_KEYS = Object.keys(BIRD_SPECS);
   let unusedBirdsInRun = [];
@@ -512,7 +512,7 @@
     vx: 118,
     hits: 0,
     stains: [],
-    fleeing: false // Gdy true, biegnie w prawo za ekran na nową mapę
+    fleeing: false
   };
 
   let roofs = [
@@ -634,11 +634,56 @@
     return picked;
   }
 
+  function spawnPedestriansForMap() {
+    // Różnorodni spacerowicze: rowerzysta, matka z wózkiem, pani z parasolką, spacerowicz z psem
+    return [
+      {
+        kind: "cyclist",
+        x: 110,
+        y: 400,
+        vx: 165,
+        color: "#e63946",
+        hat: "#ffd166",
+        points: 120,
+        stained: false
+      },
+      {
+        kind: "stroller",
+        x: 780,
+        y: 402,
+        vx: -52,
+        color: "#9b5de5",
+        hat: "#f15bb5",
+        points: 75,
+        stained: false
+      },
+      {
+        kind: "dogwalker",
+        x: 520,
+        y: 402,
+        vx: 64,
+        color: "#52796f",
+        hat: "#e9c46a",
+        points: 70,
+        stained: false
+      },
+      {
+        kind: "umbrella",
+        x: 310,
+        y: 402,
+        vx: -58,
+        color: "#457b9d",
+        hat: "#a8dadc",
+        points: 80,
+        stained: false
+      }
+    ];
+  }
+
   function setupParkMapArea(mapKey, enterFromLeft = false) {
     currentMapKey = mapKey;
     guanoDrops = [];
 
-    // Lekkie przestawienie daszków w kolejnej części parku
     if (miroslaw.hits === 0) {
       roofs = [
         { x: 140, y: 318, w: 145, h: 16, label: "WIATA" },
@@ -657,25 +702,20 @@
       ];
     }
 
-    pedestrians = [
-      { x: 130, y: 402, vx: 65,  color: "#457b9d", hat: "#e63946", stained: false },
-      { x: 810, y: 402, vx: -85, color: "#52796f", hat: "#e9c46a", stained: false },
-      { x: 540, y: 402, vx: 60,  color: "#9b5de5", hat: "#f15bb5", stained: false }
-    ];
+    pedestrians = spawnPedestriansForMap();
 
     miroslaw.fleeing = false;
-    miroslaw.x = enterFromLeft ? 55 : 470;
-    miroslaw.vx = 122 + miroslaw.hits * 24;
+    // Start z bezpiecznej pozycji >= 85px, żeby nie utknął na lewej krawędzi (65px)
+    miroslaw.x = enterFromLeft ? 85 : 470;
+    miroslaw.vx = Math.abs(122 + miroslaw.hits * 24);
 
     document.getElementById("hintPill").textContent = `${MAP_THEMES[currentMapKey].name} — celuj w Mirosława!`;
   }
 
   function advanceToNextMapAndBird() {
-    // Przejście na kolejną porę dnia w cyklu
     const currentIdx = MAP_KEYS.indexOf(currentMapKey);
     const nextMapKey = MAP_KEYS[(currentIdx + 1) % MAP_KEYS.length];
 
-    // Wylosowanie nowego, niepowtarzającego się w tej grze ptaka
     chosenBirdType = pickUniqueBirdForRun();
     const spec = BIRD_SPECS[chosenBirdType];
 
@@ -692,7 +732,6 @@
     startModal.style.display = "none";
     endModal.style.display = "none";
 
-    // Reset puli niepowtarzalnych ptaków na nową grę
     unusedBirdsInRun = [...ALL_BIRD_KEYS];
     chosenBirdType = pickUniqueBirdForRun();
     const spec = BIRD_SPECS[chosenBirdType];
@@ -817,7 +856,7 @@
     if (won) {
       titleEl.textContent = "❤️ MIŁOŚĆ JEST WSZĘDZIE";
       titleEl.style.color = "#ff8fa3";
-      quoteEl.borderLeftColor = "#ff8fa3";
+      quoteEl.style.borderLeftColor = "#ff8fa3";
       quoteEl.innerHTML = `„Ich guano było posłańcem uczucia, jego gówno – wyrazem przemocy.<br>
         Mirosław przeszedł przemianę, urodził się na nowo. Kocha ptaki.<br>
         Siedzą razem w parku, słuchają szumu drzew. Nikt już na nikogo nie sra. Miłość jest wszędzie.”`;
@@ -924,9 +963,16 @@
   function updateStage1(dt) {
     movePlayerBird(dt, 45, 255);
 
+    // Ruch wszystkich przechodniów z bezpiecznym odbiciem kierunkowym
     pedestrians.forEach(p => {
       p.x += p.vx * dt;
-      if (p.x < 50 || p.x > canvas.width - 50) p.vx *= -1;
+      if (p.x <= 60) {
+        p.x = 60;
+        p.vx = Math.abs(p.vx);
+      } else if (p.x >= canvas.width - 60) {
+        p.x = canvas.width - 60;
+        p.vx = -Math.abs(p.vx);
+      }
     });
 
     if (miroslaw.fleeing) {
@@ -938,10 +984,14 @@
       return;
     }
 
-    // Zwykły spacer Mirosława po parku (może przechodzić pod daszkami)
+    // Zwykły spacer Mirosława (kierunkowe odbicie od krawędzi zapobiega utknięciu!)
     miroslaw.x += miroslaw.vx * dt;
-    if (miroslaw.x < 65 || miroslaw.x > canvas.width - 65) {
-      miroslaw.vx *= -1;
+    if (miroslaw.x <= 65) {
+      miroslaw.x = 65;
+      miroslaw.vx = Math.abs(miroslaw.vx);
+    } else if (miroslaw.x >= canvas.width - 65) {
+      miroslaw.x = canvas.width - 65;
+      miroslaw.vx = -Math.abs(miroslaw.vx);
     }
 
     const spec = BIRD_SPECS[chosenBirdType];
@@ -964,7 +1014,7 @@
       }
       if (hitRoof) continue;
 
-      // 2. Sprawdź trafienie w Mirosława (bez nietykalności — od razu ucieka w prawo na nową mapę!)
+      // 2. Sprawdź trafienie w Mirosława
       if (!miroslaw.fleeing && Math.hypot(g.x - miroslaw.x, g.y - (miroslaw.y - 25)) < g.r + 22) {
         guanoDrops.splice(i, 1);
         miroslaw.hits++;
@@ -987,16 +1037,35 @@
         continue;
       }
 
-      // 3. Sprawdź trafienie w innych spacerowiczów
+      // 3. Sprawdź trafienie w innych przechodniów (rowerzysta, matka z wózkiem, pani z parasolką, spacerowicz z psem)
       let hitPed = false;
       for (const p of pedestrians) {
-        if (Math.hypot(g.x - p.x, g.y - (p.y - 24)) < g.r + 20) {
+        // Parasolka blokuje pociski z góry!
+        if (p.kind === "umbrella" && Math.abs(g.x - p.x) < 22 && Math.abs(g.y - (p.y - 54)) < 10) {
           guanoDrops.splice(i, 1);
-          score += spec.pedBonus;
+          createSplatter(g.x, p.y - 54, "#ffffff", 7);
+          addShout("*PLASK O PARASOL!*", p.x, p.y - 68, "#a8dadc", 13);
+          playTone(250, 180, "sine", 0.08, 0.04);
+          hitPed = true;
+          break;
+        }
+
+        const hitRadius = p.kind === "stroller" || p.kind === "cyclist" ? 26 : 20;
+        if (Math.hypot(g.x - p.x, g.y - (p.y - 22)) < g.r + hitRadius) {
+          guanoDrops.splice(i, 1);
+          const pts = Math.round(p.points * spec.pedMult);
+          score += pts;
           p.stained = true;
           document.getElementById("scoreStat").textContent = score;
-          createSplatter(g.x, g.y, "#ffffff", 10);
-          addShout(`+${spec.pedBonus} pkt!`, p.x, p.y - 62, "#90be6d", 17);
+          createSplatter(g.x, g.y, "#ffffff", 11);
+
+          const labelMap = {
+            cyclist: `Rowerzysta! +${pts} pkt!`,
+            stroller: `Wózek trafiony! +${pts} pkt!`,
+            dogwalker: `Spacerowicz! +${pts} pkt!`,
+            umbrella: `Trafiona! +${pts} pkt!`
+          };
+          addShout(labelMap[p.kind] || `+${pts} pkt!`, p.x, p.y - 64, "#90be6d", 16);
           playTone(620, 420, "triangle", 0.12, 0.06);
           hitPed = true;
           break;
@@ -1330,12 +1399,125 @@
     c.restore();
   }
 
-  function drawPerson(x, y, coatColor, hatColor, isMiroslaw = false, stains = [], fleeing = false) {
+  function drawPedestrian(p) {
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(p.x, p.y);
+    const dir = p.vx >= 0 ? 1 : -1;
 
-    // Szybki wymach nóg podczas ucieczki
-    const legSwing = fleeing ? Math.sin(timeElapsed * 28) * 10 : Math.sin(timeElapsed * 10) * 3;
+    if (p.kind === "cyclist") {
+      // Rowerzysta
+      ctx.save();
+      ctx.scale(dir, 1);
+
+      // Koła roweru
+      ctx.strokeStyle = "#1b1d21";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(-18, 22, 11, 0, Math.PI * 2);
+      ctx.arc(18, 22, 11, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rama roweru
+      ctx.strokeStyle = "#f4a261";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 22); ctx.lineTo(-2, 10); ctx.lineTo(14, 10); ctx.lineTo(18, 22);
+      ctx.moveTo(-2, 10); ctx.lineTo(-6, 0);
+      ctx.moveTo(14, 10); ctx.lineTo(11, -3);
+      ctx.stroke();
+
+      // Rowerzysta pochylony do przodu
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.roundRect(-10, -20, 20, 24, 5);
+      ctx.fill();
+
+      // Głowa i kask rowerowy
+      ctx.fillStyle = "#ffddb3";
+      ctx.beginPath();
+      ctx.arc(6, -28, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = p.hat;
+      ctx.beginPath();
+      ctx.arc(6, -30, 10.5, Math.PI, 0);
+      ctx.fill();
+
+      if (p.stained) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(4, -36, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    if (p.kind === "stroller") {
+      // Matka z dziecięcym wózkiem
+      ctx.save();
+      ctx.scale(dir, 1);
+
+      const legSwing = Math.sin(timeElapsed * 8) * 4;
+      ctx.strokeStyle = "#2b2d42";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-8, 10); ctx.lineTo(-10 - legSwing, 32);
+      ctx.moveTo(-2, 10); ctx.lineTo(0 + legSwing, 32);
+      ctx.stroke();
+
+      // Sylwetka matki
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.roundRect(-16, -20, 22, 32, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffddb3";
+      ctx.beginPath();
+      ctx.arc(-5, -31, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kok na głowie
+      ctx.fillStyle = "#582f0e";
+      ctx.beginPath();
+      ctx.arc(-11, -35, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rączka wózka
+      ctx.strokeStyle = "#adb5bd";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(4, -6); ctx.lineTo(14, 4);
+      ctx.stroke();
+
+      // Gondola wózka
+      ctx.fillStyle = "#ff8fa3";
+      ctx.beginPath();
+      ctx.roundRect(12, 2, 26, 15, 6);
+      ctx.fill();
+
+      // Budka wózka
+      ctx.fillStyle = "#c9184a";
+      ctx.beginPath();
+      ctx.arc(19, 2, 11, Math.PI, 0);
+      ctx.fill();
+
+      // Kółka wózka
+      ctx.fillStyle = "#1b1d21";
+      ctx.beginPath();
+      ctx.arc(16, 25, 5.5, 0, Math.PI * 2);
+      ctx.arc(34, 25, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (p.stained) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(22, -6, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    // Standardowa postać (spacerowicz z psem lub pani z parasolką)
+    const legSwing = Math.sin(timeElapsed * 9) * 4;
     ctx.strokeStyle = "#2b2d42";
     ctx.lineWidth = 6;
     ctx.beginPath();
@@ -1343,40 +1525,104 @@
     ctx.moveTo(5, 10); ctx.lineTo(7 + legSwing, 32);
     ctx.stroke();
 
-    // Płaszcz
-    ctx.fillStyle = coatColor;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.roundRect(-13, -22, 26, 34, 6);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffddb3";
+    ctx.beginPath();
+    ctx.arc(0, -33, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = p.hat;
+    ctx.beginPath();
+    ctx.arc(0, -37, 11, Math.PI, 0);
+    ctx.fill();
+
+    if (p.kind === "dogwalker") {
+      // Smycz i piesek
+      const dogX = dir * 28;
+      ctx.strokeStyle = "#e9c46a";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(dir * 8, 0);
+      ctx.lineTo(dogX, 22);
+      ctx.stroke();
+
+      ctx.fillStyle = "#bc6c25";
+      ctx.beginPath();
+      ctx.ellipse(dogX, 24, 9, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(dogX + dir * 8, 19, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === "umbrella") {
+      // Parasolka chroniąca przed zrzutem z góry
+      ctx.strokeStyle = "#adb5bd";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(0, -54);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath();
+      ctx.arc(0, -52, 22, Math.PI, 0);
+      ctx.fill();
+    }
+
+    if (p.stained) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, -36, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawMiroslaw() {
+    ctx.save();
+    ctx.translate(miroslaw.x, miroslaw.y);
+
+    const legSwing = miroslaw.fleeing ? Math.sin(timeElapsed * 28) * 10 : Math.sin(timeElapsed * 10) * 3;
+    ctx.strokeStyle = "#2b2d42";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-5, 10); ctx.lineTo(-7 - legSwing, 32);
+    ctx.moveTo(5, 10); ctx.lineTo(7 + legSwing, 32);
+    ctx.stroke();
+
+    ctx.fillStyle = "#6c584c";
     ctx.beginPath();
     ctx.roundRect(-14, -22, 28, 34, 6);
     ctx.fill();
 
-    // Głowa
     ctx.fillStyle = "#ffddb3";
     ctx.beginPath();
     ctx.arc(0, -33, 11.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Czapka
-    ctx.fillStyle = hatColor;
+    ctx.fillStyle = "#bc6c25";
     ctx.beginPath();
     ctx.arc(0, -37, 11.5, Math.PI, 0);
     ctx.fill();
 
-    if (isMiroslaw) {
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-6, -36); ctx.lineTo(-2, -33);
-      ctx.moveTo(6, -36); ctx.lineTo(2, -33);
-      ctx.stroke();
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -36); ctx.lineTo(-2, -33);
+    ctx.moveTo(6, -36); ctx.lineTo(2, -33);
+    ctx.stroke();
 
-      ctx.fillStyle = "#f4a261";
-      ctx.font = "bold 11px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(fleeing ? "💨 MIROSŁAW ➔" : "▼ MIROSŁAW", 0, -54);
-    }
+    ctx.fillStyle = "#f4a261";
+    ctx.font = "bold 11px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(miroslaw.fleeing ? "💨 MIROSŁAW ➔" : "▼ MIROSŁAW", 0, -54);
 
     ctx.fillStyle = "#ffffff";
-    stains.forEach(st => {
+    miroslaw.stains.forEach(st => {
       ctx.beginPath();
       ctx.arc(st.dx, st.dy, 4.5, 0, Math.PI * 2);
       ctx.fill();
@@ -1448,11 +1694,8 @@
     if (stage === 1) {
       drawRoofs();
 
-      pedestrians.forEach(p => {
-        drawPerson(p.x, p.y, p.color, p.hat, false, p.stained ? [{ dx: 0, dy: -36 }] : [], false);
-      });
-
-      drawPerson(miroslaw.x, miroslaw.y, "#6c584c", "#bc6c25", true, miroslaw.stains, miroslaw.fleeing);
+      pedestrians.forEach(p => drawPedestrian(p));
+      drawMiroslaw();
 
       ctx.fillStyle = "#ffffff";
       guanoDrops.forEach(g => {
