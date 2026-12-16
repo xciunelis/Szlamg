@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wielki Szlam — Ocena Występów (Silentium / Fellatio)</title>
+<style>
+  :root {
+    --bg-dark: #121512;
+    --cardboard: #c8beaa;
+    --cardboard-light: #d5ccb9;
+    --cardboard-edge: #a89d88;
+    --szlam-green: #224624;
+    --szlam-green-dark: #173118;
+    --text-ink: #1a211a;
+    --accent-gold: #d4af37;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-dark);
+    color: var(--cardboard-light);
+    font-family: 'Courier New', Courier, monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 540px;
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header w stylu fizycznej tabliczki ze Składu Butelek */
+  header {
+    background: var(--cardboard);
+    color: var(--szlam-green);
+    border: 4px solid var(--szlam-green);
+    padding: 12px 14px;
+    text-align: center;
+    box-shadow: 4px 4px 0px #000, inset 0 0 18px rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  header .top-meta {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--szlam-green);
+    padding-bottom: 5px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 900;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: var(--szlam-green-dark);
+    font-weight: bold;
+  }
+
+  /* Nawigacja zakładek: Głosowanie vs Szlam Wrapped */
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .nav-tab {
+    background: #1b201b;
+    color: var(--cardboard);
+    border: 2px solid #3c4a3c;
+    padding: 11px 8px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #000;
+    transition: all 0.12s ease;
+  }
+
+  .nav-tab.active {
+    background: var(--cardboard);
+    color: var(--szlam-green);
+    border-color: var(--szlam-green);
+    box-shadow: 3px 3px 0 #000;
+  }
+
+  /* Karty robocze */
+  .card {
+    background: #1a1f1a;
+    border: 2px solid #344134;
+    padding: 14px;
+    box-shadow: 3px 3px 0px #000;
+  }
+
+  .section-label {
+    display: block;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #9ab39a;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  /* Wybór występującego */
+  .performer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .performer-btn {
+    background: #232a23;
+    color: var(--cardboard-light);
+    border: 2px solid #445444;
+    padding: 11px 9px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: all 0.12s ease;
+  }
+
+  .performer-btn:hover {
+    border-color: var(--cardboard);
+  }
+
+  .performer-btn.active {
+    background: var(--cardboard);
+    color: var(--szlam-green);
+    border-color: var(--szlam-green);
+    box-shadow: inset 0 0 0 2px var(--szlam-green);
+  }
+
+  .performer-btn.voted {
+    opacity: 0.6;
+  }
+
+  .performer-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-size: 0.68rem;
+  }
+
+  .tag-pill {
+    background: rgba(34, 70, 36, 0.35);
+    color: #a8c7a8;
+    border: 1px solid #496649;
+    padding: 1px 4px;
+    text-transform: uppercase;
+  }
+
+  .performer-btn.active .tag-pill {
+    background: var(--szlam-green);
+    color: var(--cardboard-light);
+    border-color: var(--szlam-green);
+  }
+
+  .badge-voted {
+    background: var(--szlam-green);
+    color: var(--cardboard-light);
+    padding: 1px 5px;
+    font-weight: bold;
+  }
+
+  /* Pytania i prawdziwe tabliczki ze zdjęć */
+  .question-block {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed #354235;
+  }
+
+  .question-block:last-of-type {
+    border-bottom: none;
+    margin-bottom: 8px;
+    padding-bottom: 0;
+  }
+
+  .question-title {
+    font-size: 0.98rem;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    color: #fff;
+    line-height: 1.35;
+  }
+
+  .question-num {
+    color: var(--accent-gold);
+  }
+
+  /* Układ 2 tabliczek jedna pod drugą (lub obok siebie na szerszym ekranie) - jak podłużne kartony ze zdjęć */
+  .tabliczki-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tabliczka-card-btn {
+    width: 100%;
+    background: var(--cardboard);
+    background-image:
+      radial-gradient(rgba(34, 70, 36, 0.06) 1px, transparent 0),
+      linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.06));
+    background-size: 12px 12px, 100% 100%;
+    border: 4px solid var(--szlam-green);
+    padding: 6px 8px 5px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 3px 3px 0 #000;
+    opacity: 0.76;
+    transform: scale(0.99);
+    transition: transform 0.1s ease, opacity 0.15s ease, box-shadow 0.12s ease;
+    position: relative;
+  }
+
+  .tabliczka-card-btn:active {
+    transform: scale(0.97);
+  }
+
+  .tabliczka-card-btn.selected {
+    opacity: 1;
+    transform: scale(1);
+    background-color: var(--cardboard-light);
+    box-shadow: 0 0 0 3px var(--accent-gold), 5px 5px 0 #000;
+  }
+
+  .tabliczka-card-btn.selected::after {
+    content: "✓ WYBRANO";
+    position: absolute;
+    top: -10px;
+    right: 8px;
+    background: var(--szlam-green);
+    color: var(--cardboard-light);
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border: 1px solid var(--accent-gold);
+  }
+
+  .tabliczka-svg {
+    width: 100%;
+    height: auto;
+    max-height: 68px;
+    display: block;
+  }
+
+  .tabliczka-caption {
+    width: 100%;
+    margin-top: 4px;
+    padding-top: 3px;
+    border-top: 1px dashed rgba(34, 70, 36, 0.45);
+    font-family: 'Courier New', monospace;
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: var(--szlam-green-dark);
+    display: flex;
+    justify-content: space-between;
+    text-transform: uppercase;
+  }
+
+  /* Przycisk wysyłki */
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--szlam-green);
+    color: var(--cardboard-light);
+    border: 3px solid var(--cardboard);
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #000;
+    margin-top: 10px;
+  }
+
+  .submit-btn:disabled {
+    background: #283028;
+    color: #6b786b;
+    border-color: #445044;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Potwierdzenie */
+  .status-box {
+    text-align: center;
+    padding: 18px 14px;
+    background: var(--cardboard);
+    color: var(--szlam-green);
+    border: 4px solid var(--szlam-green);
+    box-shadow: 4px 4px 0 #000;
+  }
+
+  .status-box h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .status-box p {
+    margin: 0 0 14px;
+    color: var(--text-ink);
+    font-size: 0.88rem;
+    font-weight: bold;
+    line-height: 1.4;
+  }
+
+  .secondary-btn {
+    background: var(--szlam-green);
+    color: var(--cardboard-light);
+    border: 2px solid var(--szlam-green-dark);
+    padding: 11px 16px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    margin: 4px;
+  }
+
+  /* SZLAM WRAPPED (Karta podsumowania użytkownika) */
+  .wrapped-card {
+    background: var(--cardboard);
+    color: var(--szlam-green);
+    border: 4px solid var(--szlam-green);
+    padding: 16px;
+    box-shadow: 5px 5px 0 #000;
+  }
+
+  .wrapped-header {
+    border-bottom: 2px solid var(--szlam-green);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .wrapped-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    font-weight: 900;
+  }
+
+  .archetype-box {
+    background: var(--szlam-green);
+    color: var(--cardboard-light);
+    padding: 12px;
+    margin-bottom: 14px;
+    border: 2px solid var(--szlam-green-dark);
+  }
+
+  .archetype-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent-gold);
+    font-weight: bold;
+  }
+
+  .archetype-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin: 4px 0;
+    text-transform: uppercase;
+  }
+
+  .archetype-desc {
+    font-size: 0.82rem;
+    margin: 0;
+    line-height: 1.35;
+    color: #e8e2d5;
+  }
+
+  .badges-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .badge-item {
+    background: rgba(34, 70, 36, 0.1);
+    border: 2px solid var(--szlam-green);
+    padding: 9px 10px;
+    font-size: 0.85rem;
+    color: var(--text-ink);
+  }
+
+  .badge-item strong {
+    color: var(--szlam-green);
+    display: block;
+    font-size: 0.92rem;
+    margin-bottom: 2px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .stat-mini {
+    border: 2px solid var(--szlam-green);
+    padding: 8px 4px;
+    background: rgba(255,255,255,0.25);
+  }
+
+  .stat-mini .num {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--szlam-green);
+  }
+
+  .stat-mini .lbl {
+    font-size: 0.68rem;
+    font-weight: bold;
+    color: var(--text-ink);
+    text-transform: uppercase;
+  }
+
+  .history-list {
+    border-top: 2px dashed var(--szlam-green);
+    padding-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-ink);
+  }
+
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dotted rgba(34, 70, 36, 0.4);
+  }
+
+  /* Stopka i modal organizatora */
+  footer {
+    margin-top: auto;
+    padding: 10px 0 18px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #7c8f7c;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: #9ab39a;
+    text-decoration: underline;
+    font-family: inherit;
+    font-size: 0.76rem;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 100;
+    padding: 16px;
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-content {
+    background: #1b201b;
+    border: 3px solid var(--cardboard);
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    margin-top: 16px;
+    color: var(--cardboard-light);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #4a5c4a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+  }
+
+  .result-item {
+    background: #121512;
+    border: 1px solid #354235;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .result-item h4 {
+    margin: 0 0 8px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .result-stat {
+    font-size: 0.82rem;
+    margin: 4px 0;
+    color: #b8c9b8;
+  }
+
+  .bar-wrap {
+    height: 8px;
+    background: #3a2222;
+    margin-top: 3px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bar-fellatio {
+    background: #4caf50;
+    height: 100%;
+  }
+
+  .admin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .admin-btn {
+    flex: 1;
+    padding: 10px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border: 1px solid var(--cardboard);
+    background: #252c25;
+    color: var(--cardboard-light);
+  }
+
+  .admin-btn.danger {
+    border-color: #d9534f;
+    color: #ff8a86;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="top-meta">
+      <span>SZLAMI.TO • SZLAM.ART</span>
+      <span>SKŁAD BUTELEK</span>
+    </div>
+    <h1>Wielki Szlam</h1>
+    <p>Wstyd zostaje! • Ocena na żywo</p>
+  </header>
+
+  <!-- Zakładki: Głosowanie / Moje podsumowanie -->
+  <nav class="nav-tabs">
+    <button type="button" class="nav-tab active" id="tabVoteBtn">🗳️ Oceń występ</button>
+    <button type="button" class="nav-tab" id="tabWrappedBtn">🏆 Moje Szlam Wrapped</button>
+  </nav>
+
+  <!-- WIDOK 1: GŁOSOWANIE -->
+  <main id="voteView">
+    <section class="card" id="performerSection">
+      <span class="section-label">1. Kto właśnie zszedł ze sceny?</span>
+      <div class="performer-grid" id="performerList"></div>
+    </section>
+
+    <section class="card hidden" id="questionsSection" style="margin-top:14px;">
+      <span class="section-label" id="selectedPerformerBanner">Oceniasz: —</span>
+
+      <!-- Pytanie 1 -->
+      <div class="question-block" data-q="q1">
+        <p class="question-title"><span class="question-num">1.</span> Jaki był nastrój występu?</p>
+        <div class="tabliczki-stack" data-q="q1" data-s-sub="[1] Cisza / Skupienie / Mrok" data-f-sub="[2] Ogień / Hałas / Euforia"></div>
+      </div>
+
+      <!-- Pytanie 2 -->
+      <div class="question-block" data-q="q2">
+        <p class="question-title"><span class="question-num">2.</span> Na co lepiej reagował występujący?</p>
+        <div class="tabliczki-stack" data-q="q2" data-s-sub="[1] Na grobową ciszę" data-f-sub="[2] Na wrzask i oklaski"></div>
+      </div>
+
+      <!-- Pytanie 3 -->
+      <div class="question-block" data-q="q3">
+        <p class="question-title"><span class="question-num">3.</span> Jak się czujesz po występie?</p>
+        <div class="tabliczki-stack" data-q="q3" data-s-sub="[1] Zamyślony / Zamurowany" data-f-sub="[2] Zrobione dobrze!"></div>
+      </div>
+
+      <button type="button" class="submit-btn" id="submitVoteBtn" disabled>
+        Wybierz 3 tabliczki, aby wysłać
+      </button>
+    </section>
+
+    <section class="status-box hidden" id="thankYouSection" style="margin-top:14px;">
+      <h2>👏 Tabliczka uniesiona!</h2>
+      <p id="thankYouSummary">Twoja ocena została zapisana.</p>
+      <div>
+        <button type="button" class="secondary-btn" id="nextPerformerBtn">Oceń kolejnego</button>
+        <button type="button" class="secondary-btn" id="goToWrappedBtn">Zobacz moje statystyki</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- WIDOK 2: MOJE SZLAM WRAPPED (Local-First) -->
+  <section id="wrappedView" class="hidden">
+    <div class="wrapped-card">
+      <div class="wrapped-header">
+        <h2>Szlam Wrapped</h2>
+        <span style="font-size:0.75rem; font-weight:bold;">TYLKO NA TWOIM TEL.</span>
+      </div>
+
+      <div id="wrappedContent"></div>
+
+      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="secondary-btn" style="flex:1; font-size:0.78rem;" id="exportMyHistoryBtn">
+          💾 Zapisz mój paszport (JSON)
+        </button>
+        <label class="secondary-btn" style="flex:1; font-size:0.78rem; text-align:center; cursor:pointer;">
+          📂 Wczytaj paszport
+          <input type="file" id="importMyHistoryInput" accept=".json" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>100% anonimowo • Twoje typy zostają tylko na Twoim telefonie</div>
+    <button type="button" class="link-btn" id="openResultsBtn">📊 Wyniki zbiorcze (Organizator)</button>
+  </footer>
+</div>
+
+<!-- Modal wyników dla organizatora -->
+<div class="modal-backdrop" id="resultsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Wyniki Wielkiego Szlamu</h3>
+      <button type="button" class="link-btn" id="closeResultsBtn" style="font-size:1.1rem; text-decoration:none;">✕</button>
+    </div>
+    <div id="resultsContainer"></div>
+    <div class="admin-actions">
+      <button type="button" class="admin-btn" id="exportCsvBtn">📥 Eksportuj CSV</button>
+      <button type="button" class="admin-btn" id="unlockVoteBtn">🔓 Odblokuj głosowanie na tym tel.</button>
+      <button type="button" class="admin-btn danger" id="clearAllDataBtn">🗑️ Wyczyść lokalne dane</button>
+    </div>
+  </div>
+</div>
+
+<!-- Szablony SVG wiernie odwzorowujące oryginalne kartonowe tabliczki ze zdjęć -->
+<template id="svgSilentiumTpl">
+  <svg class="tabliczka-svg" viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg" aria-label="SILENTIUM">
+    <!-- Napis SILENTIUM w stylu szeryfowym/blokowym z oryginału -->
+    <text x="16" y="96" fill="#224624" font-family="'Arial Black', Impact, sans-serif" font-weight="900" font-size="94" letter-spacing="1" textLength="535" lengthAdjust="spacingAndGlyphs">SILENTIUM</text>
+    <!-- Śpiący aniołek na dole tabliczki (po prawej w poziomie) -->
+    <g transform="translate(565, 8) scale(0.95)" fill="none" stroke="#224624" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Skrzydła -->
+      <path d="M48 42 C68 18, 92 14, 102 22 C92 34, 78 44, 62 50" />
+      <path d="M62 50 C80 42, 96 42, 104 48 C90 56, 74 60, 58 60" />
+      <path d="M58 60 C74 58, 88 62, 94 68 C80 72, 65 72, 52 68" />
+      <!-- Głowa i loczki śpiącego amorka -->
+      <circle cx="42" cy="64" r="19" fill="#c8beaa" />
+      <path d="M26 56 C24 44, 38 38, 48 43 C58 42, 64 52, 60 62" />
+      <path d="M31 48 C35 44, 41 45, 44 49" />
+      <!-- Zamknięte śpiące oczy -->
+      <path d="M32 65 Q36 69 40 65" />
+      <path d="M45 66 Q49 70 53 66" />
+      <!-- Ręce pod głową i ciało -->
+      <path d="M18 76 C12 62, 20 44, 32 45" />
+      <path d="M14 84 C28 96, 68 96, 86 82" />
+      <path d="M24 80 C38 84, 54 83, 66 78" />
+    </g>
+  </svg>
+</template>
+
+<template id="svgFellatioTpl">
+  <svg class="tabliczka-svg" viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg" aria-label="FELLATIO">
+    <!-- Charakterystyczne ręcznie malowane litery FELLATIO z oryginału -->
+    <g fill="#224624">
+      <!-- F -->
+      <path d="M14 14 H76 V28 H32 V52 H66 V66 H32 V106 H14 Z" />
+      <!-- E -->
+      <path d="M88 14 H150 V28 H106 V52 H142 V66 H106 V92 H152 V106 H88 Z" />
+      <!-- L -->
+      <path d="M164 14 H182 V92 H224 V106 H164 Z" />
+      <!-- L -->
+      <path d="M236 14 H254 V92 H296 V106 H236 Z" />
+      <!-- A z okrągłym wycięciem w górnej części -->
+      <path fill-rule="evenodd" d="M308 26 Q308 14 322 14 H356 Q370 14 370 26 V106 H352 V64 H326 V106 H308 Z M339 26 A12 12 0 1 0 339 50 A12 12 0 1 0 339 26 Z" />
+      <!-- T -->
+      <path d="M380 14 H448 V28 H423 V106 H405 V28 H380 Z" />
+      <!-- I -->
+      <path d="M460 14 H478 V106 H460 Z" />
+      <!-- O - pełny zielony prostokąt z zaokrąglonymi rogami i okrągłym oczkiem u góry -->
+      <path fill-rule="evenodd" d="M492 24 Q492 14 504 14 H544 Q556 14 556 24 V96 Q556 106 544 106 H504 Q492 106 492 96 Z M524 25 A12 12 0 1 0 524 49 A12 12 0 1 0 524 25 Z" />
+    </g>
+
+    <!-- Aniołek odwrócony tyłem ze skrzydłami i pupą (wiernie ze zdjęcia tabliczki FELLATIO) -->
+    <g transform="translate(566, 8)" fill="none" stroke="#224624" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Głowa z lokami od tyłu -->
+      <path d="M42 22 C35 12, 50 6, 58 12 C68 10, 74 20, 68 28 C72 36, 62 44, 52 42 C42 44, 34 35, 42 22 Z" fill="#c8beaa" />
+      <!-- Lewe skrzydło -->
+      <path d="M46 44 C26 32, 10 20, 4 12 C6 28, 12 42, 24 48 C16 50, 22 58, 34 58 C28 62, 34 68, 48 64" fill="#c8beaa" />
+      <!-- Prawe skrzydło -->
+      <path d="M62 44 C82 32, 98 20, 104 12 C102 28, 96 42, 84 48 C92 50, 86 58, 74 58 C80 62, 74 68, 60 64" fill="#c8beaa" />
+      <!-- Plecy i pośladki amorka -->
+      <path d="M36 66 C22 72, 20 88, 34 94 C42 98, 50 96, 54 90 C58 96, 66 98, 74 94 C88 88, 86 72, 72 66" />
+      <path d="M54 82 V91" />
+    </g>
+  </svg>
+</template>
+
+<script>
+  /**
+   * KONFIGURACJA EDYCJI WIELKIEGO SZLAMU
+   * Dodaj tagi (np. "debiutant", "poezja", "muzyka", "weteran"), żeby działały odznaki w Szlam Wrapped!
+   */
+  const EDITION_NAME = "Wielki Szlam #55 (Zima 2026)";
+
+  const PERFORMERS = [
+    { name: "Oskar Żyndul", tags: ["weteran", "poezja"] },
+    { name: "Damianek", tags: ["weteran", "absurd"] },
+    { name: "masza", tags: ["weteran", "poezja"] },
+    { name: "pan.karp", tags: ["proza"] },
+    { name: "Plugawy Kulturysta", tags: ["weteran"] },
+    { name: "Piotr Wielki", tags: ["weteran"] },
+    { name: "Liv", tags: ["debiutant"] },
+    { name: "Ped Ał", tags: ["debiutant"] },
+    { name: "Młody ze Ścieku", tags: ["debiutant"] },
+    { name: "Gość z Pragi", tags: ["debiutant"] }
+  ];
+
+  // Opcjonalny webhook (np. Google Apps Script), który zbiera WYŁĄCZNIE anonimowe głosy (bez danych o głosującym)
+  const REMOTE_ENDPOINT_URL = "";
+
+  const STORAGE_MY_HISTORY_KEY = "szlam_wrapped_my_history_v1";
+  const STORAGE_VOTED_EDITION_KEY = "szlam_voted_in_" + EDITION_NAME;
+
+  let selectedPerformerObj = null;
+  let currentAnswers = { q1: null, q2: null, q3: null };
+
+  // Budowanie przycisków tabliczek z wiernymi SVG
+  function initTabliczkiButtons() {
+    const sTpl = document.getElementById("svgSilentiumTpl");
+    const fTpl = document.getElementById("svgFellatioTpl");
+
+    document.querySelectorAll(".tabliczki-stack").forEach(stack => {
+      const q = stack.dataset.q;
+      const sSub = stack.dataset.sSub;
+      const fSub = stack.dataset.fSub;
+
+      // Przycisk 1: SILENTIUM
+      const btnS = document.createElement("button");
+      btnS.type = "button";
+      btnS.className = "tabliczka-card-btn";
+      btnS.dataset.q = q;
+      btnS.dataset.val = "1";
+      btnS.appendChild(sTpl.content.cloneNode(true));
+      const capS = document.createElement("div");
+      capS.className = "tabliczka-caption";
+      capS.innerHTML = `<span>SILENTIUM</span><span>${sSub}</span>`;
+      btnS.appendChild(capS);
+
+      // Przycisk 2: FELLATIO
+      const btnF = document.createElement("button");
+      btnF.type = "button";
+      btnF.className = "tabliczka-card-btn";
+      btnF.dataset.q = q;
+      btnF.dataset.val = "2";
+      btnF.appendChild(fTpl.content.cloneNode(true));
+      const capF = document.createElement("div");
+      capF.className = "tabliczka-caption";
+      capF.innerHTML = `<span>FELLATIO</span><span>${fSub}</span>`;
+      btnF.appendChild(capF);
+
+      [btnS, btnF].forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentAnswers[q] = Number(btn.dataset.val);
+          stack.querySelectorAll(".tabliczka-card-btn").forEach(el => el.classList.remove("selected"));
+          btn.classList.add("selected");
+          updateSubmitState();
+        });
+      });
+
+      stack.appendChild(btnS);
+      stack.appendChild(btnF);
+    });
+  }
+
+  function getMyHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_MY_HISTORY_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveToMyHistory(entry) {
+    const history = getMyHistory();
+    history.push(entry);
+    localStorage.setItem(STORAGE_MY_HISTORY_KEY, JSON.stringify(history));
+  }
+
+  function getVotedInCurrentEdition() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_VOTED_EDITION_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function markVotedInCurrentEdition(name) {
+    const voted = getVotedInCurrentEdition();
+    if (!voted.includes(name)) {
+      voted.push(name);
+      localStorage.setItem(STORAGE_VOTED_EDITION_KEY, JSON.stringify(voted));
+    }
+  }
+
+  const performerListEl = document.getElementById("performerList");
+  const questionsSectionEl = document.getElementById("questionsSection");
+  const selectedPerformerBannerEl = document.getElementById("selectedPerformerBanner");
+  const submitVoteBtn = document.getElementById("submitVoteBtn");
+  const thankYouSectionEl = document.getElementById("thankYouSection");
+  const thankYouSummaryEl = document.getElementById("thankYouSummary");
+
+  function renderPerformers() {
+    const voted = getVotedInCurrentEdition();
+    performerListEl.innerHTML = "";
+
+    PERFORMERS.forEach(pObj => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isVoted = voted.includes(pObj.name);
+      const isActive = selectedPerformerObj && selectedPerformerObj.name === pObj.name;
+
+      btn.className = "performer-btn" + (isActive ? " active" : "") + (isVoted ? " voted" : "");
+      const isDebiutant = pObj.tags.includes("debiutant");
+
+      btn.innerHTML = `
+        <span>${pObj.name}</span>
+        <div class="performer-meta-row">
+          <span>${isDebiutant ? '<span class="tag-pill">DEBIUT</span>' : ''}</span>
+          <span>${isVoted ? '<span class="badge-voted">OCENIONY</span>' : ''}</span>
+        </div>
+      `;
+      btn.addEventListener("click", () => selectPerformer(pObj, isVoted));
+      performerListEl.appendChild(btn);
+    });
+  }
+
+  function selectPerformer(pObj, isVoted) {
+    thankYouSectionEl.classList.add("hidden");
+
+    if (isVoted) {
+      selectedPerformerObj = null;
+      renderPerformers();
+      questionsSectionEl.classList.add("hidden");
+      thankYouSummaryEl.textContent = `Już podniosłeś(aś) tabliczkę dla: ${pObj.name} w tej edycji.`;
+      thankYouSectionEl.classList.remove("hidden");
+      return;
+    }
+
+    selectedPerformerObj = pObj;
+    currentAnswers = { q1: null, q2: null, q3: null };
+    document.querySelectorAll(".tabliczka-card-btn").forEach(b => b.classList.remove("selected"));
+
+    selectedPerformerBannerEl.textContent = `Oceniasz występ: ${pObj.name}` + (pObj.tags.includes("debiutant") ? " [DEBIUTANT]" : "");
+    questionsSectionEl.classList.remove("hidden");
+    updateSubmitState();
+    renderPerformers();
+    questionsSectionEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function updateSubmitState() {
+    const ready = selectedPerformerObj && currentAnswers.q1 && currentAnswers.q2 && currentAnswers.q3;
+    submitVoteBtn.disabled = !ready;
+    submitVoteBtn.textContent = ready
+      ? `Zatwierdź tabliczki dla: ${selectedPerformerObj.name}`
+      : "Wybierz 3 tabliczki, aby wysłać";
+  }
+
+  submitVoteBtn.addEventListener("click", () => {
+    if (!selectedPerformerObj || !currentAnswers.q1 || !currentAnswers.q2 || !currentAnswers.q3) return;
+
+    const now = new Date();
+    // Obiekt zapisywany lokalnie na telefonie głosującego (do jego własnego Szlam Wrapped)
+    const localRecord = {
+      timestamp: now.toISOString(),
+      year: now.getFullYear(),
+      edition: EDITION_NAME,
+      performer: selectedPerformerObj.name,
+      tags: selectedPerformerObj.tags,
+      q1_nastroj: currentAnswers.q1,
+      q2_reakcja: currentAnswers.q2,
+      q3_odczucia: currentAnswers.q3
+    };
+
+    saveToMyHistory(localRecord);
+    markVotedInCurrentEdition(selectedPerformerObj.name);
+
+    // Do organizatora wysyłamy wyłącznie anonimowe liczby bez żadnych danych o użytkowniku
+    if (REMOTE_ENDPOINT_URL) {
+      try {
+        fetch(REMOTE_ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            edition: EDITION_NAME,
+            performer: localRecord.performer,
+            q1: localRecord.q1_nastroj,
+            q2: localRecord.q2_reakcja,
+            q3: localRecord.q3_odczucia
+          })
+        });
+      } catch (e) {
+        console.warn("Błąd wysyłki zdalnej:", e);
+      }
+    }
+
+    const label = (v) => (v === 2 ? "FELLATIO" : "SILENTIUM");
+    thankYouSummaryEl.innerHTML =
+      `Występ: <strong>${localRecord.performer}</strong><br>` +
+      `1. Nastrój: ${label(localRecord.q1_nastroj)}<br>` +
+      `2. Reakcja: ${label(localRecord.q2_reakcja)}<br>` +
+      `3. Po występie: ${label(localRecord.q3_odczucia)}`;
+
+    selectedPerformerObj = null;
+    questionsSectionEl.classList.add("hidden");
+    thankYouSectionEl.classList.remove("hidden");
+    renderPerformers();
+  });
+
+  document.getElementById("nextPerformerBtn").addEventListener("click", () => {
+    thankYouSectionEl.classList.add("hidden");
+    document.getElementById("performerSection").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // Przełączanie zakładek
+  const tabVoteBtn = document.getElementById("tabVoteBtn");
+  const tabWrappedBtn = document.getElementById("tabWrappedBtn");
+  const voteView = document.getElementById("voteView");
+  const wrappedView = document.getElementById("wrappedView");
+
+  function switchTab(tab) {
+    if (tab === "vote") {
+      tabVoteBtn.classList.add("active");
+      tabWrappedBtn.classList.remove("active");
+      voteView.classList.remove("hidden");
+      wrappedView.classList.add("hidden");
+    } else {
+      tabWrappedBtn.classList.add("active");
+      tabVoteBtn.classList.remove("active");
+      wrappedView.classList.remove("hidden");
+      voteView.classList.add("hidden");
+      renderWrapped();
+    }
+  }
+
+  tabVoteBtn.addEventListener("click", () => switchTab("vote"));
+  tabWrappedBtn.addEventListener("click", () => switchTab("wrapped"));
+  document.getElementById("goToWrappedBtn").addEventListener("click", () => switchTab("wrapped"));
+
+  // LOGIKA „MOJE SZLAM WRAPPED” (Obliczana w 100% lokalnie na telefonie)
+  function renderWrapped() {
+    const history = getMyHistory();
+    const container = document.getElementById("wrappedContent");
+
+    if (history.length === 0) {
+      container.innerHTML = `
+        <p style="font-weight:bold; color:#1a211a;">Nie masz jeszcze zapisanych ocen na tym urządzeniu.</p>
+        <p style="font-size:0.85rem; color:#1a211a;">Oceń kilka występów podczas Wielkiego Szlamu — tutaj pojawi się Twoje prywatne podsumowanie i odznaki (organizator nie ma do nich wglądu).</p>
+      `;
+      return;
+    }
+
+    const totalActs = history.length;
+    const editions = new Set(history.map(h => h.edition)).size;
+
+    let totalFellatio = 0;
+    let totalSilentium = 0;
+
+    let debutCount = 0;
+    let debutFellatioAfter = 0;
+
+    let silentiumMoodButFellatioAfter = 0;
+
+    history.forEach(h => {
+      const vals = [h.q1_nastroj, h.q2_reakcja, h.q3_odczucia];
+      vals.forEach(v => v === 2 ? totalFellatio++ : totalSilentium++);
+
+      const isDebut = Array.isArray(h.tags) && h.tags.includes("debiutant");
+      if (isDebut) {
+        debutCount++;
+        if (h.q3_odczucia === 2) debutFellatioAfter++;
+      }
+
+      if (h.q1_nastroj === 1 && h.q3_odczucia === 2) {
+        silentiumMoodButFellatioAfter++;
+      }
+    });
+
+    const totalChoices = totalFellatio + totalSilentium;
+    const fellatioPct = Math.round((totalFellatio / totalChoices) * 100);
+    const silentiumPct = 100 - fellatioPct;
+
+    // Główny archetyp słuchacza
+    let archetypeTitle = "Złoty Środek Szlamu";
+    let archetypeDesc = "Wiesz, kiedy zamilknąć jak grób, a kiedy roznieść piwnicę Składu Butelek brawami.";
+
+    if (fellatioPct >= 70) {
+      archetypeTitle = "🔥 Niezmordowany Entuzjasta Fellatio";
+      archetypeDesc = `Aż ${fellatioPct}% Twoich tabliczek poszło w hałas, ogień i euforię. Robisz dobrze występującym na pełen etat!`;
+    } else if (silentiumPct >= 65) {
+      archetypeTitle = "🗿 Koneser Grobowego Silentium";
+      archetypeDesc = `W ${silentiumPct}% wyborów stawiasz na ciszę, skupienie i mrok. Niełatwo Cię przekupić zwykłym krzykiem.`;
+    }
+
+    // Dynamiczne odznaki
+    const badges = [];
+
+    if (debutCount > 0) {
+      const debutPct = Math.round((debutFellatioAfter / debutCount) * 100);
+      if (debutPct >= 60) {
+        badges.push({
+          title: "👏 Robiłeś Fellatio debiutantom!",
+          desc: `Wspierałeś nową krew na scenie — ${debutFellatioAfter} z ${debutCount} debiutantów (${debutPct}%) zostawiło Cię z poczuciem „zrobione dobrze”.`
+        });
+      } else {
+        badges.push({
+          title: "🧊 Surowy Chrzest dla Debiutantów",
+          desc: `Obejrzałeś ${debutCount} debiutów, ale rzadko dawałeś im taryfę ulgową (${debutPct}% Fellatio na koniec).`
+        });
+      }
+    }
+
+    if (silentiumPct >= 55) {
+      badges.push({
+        title: "🤫 Często byłeś Silentium",
+        desc: `Twoja ulubiona tabliczka w tym roku to SILENTIUM (${totalSilentium} podniesień). Cisza też robi dobrze!`
+      });
+    }
+
+    if (silentiumMoodButFellatioAfter >= 2) {
+      badges.push({
+        title: "🎭 Mroczny Hipnotyzer",
+        desc: `${silentiumMoodButFellatioAfter} razy występ miał nastrój SILENTIUM, a mimo to wychodziłeś z niego z poczuciem FELLATIO.`
+      });
+    }
+
+    if (editions >= 2) {
+      badges.push({
+        title: "🍺 Stały Bywalec Piwnicy",
+        desc: `Zostawiłeś wstyd na ${editions} różnych edycjach Wielkiego Szlamu.`
+      });
+    }
+
+    const badgesHtml = badges.length
+      ? badges.map(b => `<div class="badge-item"><strong>${b.title}</strong>${b.desc}</div>`).join("")
+      : `<div class="badge-item"><strong>🌱 Pierwsze kroki w Szlamie</strong>Oceń jeszcze kilka występów (w tym debiutantów), żeby odblokować więcej odznak!</div>`;
+
+    const recentRows = history.slice().reverse().slice(0, 8).map(h => {
+      const fCount = [h.q1_nastroj, h.q2_reakcja, h.q3_odczucia].filter(v => v === 2).length;
+      const summary = fCount >= 2 ? `FELLATIO (${fCount}/3)` : `SILENTIUM (${3 - fCount}/3)`;
+      return `<div class="history-row"><span><strong>${h.performer}</strong></span><span>${summary}</span></div>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="archetype-box">
+        <div class="archetype-label">Twój profil widza (${new Date().getFullYear()})</div>
+        <div class="archetype-title">${archetypeTitle}</div>
+        <p class="archetype-desc">${archetypeDesc}</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-mini"><span class="num">${totalActs}</span><span class="lbl">Występów</span></div>
+        <div class="stat-mini"><span class="num">${fellatioPct}%</span><span class="lbl">Fellatio</span></div>
+        <div class="stat-mini"><span class="num">${silentiumPct}%</span><span class="lbl">Silentium</span></div>
+      </div>
+
+      <div class="badges-list">${badgesHtml}</div>
+
+      <div class="history-list">
+        <strong style="display:block; margin-bottom:6px; text-transform:uppercase;">Ostatnie Twoje tabliczki:</strong>
+        ${recentRows}
+      </div>
+    `;
+  }
+
+  // Eksport / Import Paszportu Szlamowicza (żeby przenieść swoją historię na inny telefon)
+  document.getElementById("exportMyHistoryBtn").addEventListener("click", () => {
+    const history = getMyHistory();
+    if (!history.length) return alert("Brak historii do zapisania.");
+    const blob = new Blob([JSON.stringify(history, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `moj_paszport_szlamu_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("importMyHistoryInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (!Array.isArray(imported)) throw new Error("Zły format");
+        const existing = getMyHistory();
+        const merged = [...existing, ...imported];
+        localStorage.setItem(STORAGE_MY_HISTORY_KEY, JSON.stringify(merged));
+        renderWrapped();
+        alert(`Wczytano ${imported.length} ocen do Twojego Szlam Wrapped!`);
+      } catch {
+        alert("Nieprawidłowy plik paszportu JSON.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Panel wyników organizatora (anonimowa agregacja lokalna)
+  const resultsModal = document.getElementById("resultsModal");
+  const resultsContainer = document.getElementById("resultsContainer");
+
+  document.getElementById("openResultsBtn").addEventListener("click", () => {
+    renderResults();
+    resultsModal.classList.add("open");
+  });
+
+  document.getElementById("closeResultsBtn").addEventListener("click", () => {
+    resultsModal.classList.remove("open");
+  });
+
+  function renderResults() {
+    const votes = getMyHistory().filter(h => h.edition === EDITION_NAME);
+    if (votes.length === 0) {
+      resultsContainer.innerHTML = `<p style="color:#9ab39a;">Brak oddanych głosów dla bieżącej edycji w pamięci tego urządzenia.</p>`;
+      return;
+    }
+
+    const byPerformer = {};
+    votes.forEach(v => {
+      if (!byPerformer[v.performer]) {
+        byPerformer[v.performer] = { count: 0, q1_f: 0, q2_f: 0, q3_f: 0 };
+      }
+      const p = byPerformer[v.performer];
+      p.count += 1;
+      if (v.q1_nastroj === 2) p.q1_f += 1;
+      if (v.q2_reakcja === 2) p.q2_f += 1;
+      if (v.q3_odczucia === 2) p.q3_f += 1;
+    });
+
+    resultsContainer.innerHTML = "";
+    Object.entries(byPerformer).forEach(([name, stats]) => {
+      const pct = (val) => Math.round((val / stats.count) * 100);
+      const p1 = pct(stats.q1_f);
+      const p2 = pct(stats.q2_f);
+      const p3 = pct(stats.q3_f);
+
+      const div = document.createElement("div");
+      div.className = "result-item";
+      div.innerHTML = `
+        <h4><span>${name}</span><span>Głosów: ${stats.count}</span></h4>
+        <div class="result-stat">1. Nastrój: Fellatio ${p1}% / Silentium ${100 - p1}%</div>
+        <div class="bar-wrap"><div class="bar-fellatio" style="width:${p1}%"></div></div>
+        <div class="result-stat">2. Reakcja: Fellatio ${p2}% / Silentium ${100 - p2}%</div>
+        <div class="bar-wrap"><div class="bar-fellatio" style="width:${p2}%"></div></div>
+        <div class="result-stat">3. Po występie: Fellatio ${p3}% / Silentium ${100 - p3}%</div>
+        <div class="bar-wrap"><div class="bar-fellatio" style="width:${p3}%"></div></div>
+      `;
+      resultsContainer.appendChild(div);
+    });
+  }
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const votes = getMyHistory();
+    if (!votes.length) return alert("Brak danych do eksportu.");
+    const header = "timestamp,edition,performer,q1_nastroj,q2_reakcja,q3_odczucia\n";
+    const rows = votes.map(v =>
+      `"${v.timestamp}","${v.edition}","${v.performer.replace(/"/g, '""')}",${v.q1_nastroj},${v.q2_reakcja},${v.q3_odczucia}`
+    ).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `wielki_szlam_oceny_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("unlockVoteBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_VOTED_EDITION_KEY);
+    renderPerformers();
+    alert("Odblokowano ponowne głosowanie w bieżącej edycji.");
+  });
+
+  document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+    if (confirm("Na pewno usunąć wszystkie dane z tego urządzenia?")) {
+      localStorage.removeItem(STORAGE_MY_HISTORY_KEY);
+      localStorage.removeItem(STORAGE_VOTED_EDITION_KEY);
+      renderPerformers();
+      renderResults();
+      renderWrapped();
+    }
+  });
+
+  // Start
+  initTabliczkiButtons();
+  renderPerformers();
+  if (window.location.hash === "#admin") {
+    renderResults();
+    resultsModal.classList.add("open");
+  }
+</script>
+</body>
+</html>
