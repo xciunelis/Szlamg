@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wielki Szlam — Ocena Występów (Silentium / Fellatio)</title>
+<style>
+  :root {
+    --bg-dark: #121512;
+    --card-paper: #d4ccba;
+    --card-paper-dark: #c2b8a3;
+    --szlam-green: #244926;
+    --szlam-green-hover: #1b381d;
+    --silentium-red: #6e2222;
+    --silentium-bg: #2a1d1d;
+    --text-ink: #1e221e;
+    --accent-gold: #c9a227;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-dark);
+    color: var(--card-paper);
+    font-family: 'Courier New', Courier, monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header stylizowany na zin Kult Szlamu */
+  header {
+    background: var(--card-paper);
+    color: var(--szlam-green);
+    border: 3px solid var(--szlam-green);
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 4px 4px 0px #000;
+  }
+
+  header .top-meta {
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px dashed var(--szlam-green);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 900;
+  }
+
+  header p {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-ink);
+    font-weight: bold;
+  }
+
+  /* Sekcje formularza */
+  .card {
+    background: #1b201b;
+    border: 2px solid #354235;
+    padding: 16px;
+    box-shadow: 3px 3px 0px #000;
+  }
+
+  .section-label {
+    display: block;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #9ab39a;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  /* Wybór występującego */
+  .performer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .performer-btn {
+    background: #252c25;
+    color: var(--card-paper);
+    border: 2px solid #445444;
+    padding: 12px 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.12s ease;
+  }
+
+  .performer-btn:hover {
+    border-color: var(--card-paper);
+  }
+
+  .performer-btn.active {
+    background: var(--card-paper);
+    color: var(--szlam-green);
+    border-color: var(--szlam-green);
+    box-shadow: inset 0 0 0 2px var(--szlam-green);
+  }
+
+  .performer-btn.voted {
+    opacity: 0.65;
+  }
+
+  .badge-voted {
+    font-size: 0.7rem;
+    background: var(--szlam-green);
+    color: var(--card-paper);
+    padding: 2px 5px;
+    border-radius: 2px;
+  }
+
+  /* Pytania i tabliczki */
+  .question-block {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed #354235;
+  }
+
+  .question-block:last-of-type {
+    border-bottom: none;
+    margin-bottom: 8px;
+    padding-bottom: 0;
+  }
+
+  .question-title {
+    font-size: 1rem;
+    font-weight: bold;
+    margin: 0 0 12px 0;
+    color: #fff;
+    line-height: 1.35;
+  }
+
+  .question-num {
+    color: var(--accent-gold);
+  }
+
+  .tabliczki-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .tabliczka-btn {
+    border: 3px solid transparent;
+    padding: 14px 8px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    opacity: 0.72;
+  }
+
+  .tabliczka-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Styl tabliczki SILENTIUM (1) */
+  .tabliczka-silentium {
+    background: #232323;
+    color: #d0d0d0;
+    border-color: #555;
+  }
+
+  .tabliczka-silentium.selected {
+    opacity: 1;
+    background: #1a1a1a;
+    color: #ffffff;
+    border-color: #d9534f;
+    box-shadow: 0 0 0 2px #d9534f, 4px 4px 0 #000;
+  }
+
+  /* Styl oryginalnej tabliczki FELLATIO (2) - kremowa tektura + leśna zieleń */
+  .tabliczka-fellatio {
+    background: var(--card-paper);
+    color: var(--szlam-green);
+    border-color: var(--szlam-green);
+  }
+
+  .tabliczka-fellatio.selected {
+    opacity: 1;
+    background: #e5dec9;
+    border-color: var(--szlam-green);
+    box-shadow: 0 0 0 2px var(--accent-gold), 4px 4px 0 #000;
+  }
+
+  .tabliczka-main {
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tabliczka-sub {
+    font-size: 0.7rem;
+    font-weight: bold;
+    opacity: 0.85;
+  }
+
+  /* Przycisk wysyłki */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--szlam-green);
+    color: var(--card-paper);
+    border: 3px solid var(--card-paper);
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #000;
+    margin-top: 8px;
+  }
+
+  .submit-btn:disabled {
+    background: #2b332b;
+    color: #6b786b;
+    border-color: #445044;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Komunikaty i potwierdzenie */
+  .status-box {
+    text-align: center;
+    padding: 20px 14px;
+    background: var(--card-paper);
+    color: var(--szlam-green);
+    border: 3px solid var(--szlam-green);
+  }
+
+  .status-box h2 {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+  }
+
+  .status-box p {
+    margin: 0 0 16px;
+    color: var(--text-ink);
+    font-size: 0.9rem;
+    font-weight: bold;
+  }
+
+  .secondary-btn {
+    background: var(--szlam-green);
+    color: var(--card-paper);
+    border: none;
+    padding: 12px 18px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  /* Panel organizatora / wyniki */
+  footer {
+    margin-top: auto;
+    padding: 12px 0 20px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #7c8f7c;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: #9ab39a;
+    text-decoration: underline;
+    font-family: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  /* Modal wyników dla prowadzącego */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 100;
+    padding: 16px;
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-content {
+    background: #1b201b;
+    border: 3px solid var(--card-paper);
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    margin-top: 20px;
+    color: var(--card-paper);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #4a5c4a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+  }
+
+  .result-item {
+    background: #121512;
+    border: 1px solid #354235;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .result-item h4 {
+    margin: 0 0 8px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .result-stat {
+    font-size: 0.82rem;
+    margin: 4px 0;
+    color: #b8c9b8;
+  }
+
+  .bar-wrap {
+    height: 8px;
+    background: #3a2222;
+    margin-top: 3px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bar-fellatio {
+    background: #4caf50;
+    height: 100%;
+  }
+
+  .admin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .admin-btn {
+    flex: 1;
+    padding: 10px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 1px solid var(--card-paper);
+    background: #252c25;
+    color: var(--card-paper);
+  }
+
+  .admin-btn.danger {
+    border-color: #d9534f;
+    color: #ff8a86;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="top-meta">
+      <span>SZLAM.ART</span>
+      <span>PIWNICA SKŁADU BUTELEK</span>
+    </div>
+    <h1>Wielki Szlam</h1>
+    <p>Anonimowa ocena występu • Wstyd zostaje!</p>
+  </header>
+
+  <!-- KROK 1: Wybór występującego -->
+  <section class="card" id="performerSection">
+    <span class="section-label">1. Kto właśnie zszedł ze sceny?</span>
+    <div class="performer-grid" id="performerList"></div>
+  </section>
+
+  <!-- KROK 2: Formularz 3 pytań -->
+  <section class="card hidden" id="questionsSection">
+    <span class="section-label" id="selectedPerformerBanner">Oceniasz: —</span>
+
+    <!-- Pytanie 1 -->
+    <div class="question-block" data-q="q1">
+      <p class="question-title"><span class="question-num">1.</span> Jaki był nastrój występu?</p>
+      <div class="tabliczki-row">
+        <button type="button" class="tabliczka-btn tabliczka-silentium" data-q="q1" data-val="1">
+          <span class="tabliczka-main">SILENTIUM</span>
+          <span class="tabliczka-sub">[1] Cisza / Skupienie / Mrok</span>
+        </button>
+        <button type="button" class="tabliczka-btn tabliczka-fellatio" data-q="q1" data-val="2">
+          <span class="tabliczka-main">FELLATIO</span>
+          <span class="tabliczka-sub">[2] Ogień / Hałas / Euforia</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pytanie 2 -->
+    <div class="question-block" data-q="q2">
+      <p class="question-title"><span class="question-num">2.</span> Na co lepiej reagował występujący?</p>
+      <div class="tabliczki-row">
+        <button type="button" class="tabliczka-btn tabliczka-silentium" data-q="q2" data-val="1">
+          <span class="tabliczka-main">SILENTIUM</span>
+          <span class="tabliczka-sub">[1] Na grobową ciszę</span>
+        </button>
+        <button type="button" class="tabliczka-btn tabliczka-fellatio" data-q="q2" data-val="2">
+          <span class="tabliczka-main">FELLATIO</span>
+          <span class="tabliczka-sub">[2] Na wrzask i oklaski</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pytanie 3 -->
+    <div class="question-block" data-q="q3">
+      <p class="question-title"><span class="question-num">3.</span> Jak się czujesz po występie?</p>
+      <div class="tabliczki-row">
+        <button type="button" class="tabliczka-btn tabliczka-silentium" data-q="q3" data-val="1">
+          <span class="tabliczka-main">SILENTIUM</span>
+          <span class="tabliczka-sub">[1] Zamyślony / Zamurowany</span>
+        </button>
+        <button type="button" class="tabliczka-btn tabliczka-fellatio" data-q="q3" data-val="2">
+          <span class="tabliczka-main">FELLATIO</span>
+          <span class="tabliczka-sub">[2] Zrobione dobrze!</span>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="submit-btn" id="submitVoteBtn" disabled>
+      Wybierz 3 tabliczki, aby wysłać
+    </button>
+  </section>
+
+  <!-- KROK 3: Ekran potwierdzenia -->
+  <section class="status-box hidden" id="thankYouSection">
+    <h2>👏 Głos zapisany w szlamie!</h2>
+    <p id="thankYouSummary">Twoja anonimowa ocena została dodana.</p>
+    <button type="button" class="secondary-btn" id="nextPerformerBtn">
+      Oceń kolejnego występującego
+    </button>
+  </section>
+
+  <footer>
+    <div>100% anonimowo • Brak logowania • Kult Szlamu / Ściek</div>
+    <button type="button" class="link-btn" id="openResultsBtn">📊 Podgląd wyników (Organizator)</button>
+  </footer>
+</div>
+
+<!-- Modal wyników dla organizatora -->
+<div class="modal-backdrop" id="resultsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Wyniki Wielkiego Szlamu</h3>
+      <button type="button" class="link-btn" id="closeResultsBtn" style="font-size:1.1rem; text-decoration:none;">✕</button>
+    </div>
+    <div id="resultsContainer"></div>
+    <div class="admin-actions">
+      <button type="button" class="admin-btn" id="exportCsvBtn">📥 Eksportuj CSV</button>
+      <button type="button" class="admin-btn" id="unlockVoteBtn">🔓 Odblokuj głosowanie na tym tel.</button>
+      <button type="button" class="admin-btn danger" id="clearAllDataBtn">🗑️ Wyczyść wszystkie wyniki</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /**
+   * KONFIGURACJA EDYCJI WIELKIEGO SZLAMU
+   * Tutaj wpisujesz listę występujących na dany wieczór:
+   */
+  const PERFORMERS = [
+    "Oskar Żyndul",
+    "Damianek",
+    "masza",
+    "pan.karp",
+    "Plugawy Kulturysta",
+    "Piotr Wielki",
+    "Liv",
+    "Ped Ał",
+    "Cycu (gościnnie)",
+    "Debiutant ze Ścieku"
+  ];
+
+  // Opcjonalny URL do Google Apps Script / API, jeśli chcesz zbierać głosy ze wszystkich telefonów do jednego arkusza:
+  const REMOTE_ENDPOINT_URL = "";
+
+  const STORAGE_VOTES_KEY = "szlam_ocena_votes_v1";
+  const STORAGE_VOTED_IDS_KEY = "szlam_ocena_voted_performers_v1";
+
+  let selectedPerformer = null;
+  let currentAnswers = { q1: null, q2: null, q3: null };
+
+  const performerListEl = document.getElementById("performerList");
+  const questionsSectionEl = document.getElementById("questionsSection");
+  const selectedPerformerBannerEl = document.getElementById("selectedPerformerBanner");
+  const submitVoteBtn = document.getElementById("submitVoteBtn");
+  const thankYouSectionEl = document.getElementById("thankYouSection");
+  const thankYouSummaryEl = document.getElementById("thankYouSummary");
+  const nextPerformerBtn = document.getElementById("nextPerformerBtn");
+
+  function getVotes() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_VOTES_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveVoteLocal(voteObj) {
+    const votes = getVotes();
+    votes.push(voteObj);
+    localStorage.setItem(STORAGE_VOTES_KEY, JSON.stringify(votes));
+  }
+
+  function getVotedPerformers() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_VOTED_IDS_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function markPerformerVoted(name) {
+    const voted = getVotedPerformers();
+    if (!voted.includes(name)) {
+      voted.push(name);
+      localStorage.setItem(STORAGE_VOTED_IDS_KEY, JSON.stringify(voted));
+    }
+  }
+
+  function renderPerformers() {
+    const voted = getVotedPerformers();
+    performerListEl.innerHTML = "";
+
+    PERFORMERS.forEach(name => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isVoted = voted.includes(name);
+      btn.className = "performer-btn" + (selectedPerformer === name ? " active" : "") + (isVoted ? " voted" : "");
+      btn.innerHTML = `<span>${name}</span>` + (isVoted ? `<span class="badge-voted">OCENIONY</span>` : "");
+      btn.addEventListener("click", () => selectPerformer(name, isVoted));
+      performerListEl.appendChild(btn);
+    });
+  }
+
+  function selectPerformer(name, isVoted) {
+    thankYouSectionEl.classList.add("hidden");
+
+    if (isVoted) {
+      selectedPerformer = null;
+      renderPerformers();
+      questionsSectionEl.classList.add("hidden");
+      thankYouSummaryEl.textContent = `Już oceniłeś(aś) występ: ${name}. Wybierz inną osobę z listy.`;
+      thankYouSectionEl.classList.remove("hidden");
+      return;
+    }
+
+    selectedPerformer = name;
+    currentAnswers = { q1: null, q2: null, q3: null };
+    document.querySelectorAll(".tabliczka-btn").forEach(b => b.classList.remove("selected"));
+
+    selectedPerformerBannerEl.textContent = `Oceniasz występ: ${name}`;
+    questionsSectionEl.classList.remove("hidden");
+    updateSubmitState();
+    renderPerformers();
+
+    questionsSectionEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  document.querySelectorAll(".tabliczka-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const q = btn.dataset.q;
+      const val = Number(btn.dataset.val);
+      currentAnswers[q] = val;
+
+      document.querySelectorAll(`.tabliczka-btn[data-q="${q}"]`).forEach(sibling => {
+        sibling.classList.remove("selected");
+      });
+      btn.classList.add("selected");
+      updateSubmitState();
+    });
+  });
+
+  function updateSubmitState() {
+    const ready = selectedPerformer && currentAnswers.q1 && currentAnswers.q2 && currentAnswers.q3;
+    submitVoteBtn.disabled = !ready;
+    submitVoteBtn.textContent = ready
+      ? `Wyślij ocenę dla: ${selectedPerformer}`
+      : "Wybierz 3 tabliczki, aby wysłać";
+  }
+
+  submitVoteBtn.addEventListener("click", async () => {
+    if (!selectedPerformer || !currentAnswers.q1 || !currentAnswers.q2 || !currentAnswers.q3) return;
+
+    const payload = {
+      timestamp: new Date().toISOString(),
+      performer: selectedPerformer,
+      q1_nastroj: currentAnswers.q1,     // 1 = Silentium, 2 = Fellatio
+      q2_reakcja: currentAnswers.q2,     // 1 = Silentium, 2 = Fellatio
+      q3_odczucia: currentAnswers.q3     // 1 = Silentium, 2 = Fellatio
+    };
+
+    saveVoteLocal(payload);
+    markPerformerVoted(selectedPerformer);
+
+    if (REMOTE_ENDPOINT_URL) {
+      try {
+        fetch(REMOTE_ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("Nie udało się wysłać zdalnie, zapisano lokalnie:", e);
+      }
+    }
+
+    const label = (v) => (v === 2 ? "Fellatio (2)" : "Silentium (1)");
+    thankYouSummaryEl.innerHTML =
+      `Występ: <strong>${selectedPerformer}</strong><br>` +
+      `1. Nastrój: ${label(payload.q1_nastroj)} • ` +
+      `2. Reakcja: ${label(payload.q2_reakcja)} • ` +
+      `3. Po występie: ${label(payload.q3_odczucia)}`;
+
+    selectedPerformer = null;
+    questionsSectionEl.classList.add("hidden");
+    thankYouSectionEl.classList.remove("hidden");
+    renderPerformers();
+  });
+
+  nextPerformerBtn.addEventListener("click", () => {
+    thankYouSectionEl.classList.add("hidden");
+    document.getElementById("performerSection").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // Panel wyników organizatora
+  const resultsModal = document.getElementById("resultsModal");
+  const resultsContainer = document.getElementById("resultsContainer");
+
+  document.getElementById("openResultsBtn").addEventListener("click", () => {
+    renderResults();
+    resultsModal.classList.add("open");
+  });
+
+  document.getElementById("closeResultsBtn").addEventListener("click", () => {
+    resultsModal.classList.remove("open");
+  });
+
+  function renderResults() {
+    const votes = getVotes();
+    if (votes.length === 0) {
+      resultsContainer.innerHTML = `<p style="color:#9ab39a;">Brak oddanych głosów w pamięci tego urządzenia.</p>`;
+      return;
+    }
+
+    const byPerformer = {};
+    votes.forEach(v => {
+      if (!byPerformer[v.performer]) {
+        byPerformer[v.performer] = { count: 0, q1_f: 0, q2_f: 0, q3_f: 0 };
+      }
+      const p = byPerformer[v.performer];
+      p.count += 1;
+      if (v.q1_nastroj === 2) p.q1_f += 1;
+      if (v.q2_reakcja === 2) p.q2_f += 1;
+      if (v.q3_odczucia === 2) p.q3_f += 1;
+    });
+
+    resultsContainer.innerHTML = "";
+    Object.entries(byPerformer).forEach(([name, stats]) => {
+      const pct = (val) => Math.round((val / stats.count) * 100);
+      const p1 = pct(stats.q1_f);
+      const p2 = pct(stats.q2_f);
+      const p3 = pct(stats.q3_f);
+
+      const div = document.createElement("div");
+      div.className = "result-item";
+      div.innerHTML = `
+        <h4><span>${name}</span><span>Głosów: ${stats.count}</span></h4>
+        <div class="result-stat">1. Nastrój: Fellatio ${p1}% / Silentium ${100 - p1}%</div>
+        <div class="bar-wrap"><div class="bar-fellatio" style="width:${p1}%"></div></div>
+        <div class="result-stat">2. Reakcja: Fellatio ${p2}% / Silentium ${100 - p2}%</div>
+        <div class="bar-wrap"><div class="bar-fellatio" style="width:${p2}%"></div></div>
+        <div class="result-stat">3. Po występie: Fellatio ${p3}% / Silentium ${100 - p3}%</div>
+        <div class="bar-wrap"><div class="bar-fellatio" style="width:${p3}%"></div></div>
+      `;
+      resultsContainer.appendChild(div);
+    });
+  }
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const votes = getVotes();
+    if (!votes.length) return alert("Brak danych do eksportu.");
+    const header = "timestamp,performer,q1_nastroj,q2_reakcja,q3_odczucia\n";
+    const rows = votes.map(v =>
+      `"${v.timestamp}","${v.performer.replace(/"/g, '""')}",${v.q1_nastroj},${v.q2_reakcja},${v.q3_odczucia}`
+    ).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `wielki_szlam_oceny_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("unlockVoteBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_VOTED_IDS_KEY);
+    renderPerformers();
+    alert("Odblokowano możliwość ponownego głosowania na tym urządzeniu.");
+  });
+
+  document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+    if (confirm("Na pewno usunąć wszystkie zapisane głosy z tego urządzenia?")) {
+      localStorage.removeItem(STORAGE_VOTES_KEY);
+      localStorage.removeItem(STORAGE_VOTED_IDS_KEY);
+      renderPerformers();
+      renderResults();
+    }
+  });
+
+  // Start
+  renderPerformers();
+  if (window.location.hash === "#admin") {
+    renderResults();
+    resultsModal.classList.add("open");
+  }
+</script>
+</body>
+</html>
