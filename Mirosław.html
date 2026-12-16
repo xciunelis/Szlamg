@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Biada, biada! Zemsta Mirosława (Ptasia Edycja) – Szlamowe Gry</title>
+  <title>Biada, biada! Zemsta Mirosława (4 Mapy) – Szlamowe Gry</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -67,21 +67,21 @@
       padding: 7px 14px;
       background: linear-gradient(180deg, #281e17, #17110d);
       border-bottom: 2px solid #7f5539;
-      font-size: clamp(11px, 1.6vw, 13px);
+      font-size: clamp(11px, 1.55vw, 13px);
       font-weight: bold;
       z-index: 2;
-      gap: 8px;
+      gap: 6px;
     }
 
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .pill {
       background: #2b211a;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 6px;
       border: 1px solid #7f5539;
       white-space: nowrap;
@@ -155,7 +155,7 @@
       border: 2px solid #b08968;
       border-radius: 14px;
       padding: 16px 22px;
-      max-width: 760px;
+      max-width: 780px;
       width: 100%;
       text-align: center;
       box-shadow: 0 15px 45px rgba(0,0,0,0.92);
@@ -175,19 +175,19 @@
       padding: 7px 12px;
       border-left: 3px solid #f4a261;
       margin: 6px auto 12px auto;
-      max-width: 650px;
+      max-width: 660px;
       line-height: 1.35;
       text-align: left;
     }
 
-    .bird-grid {
+    .map-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin: 10px 0 14px 0;
     }
 
-    .bird-card {
+    .map-card {
       background: rgba(24, 18, 14, 0.9);
       border: 2px solid #6b4f3a;
       border-radius: 10px;
@@ -199,26 +199,28 @@
       align-items: center;
     }
 
-    .bird-card:hover { transform: translateY(-2px); border-color: #dda15e; }
-    .bird-card.selected {
+    .map-card:hover { transform: translateY(-2px); border-color: #dda15e; }
+    .map-card.selected {
       border-color: #f4a261;
       background: rgba(68, 48, 34, 0.95);
       box-shadow: 0 0 15px rgba(244, 162, 97, 0.35);
     }
 
-    .bird-card canvas {
-      width: 64px;
-      height: 44px;
-      margin-bottom: 4px;
+    .map-card canvas {
+      width: 112px;
+      height: 54px;
+      border-radius: 6px;
+      border: 1px solid #4a3525;
+      margin-bottom: 6px;
     }
 
-    .bird-card strong {
+    .map-card strong {
       color: #fff;
-      font-size: 13px;
+      font-size: 12.5px;
       margin-bottom: 2px;
     }
 
-    .bird-card span {
+    .map-card span {
       font-size: 10.5px;
       color: #ddb892;
       line-height: 1.25;
@@ -252,6 +254,7 @@
     <div class="hud-group">
       <div class="pill">ETAP: <span id="stageStat">1 / 2</span></div>
       <div class="pill" id="mainGoalPill">TRAFIENIA MIROSŁAWA: <span id="hitsStat">0 / 3</span></div>
+      <div class="pill">PTAK: <span id="birdStat">Wróbel</span></div>
       <div class="pill">PUNKTY: <span id="scoreStat">0</span></div>
     </div>
     <div class="hud-group">
@@ -271,30 +274,30 @@
       <h1>🐦 BIADA, BIADA! (PTASIA ZEMSTA NA MIROSŁAWIE)</h1>
       <div class="quote">
         „Mirosław uważał, że ptaki uwzięły się na niego. Czuł się zaszczuty, opluty, obsrany.<br>
-        Wybierz swojego ptaka, ustrzel Mirosława 3 razy w parku (uważając na daszki!), a potem przetrwaj jego kontratak z gałęzi!”
+        Wybierz początkową mapę! Po każdym trafieniu Mirosław ucieka w prawo na nową porę dnia, a Ty dostajesz nowego ptaka (bez powtórek!). Po 3 trafieniach przetrwaj jego kontratak shotgunem z gałęzi!”
       </div>
 
-      <div style="font-size:12px; color:#f4a261; font-weight:bold;">WYBIERZ SWOJEGO PTAKA:</div>
-      <div class="bird-grid" id="birdGrid">
-        <div class="bird-card selected" data-bird="wrobel" onclick="selectBird('wrobel')">
-          <canvas id="prevWrobel" width="64" height="44"></canvas>
-          <strong>Wróbel</strong>
-          <span>Błyskawiczny lot i szybkie przeładowanie</span>
+      <div style="font-size:12px; color:#f4a261; font-weight:bold;">WYBIERZ POCZĄTKOWĄ MAPĘ (PORĘ DNIA):</div>
+      <div class="map-grid" id="mapGrid">
+        <div class="map-card selected" data-map="swit" onclick="selectMap('swit')">
+          <canvas id="prevSwit" width="112" height="54"></canvas>
+          <strong>🌅 Świt w Parku</strong>
+          <span>Poranna mgła, różowy horyzont i chłodna rosa</span>
         </div>
-        <div class="bird-card" data-bird="gawron" onclick="selectBird('gawron')">
-          <canvas id="prevGawron" width="64" height="44"></canvas>
-          <strong>Gawron</strong>
-          <span>Duży rozrzut guana — łatwiej trafić w cel</span>
+        <div class="map-card" data-map="poludnie" onclick="selectMap('poludnie')">
+          <canvas id="prevPoludnie" width="112" height="54"></canvas>
+          <strong>☀️ Złote Południe</strong>
+          <span>Jasne niebo, ciepłe słońce i złote liście</span>
         </div>
-        <div class="bird-card" data-bird="sroka" onclick="selectBird('sroka')">
-          <canvas id="prevSroka" width="64" height="44"></canvas>
-          <strong>Sroka</strong>
-          <span>Zwinny lot + podwójne punkty za przechodniów</span>
+        <div class="map-card" data-map="zachod" onclick="selectMap('zachod')">
+          <canvas id="prevZachod" width="112" height="54"></canvas>
+          <strong>🌇 Zachód Słońca</strong>
+          <span>Purpurowo-pomarańczowe niebo i długie cienie</span>
         </div>
-        <div class="bird-card" data-bird="golab" onclick="selectBird('golab')">
-          <canvas id="prevGolab" width="64" height="44"></canvas>
-          <strong>Gołąb</strong>
-          <span>Szeroki pocisk i stabilny lot w każdym etapie</span>
+        <div class="map-card" data-map="noc" onclick="selectMap('noc')">
+          <canvas id="prevNoc" width="112" height="54"></canvas>
+          <strong>🌙 Noc pod Latarniami</strong>
+          <span>Księżyc, gwiazdy i ciepłe kręgi światła z latarni</span>
         </div>
       </div>
 
@@ -312,7 +315,7 @@
         Siedzą razem w parku, słuchają szumu drzew. Nikt już na nikogo nie sra. Miłość jest wszędzie.”
       </div>
       <p id="endStats" style="color:#f4a261; font-weight:bold;"></p>
-      <button class="btn" onclick="resetToMenu()">WYBIERZ PTAKA I ZAGRAJ PONOWNIE</button>
+      <button class="btn" onclick="resetToMenu()">WYBIERZ MAPĘ I ZAGRAJ PONOWNIE</button>
     </div>
   </div>
 </div>
@@ -329,19 +332,88 @@
     if (overlay.style.display === "none") e.preventDefault();
   }, { passive: false });
 
-  // --- PARAMETRY PTAKÓW ---
+  // --- PARAMETRY LOSOWYCH PTAKÓW (BEZ POWTÓREK W JEDNEJ GRZE) ---
   const BIRD_SPECS = {
     wrobel: { name: "Wróbel", speed: 350, cooldown: 0.38, dropRadius: 6,  pedBonus: 50  },
     gawron: { name: "Gawron", speed: 295, cooldown: 0.55, dropRadius: 10, pedBonus: 50  },
     sroka:  { name: "Sroka",  speed: 325, cooldown: 0.48, dropRadius: 7,  pedBonus: 100 },
     golab:  { name: "Gołąb",  speed: 280, cooldown: 0.52, dropRadius: 11, pedBonus: 60  }
   };
+  const ALL_BIRD_KEYS = Object.keys(BIRD_SPECS);
+  let unusedBirdsInRun = [];
   let chosenBirdType = "wrobel";
 
-  function selectBird(type) {
-    chosenBirdType = type;
-    document.querySelectorAll(".bird-card").forEach(el => {
-      el.classList.toggle("selected", el.dataset.bird === type);
+  // --- 4 MAPY (PORY DNIA) ---
+  const MAP_THEMES = {
+    swit: {
+      name: "Świt w Parku",
+      skyTop: "#2b3a55",
+      skyMid: "#7d6b7d",
+      skyBot: "#f4a261",
+      sunX: 760, sunY: 165, sunR: 34, sunColor: "rgba(255, 224, 178, 0.85)",
+      treeTrunk: "rgba(42, 34, 46, 0.65)",
+      treeCrown1: "rgba(181, 131, 141, 0.38)",
+      treeCrown2: "rgba(229, 152, 155, 0.32)",
+      grass: "#3b4d34",
+      path: "#7a6e63",
+      lampsOn: true,
+      stars: false,
+      fog: "rgba(255, 228, 225, 0.08)"
+    },
+    poludnie: {
+      name: "Złote Południe",
+      skyTop: "#2a6f97",
+      skyMid: "#61a5c2",
+      skyBot: "#a9d6e5",
+      sunX: 810, sunY: 75, sunR: 38, sunColor: "rgba(255, 243, 176, 0.95)",
+      treeTrunk: "rgba(62, 42, 26, 0.68)",
+      treeCrown1: "rgba(224, 159, 62, 0.45)",
+      treeCrown2: "rgba(202, 103, 2, 0.40)",
+      grass: "#4a6b2c",
+      path: "#8c7a6b",
+      lampsOn: false,
+      stars: false,
+      fog: null
+    },
+    zachod: {
+      name: "Zachód Słońca",
+      skyTop: "#370617",
+      skyMid: "#9d0208",
+      skyBot: "#f48c06",
+      sunX: 160, sunY: 175, sunR: 42, sunColor: "rgba(255, 186, 8, 0.9)",
+      treeTrunk: "rgba(34, 15, 18, 0.75)",
+      treeCrown1: "rgba(157, 2, 8, 0.42)",
+      treeCrown2: "rgba(232, 93, 4, 0.38)",
+      grass: "#2d381e",
+      path: "#5e4b3e",
+      lampsOn: true,
+      stars: false,
+      fog: "rgba(244, 140, 6, 0.07)"
+    },
+    noc: {
+      name: "Noc pod Latarniami",
+      skyTop: "#090d16",
+      skyMid: "#14213d",
+      skyBot: "#1f2d4d",
+      sunX: 790, sunY: 78, sunR: 28, sunColor: "rgba(248, 249, 250, 0.92)",
+      treeTrunk: "rgba(12, 16, 26, 0.85)",
+      treeCrown1: "rgba(29, 53, 87, 0.55)",
+      treeCrown2: "rgba(42, 68, 102, 0.48)",
+      grass: "#18261a",
+      path: "#33353d",
+      lampsOn: true,
+      stars: true,
+      fog: null
+    }
+  };
+  const MAP_KEYS = Object.keys(MAP_THEMES);
+  let startMapKey = "swit";
+  let currentMapKey = "swit";
+
+  function selectMap(key) {
+    startMapKey = key;
+    document.querySelectorAll(".map-card").forEach(el => {
+      el.classList.toggle("selected", el.dataset.map === key);
     });
   }
 
@@ -418,10 +490,6 @@
   }
 
   // --- STAN GRY ---
-  // stage 1: Ptak zrzuca guano na Mirosława (3x) i innych ludzi; Mirosław chowa się pod daszkami
-  // stage 2: Przelot stadem obok drzewa, na którym Mirosław strzela shotgunem (5 strzałów)
-  // stage 3: Animacja pojednania na gałęzi i finał
-
   let running = false;
   let stage = 1;
   let lastTime = 0;
@@ -434,24 +502,20 @@
     vx: 0,
     vy: 0,
     facingRight: true,
-    cooldownTimer: 0,
-    invuln: 0
+    cooldownTimer: 0
   };
 
   // Etap 1 obiekty
   const miroslaw = {
     x: 470,
     y: 398,
-    vx: 115,
+    vx: 118,
     hits: 0,
     stains: [],
-    hideTimer: 0,
-    isHiding: false,
-    targetRoofX: null
+    fleeing: false // Gdy true, biegnie w prawo za ekran na nową mapę
   };
 
-  // Daszki i wiaty w parku, pod którymi może schować się Mirosław
-  const roofs = [
+  let roofs = [
     { x: 140, y: 318, w: 145, h: 16, label: "WIATA" },
     { x: 640, y: 318, w: 155, h: 16, label: "ALTANA" }
   ];
@@ -468,14 +532,15 @@
   let isTelegraphing = false;
   let telegraphTimer = 0;
   let shotgunPellets = [];
-  let companionBirds = []; // Towarzysze stada (gawrony, sroka, gołąb)
+  let companionBirds = [];
 
   // Etap 3 (Pojednanie)
   let finaleTimer = 0;
   let hearts = [];
 
-  // Tło (chmury, liście, okrzyki)
+  // Tło
   let clouds = [];
+  let stars = [];
   let leaves = [];
   let floatingShouts = [];
 
@@ -556,7 +621,69 @@
     endModal.style.display = "none";
     startModal.style.display = "block";
     overlay.style.display = "flex";
-    renderBirdPreviews();
+    renderMapPreviews();
+  }
+
+  function pickUniqueBirdForRun() {
+    if (unusedBirdsInRun.length === 0) {
+      unusedBirdsInRun = [...ALL_BIRD_KEYS];
+    }
+    const idx = Math.floor(Math.random() * unusedBirdsInRun.length);
+    const picked = unusedBirdsInRun[idx];
+    unusedBirdsInRun.splice(idx, 1);
+    return picked;
+  }
+
+  function setupParkMapArea(mapKey, enterFromLeft = false) {
+    currentMapKey = mapKey;
+    guanoDrops = [];
+
+    // Lekkie przestawienie daszków w kolejnej części parku
+    if (miroslaw.hits === 0) {
+      roofs = [
+        { x: 140, y: 318, w: 145, h: 16, label: "WIATA" },
+        { x: 640, y: 318, w: 155, h: 16, label: "ALTANA" }
+      ];
+    } else if (miroslaw.hits === 1) {
+      roofs = [
+        { x: 240, y: 318, w: 150, h: 16, label: "ALTANA" },
+        { x: 690, y: 318, w: 145, h: 16, label: "WIATA" }
+      ];
+    } else {
+      roofs = [
+        { x: 110, y: 318, w: 145, h: 16, label: "WIATA" },
+        { x: 430, y: 318, w: 160, h: 16, label: "ALTANA" },
+        { x: 730, y: 318, w: 135, h: 16, label: "DASZEK" }
+      ];
+    }
+
+    pedestrians = [
+      { x: 130, y: 402, vx: 65,  color: "#457b9d", hat: "#e63946", stained: false },
+      { x: 810, y: 402, vx: -85, color: "#52796f", hat: "#e9c46a", stained: false },
+      { x: 540, y: 402, vx: 60,  color: "#9b5de5", hat: "#f15bb5", stained: false }
+    ];
+
+    miroslaw.fleeing = false;
+    miroslaw.x = enterFromLeft ? 55 : 470;
+    miroslaw.vx = 122 + miroslaw.hits * 24;
+
+    document.getElementById("hintPill").textContent = `${MAP_THEMES[currentMapKey].name} — celuj w Mirosława!`;
+  }
+
+  function advanceToNextMapAndBird() {
+    // Przejście na kolejną porę dnia w cyklu
+    const currentIdx = MAP_KEYS.indexOf(currentMapKey);
+    const nextMapKey = MAP_KEYS[(currentIdx + 1) % MAP_KEYS.length];
+
+    // Wylosowanie nowego, niepowtarzającego się w tej grze ptaka
+    chosenBirdType = pickUniqueBirdForRun();
+    const spec = BIRD_SPECS[chosenBirdType];
+
+    setupParkMapArea(nextMapKey, true);
+
+    document.getElementById("birdStat").textContent = spec.name;
+    addShout(`${MAP_THEMES[nextMapKey].name.toUpperCase()} — NOWY PTAK: ${spec.name.toUpperCase()}!`, canvas.width / 2, 115, "#f4a261", 21);
+    playTone(360, 540, "triangle", 0.22, 0.08);
   }
 
   function startGame() {
@@ -564,6 +691,11 @@
     overlay.style.display = "none";
     startModal.style.display = "none";
     endModal.style.display = "none";
+
+    // Reset puli niepowtarzalnych ptaków na nową grę
+    unusedBirdsInRun = [...ALL_BIRD_KEYS];
+    chosenBirdType = pickUniqueBirdForRun();
+    const spec = BIRD_SPECS[chosenBirdType];
 
     running = true;
     stage = 1;
@@ -576,33 +708,29 @@
     player.vy = 0;
     player.facingRight = true;
     player.cooldownTimer = 0;
-    player.invuln = 0;
 
-    miroslaw.x = 470;
-    miroslaw.vx = 115;
     miroslaw.hits = 0;
     miroslaw.stains = [];
-    miroslaw.isHiding = false;
-    miroslaw.hideTimer = 0;
-    miroslaw.targetRoofX = null;
+    miroslaw.fleeing = false;
 
-    guanoDrops = [];
     splatters = [];
     floatingShouts = [];
     hearts = [];
 
-    // Inni spacerowicze w parku
-    pedestrians = [
-      { x: 100, y: 402, vx: 65,  color: "#457b9d", hat: "#e63946", stained: false },
-      { x: 820, y: 402, vx: -85, color: "#52796f", hat: "#e9c46a", stained: false },
-      { x: 560, y: 402, vx: 55,  color: "#9b5de5", hat: "#f15bb5", stained: false }
-    ];
+    setupParkMapArea(startMapKey, false);
 
     clouds = Array.from({ length: 5 }, (_, i) => ({
       x: i * 220 + 60,
       y: 45 + (i % 2) * 32,
       scale: 0.8 + (i % 3) * 0.25,
       speed: 10 + (i % 3) * 5
+    }));
+
+    stars = Array.from({ length: 42 }, () => ({
+      x: Math.random() * canvas.width,
+      y: 12 + Math.random() * 195,
+      r: 0.8 + Math.random() * 1.4,
+      twinkle: Math.random() * Math.PI * 2
     }));
 
     leaves = Array.from({ length: 24 }, () => ({
@@ -616,9 +744,11 @@
 
     document.getElementById("stageStat").textContent = "1 / 2";
     document.getElementById("mainGoalPill").innerHTML = `TRAFIENIA MIROSŁAWA: <span id="hitsStat">0 / 3</span>`;
+    document.getElementById("birdStat").textContent = spec.name;
     document.getElementById("scoreStat").textContent = "0";
-    document.getElementById("hintPill").textContent = "Ustrzel Mirosława 3x (uwaga na daszki!)";
     document.getElementById("dropDock").style.display = "block";
+
+    addShout(`Twój ptak: ${spec.name.toUpperCase()}!`, canvas.width / 2, 115, "#f4a261", 22);
 
     lastTime = performance.now();
     requestAnimationFrame(loop);
@@ -652,8 +782,7 @@
     player.y = 145;
     player.facingRight = false;
 
-    // Towarzysze stada z wiersza lecą razem z graczem
-    const otherTypes = ["gawron", "sroka", "golab", "wrobel"].filter(t => t !== chosenBirdType);
+    const otherTypes = ALL_BIRD_KEYS.filter(t => t !== chosenBirdType);
     companionBirds = otherTypes.map((type, idx) => ({
       type,
       offsetX: 55 + idx * 38,
@@ -688,7 +817,7 @@
     if (won) {
       titleEl.textContent = "❤️ MIŁOŚĆ JEST WSZĘDZIE";
       titleEl.style.color = "#ff8fa3";
-      quoteEl.style.borderLeftColor = "#ff8fa3";
+      quoteEl.borderLeftColor = "#ff8fa3";
       quoteEl.innerHTML = `„Ich guano było posłańcem uczucia, jego gówno – wyrazem przemocy.<br>
         Mirosław przeszedł przemianę, urodził się na nowo. Kocha ptaki.<br>
         Siedzą razem w parku, słuchają szumu drzew. Nikt już na nikogo nie sra. Miłość jest wszędzie.”`;
@@ -699,7 +828,7 @@
       quoteEl.innerHTML = `„Mirosław zsunął spodnie, wypiął się i wycelował z gałęzi niczym z dubeltówki... Tym razem trafił! Ale w parku wciąż drzemie empatia.”`;
     }
 
-    document.getElementById("endStats").textContent = `Twój ptak: ${BIRD_SPECS[chosenBirdType].name}  |  Wynik: ${score} pkt`;
+    document.getElementById("endStats").textContent = `Ostatnia mapa: ${MAP_THEMES[currentMapKey].name}  |  Ostatni ptak: ${BIRD_SPECS[chosenBirdType].name}  |  Wynik: ${score} pkt`;
     startModal.style.display = "none";
     endModal.style.display = "block";
     overlay.style.display = "flex";
@@ -727,9 +856,7 @@
     timeElapsed += dt;
 
     if (player.cooldownTimer > 0) player.cooldownTimer -= dt;
-    if (player.invuln > 0) player.invuln -= dt;
 
-    // Chmury i liście
     clouds.forEach(c => {
       c.x += c.speed * dt;
       if (c.x > canvas.width + 120) c.x = -120;
@@ -797,49 +924,33 @@
   function updateStage1(dt) {
     movePlayerBird(dt, 45, 255);
 
-    // Ruch zwykłych spacerowiczów
     pedestrians.forEach(p => {
       p.x += p.vx * dt;
       if (p.x < 50 || p.x > canvas.width - 50) p.vx *= -1;
     });
 
-    // Ruch Mirosława + chowanie się pod daszkami!
-    if (miroslaw.isHiding) {
-      miroslaw.hideTimer -= dt;
-      // Kręci się nerwowo pod daszkiem
-      miroslaw.x += Math.sin(timeElapsed * 6) * 18 * dt;
-      if (miroslaw.hideTimer <= 0) {
-        miroslaw.isHiding = false;
-        miroslaw.vx = (Math.random() > 0.5 ? 1 : -1) * (125 + miroslaw.hits * 22);
+    if (miroslaw.fleeing) {
+      // Po trafieniu Mirosław biegnie sprintem w prawo za krawędź ekranu
+      miroslaw.x += 430 * dt;
+      if (miroslaw.x > canvas.width + 45) {
+        advanceToNextMapAndBird();
       }
-    } else {
-      miroslaw.x += miroslaw.vx * dt;
-      if (miroslaw.x < 65 || miroslaw.x > canvas.width - 65) miroslaw.vx *= -1;
-
-      // Gdy ptak przelatuje blisko nad Mirosławem, Mirosław może uciec pod pobliski daszek
-      if (Math.abs(player.x - miroslaw.x) < 110 && Math.random() < 0.7 * dt) {
-        const nearestRoof = roofs.reduce((best, r) => {
-          const center = r.x + r.w / 2;
-          return Math.abs(center - miroslaw.x) < Math.abs((best.x + best.w / 2) - miroslaw.x) ? r : best;
-        }, roofs[0]);
-        const roofCenter = nearestRoof.x + nearestRoof.w / 2;
-        if (Math.abs(roofCenter - miroslaw.x) < 170) {
-          miroslaw.x = roofCenter;
-          miroslaw.isHiding = true;
-          miroslaw.hideTimer = 1.9 + Math.random() * 1.1;
-          addShout("Pod daszek!", miroslaw.x, miroslaw.y - 68, "#e9c46a", 16);
-        }
-      }
+      return;
     }
 
-    // Spadające guano
+    // Zwykły spacer Mirosława po parku (może przechodzić pod daszkami)
+    miroslaw.x += miroslaw.vx * dt;
+    if (miroslaw.x < 65 || miroslaw.x > canvas.width - 65) {
+      miroslaw.vx *= -1;
+    }
+
     const spec = BIRD_SPECS[chosenBirdType];
     for (let i = guanoDrops.length - 1; i >= 0; i--) {
       const g = guanoDrops[i];
       g.x += g.vx * dt;
       g.y += g.vy * dt;
 
-      // 1. Sprawdź kolizję z daszkami (wiatą / altaną)!
+      // 1. Sprawdź kolizję z daszkami
       let hitRoof = false;
       for (const r of roofs) {
         if (g.x >= r.x && g.x <= r.x + r.w && g.y + g.r >= r.y && g.y - g.r <= r.y + r.h) {
@@ -853,8 +964,8 @@
       }
       if (hitRoof) continue;
 
-      // 2. Sprawdź trafienie w Mirosława
-      if (Math.hypot(g.x - miroslaw.x, g.y - (miroslaw.y - 25)) < g.r + 22) {
+      // 2. Sprawdź trafienie w Mirosława (bez nietykalności — od razu ucieka w prawo na nową mapę!)
+      if (!miroslaw.fleeing && Math.hypot(g.x - miroslaw.x, g.y - (miroslaw.y - 25)) < g.r + 22) {
         guanoDrops.splice(i, 1);
         miroslaw.hits++;
         score += 200;
@@ -863,26 +974,20 @@
         document.getElementById("hitsStat").textContent = `${miroslaw.hits} / 3`;
         document.getElementById("scoreStat").textContent = score;
 
-        addShout("BIADA! TRAFIONY!", miroslaw.x, miroslaw.y - 72, "#f4a261", 25);
         playTone(480, 180, "sawtooth", 0.2, 0.09);
 
-        // Po trafieniu Mirosław biegnie pod najbliższy daszek
-        const nearestRoof = roofs.reduce((best, r) => {
-          const c = r.x + r.w / 2;
-          return Math.abs(c - miroslaw.x) < Math.abs((best.x + best.w / 2) - miroslaw.x) ? r : best;
-        }, roofs[0]);
-        miroslaw.x = nearestRoof.x + nearestRoof.w / 2;
-        miroslaw.isHiding = true;
-        miroslaw.hideTimer = 2.1;
-
         if (miroslaw.hits >= 3) {
+          addShout("BIADA! 3/3 — NADSZEDŁ CZAS!", miroslaw.x, miroslaw.y - 72, "#f4a261", 24);
           setTimeout(() => { if (running) enterStage2(); }, 450);
           return;
+        } else {
+          miroslaw.fleeing = true;
+          addShout("BIADA! UCIEKAM NA NOWĄ MAPĘ! ➔", miroslaw.x, miroslaw.y - 72, "#f4a261", 22);
         }
         continue;
       }
 
-      // 3. Sprawdź trafienie w innych spacerowiczów (bonus punktowy)
+      // 3. Sprawdź trafienie w innych spacerowiczów
       let hitPed = false;
       for (const p of pedestrians) {
         if (Math.hypot(g.x - p.x, g.y - (p.y - 24)) < g.r + 20) {
@@ -909,7 +1014,6 @@
   function updateStage2(dt) {
     movePlayerBird(dt, 45, 390);
 
-    // Towarzysze stada podążają płynnie za graczem
     companionBirds.forEach((cb, idx) => {
       const tx = player.x + cb.offsetX;
       const ty = player.y + cb.offsetY + Math.sin(timeElapsed * 5 + idx) * 8;
@@ -917,18 +1021,16 @@
       cb.y += (ty - cb.y) * 4.5 * dt;
     });
 
-    // Pozycja Mirosława na gałęzi: x=240, y=185
     const originX = 248;
     const originY = 185;
 
     if (shotgunShotsFired < MAX_SHOTGUN_SHOTS) {
       if (!isTelegraphing) {
         shotgunTimer -= dt;
-        // Śledzi pozycję gracza przed strzałem
         shotgunAimAngle = Math.atan2(player.y - originY, player.x - originX);
         if (shotgunTimer <= 0) {
           isTelegraphing = true;
-          telegraphTimer = 0.62; // Krótkie ostrzeżenie stożkiem celowania
+          telegraphTimer = 0.62;
           playTone(260, 320, "sine", 0.12, 0.05);
         }
       } else {
@@ -939,7 +1041,6 @@
           shotgunTimer = 1.45;
           document.getElementById("shotsStat").textContent = `${shotgunShotsFired} / ${MAX_SHOTGUN_SHOTS}`;
 
-          // Wystrzał typu SHOTGUN (7 pocisków w wachlarzu ±0.34 rad)
           const pelletCount = 7;
           const spread = 0.68;
           for (let k = 0; k < pelletCount; k++) {
@@ -960,7 +1061,6 @@
       }
     }
 
-    // Lot pocisków shotguna
     for (let i = shotgunPellets.length - 1; i >= 0; i--) {
       const p = shotgunPellets[i];
       p.x += p.vx * dt;
@@ -978,7 +1078,6 @@
       }
     }
 
-    // Gdy wszystkie 5 salw minie i na ekranie nie ma już pocisków -> Etap 3 (Pojednanie!)
     if (shotgunShotsFired >= MAX_SHOTGUN_SHOTS && shotgunPellets.length === 0) {
       score += 500;
       document.getElementById("scoreStat").textContent = score;
@@ -989,7 +1088,6 @@
   function updateStage3(dt) {
     finaleTimer += dt;
 
-    // Stado podlatuje i siada spokojnie na gałęzi naprzeciwko Mirosława
     const targetX = 410;
     const targetY = 175;
     player.x += (targetX - player.x) * 2.5 * dt;
@@ -1018,85 +1116,146 @@
   }
 
   // --- RYSOWANIE SCENY I POSTACI ---
-  function drawParkScene() {
-    // Jesienne niebo z promieniami słońca
-    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    if (stage === 3) {
+  function drawParkScene(c = ctx, w = canvas.width, h = canvas.height, themeKey = currentMapKey) {
+    const theme = MAP_THEMES[themeKey];
+    const scaleX = w / canvas.width;
+    const scaleY = h / canvas.height;
+
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    if (stage === 3 && c === ctx) {
       sky.addColorStop(0, "#4a2c40");
       sky.addColorStop(0.55, "#8d5b6c");
       sky.addColorStop(1, "#2b211a");
     } else {
-      sky.addColorStop(0, "#263242");
-      sky.addColorStop(0.55, "#4c5b6e");
-      sky.addColorStop(1, "#2d241c");
+      sky.addColorStop(0, theme.skyTop);
+      sky.addColorStop(0.55, theme.skyMid);
+      sky.addColorStop(1, theme.skyBot);
     }
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
 
-    // Chmury
-    ctx.fillStyle = "rgba(255, 243, 224, 0.14)";
-    clouds.forEach(c => {
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, 28 * c.scale, 0, Math.PI * 2);
-      ctx.arc(c.x + 24 * c.scale, c.y - 6 * c.scale, 22 * c.scale, 0, Math.PI * 2);
-      ctx.arc(c.x - 22 * c.scale, c.y + 4 * c.scale, 20 * c.scale, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    if (theme.stars) {
+      c.fillStyle = "#ffffff";
+      if (c === ctx) {
+        stars.forEach(s => {
+          c.globalAlpha = 0.4 + Math.sin(timeElapsed * 3 + s.twinkle) * 0.45;
+          c.beginPath();
+          c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          c.fill();
+        });
+        c.globalAlpha = 1;
+      } else {
+        for (let i = 0; i < 12; i++) {
+          c.fillRect((i * 19 + 7) % w, (i * 11 + 4) % (h * 0.45), 1.5, 1.5);
+        }
+      }
+    }
 
-    // Odległe drzewa w parku (paralaksa / sylwetki jesienne)
+    c.save();
+    c.fillStyle = theme.sunColor;
+    c.shadowColor = theme.sunColor;
+    c.shadowBlur = 18 * scaleX;
+    c.beginPath();
+    c.arc(theme.sunX * scaleX, theme.sunY * scaleY, theme.sunR * scaleX, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    if (c === ctx) {
+      c.fillStyle = theme.stars ? "rgba(180, 200, 230, 0.08)" : "rgba(255, 243, 224, 0.16)";
+      clouds.forEach(cl => {
+        c.beginPath();
+        c.arc(cl.x, cl.y, 28 * cl.scale, 0, Math.PI * 2);
+        c.arc(cl.x + 24 * cl.scale, cl.y - 6 * cl.scale, 22 * cl.scale, 0, Math.PI * 2);
+        c.arc(cl.x - 22 * cl.scale, cl.y + 4 * cl.scale, 20 * cl.scale, 0, Math.PI * 2);
+        c.fill();
+      });
+    }
+
     for (let i = 0; i < 8; i++) {
-      const tx = 50 + i * 135;
-      ctx.fillStyle = "rgba(38, 26, 18, 0.65)";
-      ctx.fillRect(tx - 9, 175, 18, 240);
-      ctx.fillStyle = i % 2 === 0 ? "rgba(188, 108, 37, 0.35)" : "rgba(212, 163, 115, 0.3)";
-      ctx.beginPath();
-      ctx.arc(tx, 175, 58, 0, Math.PI * 2);
-      ctx.fill();
+      const tx = (50 + i * 135) * scaleX;
+      c.fillStyle = theme.treeTrunk;
+      c.fillRect(tx - 9 * scaleX, 175 * scaleY, 18 * scaleX, 240 * scaleY);
+      c.fillStyle = i % 2 === 0 ? theme.treeCrown1 : theme.treeCrown2;
+      c.beginPath();
+      c.arc(tx, 175 * scaleY, 58 * scaleX, 0, Math.PI * 2);
+      c.fill();
     }
 
-    // Latarnie parkowe
-    [330, 860].forEach(lx => {
-      ctx.fillStyle = "#1b1d21";
-      ctx.fillRect(lx - 3, 265, 6, 155);
-      ctx.fillStyle = "#ffd166";
-      ctx.beginPath();
-      ctx.arc(lx, 262, 7, 0, Math.PI * 2);
-      ctx.fill();
+    [330, 860].forEach(lxRaw => {
+      const lx = lxRaw * scaleX;
+      c.fillStyle = "#1b1d21";
+      c.fillRect(lx - 3 * scaleX, 265 * scaleY, 6 * scaleX, 155 * scaleY);
+
+      if (theme.lampsOn && c === ctx) {
+        const glow = c.createRadialGradient(lx, 262, 4, lx, 330, 115);
+        glow.addColorStop(0, "rgba(255, 214, 102, 0.35)");
+        glow.addColorStop(1, "rgba(255, 214, 102, 0)");
+        c.fillStyle = glow;
+        c.beginPath();
+        c.moveTo(lx, 262);
+        c.lineTo(lx - 85, 426);
+        c.lineTo(lx + 85, 426);
+        c.closePath();
+        c.fill();
+      }
+
+      c.fillStyle = theme.lampsOn ? "#ffd166" : "#adb5bd";
+      c.beginPath();
+      c.arc(lx, 262 * scaleY, 7 * scaleX, 0, Math.PI * 2);
+      c.fill();
     });
 
-    // Trawnik i alejka w parku
-    ctx.fillStyle = stage === 3 ? "#3e562e" : "#2f3e24";
-    ctx.fillRect(0, 412, canvas.width, 68);
-    ctx.fillStyle = "#6c5f50";
-    ctx.fillRect(0, 426, canvas.width, 54);
+    c.fillStyle = stage === 3 && c === ctx ? "#3e562e" : theme.grass;
+    c.fillRect(0, 412 * scaleY, w, 68 * scaleY);
+    c.fillStyle = theme.path;
+    c.fillRect(0, 426 * scaleY, w, 54 * scaleY);
 
-    // Opadające liście
-    leaves.forEach(l => {
-      ctx.save();
-      ctx.translate(l.x, l.y);
-      ctx.rotate(l.rot);
-      ctx.fillStyle = l.color;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 5.5, 2.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    if (theme.fog && c === ctx) {
+      c.fillStyle = theme.fog;
+      c.fillRect(0, 260, w, 170);
+    }
+
+    if (c === ctx) {
+      leaves.forEach(l => {
+        c.save();
+        c.translate(l.x, l.y);
+        c.rotate(l.rot);
+        c.fillStyle = l.color;
+        c.beginPath();
+        c.ellipse(0, 0, 5.5, 2.8, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      });
+    }
+  }
+
+  function renderMapPreviews() {
+    const map = [
+      ["prevSwit",     "swit"],
+      ["prevPoludnie", "poludnie"],
+      ["prevZachod",   "zachod"],
+      ["prevNoc",      "noc"]
+    ];
+    map.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const c = el.getContext("2d");
+      c.clearRect(0, 0, 112, 54);
+      drawParkScene(c, 112, 54, key);
     });
   }
 
   function drawRoofs() {
     roofs.forEach(r => {
-      // Kolumny podpierające daszek
       ctx.fillStyle = "#4a321f";
       ctx.fillRect(r.x + 12, r.y + r.h, 8, 418 - (r.y + r.h));
       ctx.fillRect(r.x + r.w - 20, r.y + r.h, 8, 418 - (r.y + r.h));
 
-      // Ławka pod daszkiem
       ctx.fillStyle = "#7f5539";
       ctx.fillRect(r.x + 28, 398, r.w - 56, 7);
       ctx.fillRect(r.x + 34, 405, 5, 13);
       ctx.fillRect(r.x + r.w - 39, 405, 5, 13);
 
-      // Spadzisty daszek z gontu
       ctx.fillStyle = "#9e2a2b";
       ctx.strokeStyle = "#3d1308";
       ctx.lineWidth = 2;
@@ -1108,7 +1267,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Tabliczka na daszku
       ctx.fillStyle = "#f3e9dc";
       ctx.font = "bold 10px 'Courier New', monospace";
       ctx.textAlign = "center";
@@ -1134,7 +1292,7 @@
     } else if (type === "sroka") {
       c.fillStyle = "#1b1d21";
       c.beginPath(); c.ellipse(0, 0, 14, 8.5, 0, 0, Math.PI * 2); c.fill();
-      c.fillRect(-26, -2, 16, 4); // długi ogon
+      c.fillRect(-26, -2, 16, 4);
       c.fillStyle = "#f8f9fa";
       c.beginPath(); c.ellipse(1, 3.5, 9, 4.5, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = "#1b1d21";
@@ -1146,13 +1304,12 @@
       c.beginPath(); c.ellipse(0, 0, 14.5, 10, 0, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.arc(11, -6, 7, 0, Math.PI * 2); c.fill();
       c.fillStyle = "#52b788";
-      c.fillRect(6, -4, 5, 3); // połysk na szyi
+      c.fillRect(6, -4, 5, 3);
       c.fillStyle = "#e07a5f";
       c.beginPath(); c.moveTo(17, -6); c.lineTo(22, -5); c.lineTo(17, -4); c.fill();
       c.fillStyle = "#6c757d";
       c.beginPath(); c.ellipse(-2, -2 - wingFlap * 0.45, 11, 5.5, -0.3, 0, Math.PI * 2); c.fill();
     } else {
-      // Wróbel
       c.fillStyle = "#7f5539";
       c.beginPath(); c.ellipse(0, 0, 11.5, 8, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = "#ddb892";
@@ -1165,7 +1322,6 @@
       c.beginPath(); c.ellipse(-2, -2 - wingFlap * 0.45, 8.5, 4.5, -0.3, 0, Math.PI * 2); c.fill();
     }
 
-    // Oko
     c.fillStyle = "#fff";
     c.beginPath(); c.arc(12, -5.5, perched ? 3 : 2.2, 0, Math.PI * 2); c.fill();
     c.fillStyle = "#111";
@@ -1174,32 +1330,17 @@
     c.restore();
   }
 
-  function renderBirdPreviews() {
-    const map = [
-      ["prevWrobel", "wrobel"],
-      ["prevGawron", "gawron"],
-      ["prevSroka",  "sroka"],
-      ["prevGolab",  "golab"]
-    ];
-    map.forEach(([id, type]) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const c = el.getContext("2d");
-      c.clearRect(0, 0, 64, 44);
-      drawBirdSprite(c, 32, 24, type, true, 0.4, false);
-    });
-  }
-
-  function drawPerson(x, y, coatColor, hatColor, isMiroslaw = false, stains = []) {
+  function drawPerson(x, y, coatColor, hatColor, isMiroslaw = false, stains = [], fleeing = false) {
     ctx.save();
     ctx.translate(x, y);
 
-    // Nogi
+    // Szybki wymach nóg podczas ucieczki
+    const legSwing = fleeing ? Math.sin(timeElapsed * 28) * 10 : Math.sin(timeElapsed * 10) * 3;
     ctx.strokeStyle = "#2b2d42";
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(-5, 10); ctx.lineTo(-7, 32);
-    ctx.moveTo(5, 10); ctx.lineTo(7, 32);
+    ctx.moveTo(-5, 10); ctx.lineTo(-7 - legSwing, 32);
+    ctx.moveTo(5, 10); ctx.lineTo(7 + legSwing, 32);
     ctx.stroke();
 
     // Płaszcz
@@ -1221,7 +1362,6 @@
     ctx.fill();
 
     if (isMiroslaw) {
-      // Zmarszczone brwi i wskaźnik CEL nad głową
       ctx.strokeStyle = "#111";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1232,10 +1372,9 @@
       ctx.fillStyle = "#f4a261";
       ctx.font = "bold 11px 'Courier New', monospace";
       ctx.textAlign = "center";
-      ctx.fillText("▼ MIROSŁAW", 0, -54);
+      ctx.fillText(fleeing ? "💨 MIROSŁAW ➔" : "▼ MIROSŁAW", 0, -54);
     }
 
-    // Białe plamy guana
     ctx.fillStyle = "#ffffff";
     stains.forEach(st => {
       ctx.beginPath();
@@ -1247,7 +1386,6 @@
   }
 
   function drawStage2TreeAndMiroslaw() {
-    // Potężne drzewo po lewej stronie ekranu (x=130)
     ctx.fillStyle = "#3d2817";
     ctx.fillRect(100, 65, 52, 365);
 
@@ -1258,7 +1396,6 @@
     ctx.arc(415, 72, 95, 0, Math.PI * 2);
     ctx.fill();
 
-    // Długa pozioma gałąź (y=188)
     ctx.strokeStyle = "#4a321f";
     ctx.lineWidth = 20;
     ctx.lineCap = "round";
@@ -1267,7 +1404,6 @@
     ctx.quadraticCurveTo(360, 178, 620, 188);
     ctx.stroke();
 
-    // Mirosław na gałęzi (x=235, y=162)
     ctx.save();
     ctx.translate(235, 162);
 
@@ -1277,7 +1413,6 @@
     ctx.fill();
 
     if (stage === 2) {
-      // Wypięty do strzału shotgunem!
       ctx.fillStyle = "#ffddb3";
       ctx.beginPath();
       ctx.arc(-5, 15, 7, 0, Math.PI * 2);
@@ -1286,7 +1421,6 @@
       ctx.fillStyle = "#2b2d42";
       ctx.fillRect(-13, 22, 26, 10);
     } else {
-      // W Etapie 3 spodnie podciągnięte, łzy wzruszenia
       ctx.fillStyle = "#2b2d42";
       ctx.fillRect(-12, 12, 24, 18);
     }
@@ -1314,15 +1448,12 @@
     if (stage === 1) {
       drawRoofs();
 
-      // Spacerowicze
       pedestrians.forEach(p => {
-        drawPerson(p.x, p.y, p.color, p.hat, false, p.stained ? [{ dx: 0, dy: -36 }] : []);
+        drawPerson(p.x, p.y, p.color, p.hat, false, p.stained ? [{ dx: 0, dy: -36 }] : [], false);
       });
 
-      // Mirosław
-      drawPerson(miroslaw.x, miroslaw.y, "#6c584c", "#bc6c25", true, miroslaw.stains);
+      drawPerson(miroslaw.x, miroslaw.y, "#6c584c", "#bc6c25", true, miroslaw.stains, miroslaw.fleeing);
 
-      // Spadające guano
       ctx.fillStyle = "#ffffff";
       guanoDrops.forEach(g => {
         ctx.beginPath();
@@ -1330,13 +1461,11 @@
         ctx.fill();
       });
 
-      // Ptak gracza
       drawBirdSprite(ctx, player.x, player.y, chosenBirdType, player.facingRight, timeElapsed, false);
 
     } else if (stage === 2) {
       drawStage2TreeAndMiroslaw();
 
-      // Stożek ostrzegawczy przed wystrzałem shotguna
       if (isTelegraphing) {
         const originX = 248;
         const originY = 185;
@@ -1353,7 +1482,6 @@
         ctx.restore();
       }
 
-      // Pociski typu shotgun
       ctx.fillStyle = "#6f4518";
       ctx.strokeStyle = "#3d1e08";
       ctx.lineWidth = 1.5;
@@ -1364,7 +1492,6 @@
         ctx.stroke();
       });
 
-      // Stado towarzyszy i ptak gracza
       companionBirds.forEach(cb => {
         drawBirdSprite(ctx, cb.x, cb.y, cb.type, false, timeElapsed, false);
       });
@@ -1373,13 +1500,11 @@
     } else if (stage === 3) {
       drawStage2TreeAndMiroslaw();
 
-      // Ptaki siedzące spokojnie na gałęzi naprzeciwko Mirosława
       drawBirdSprite(ctx, player.x, player.y, chosenBirdType, false, timeElapsed, true);
       companionBirds.forEach(cb => {
         drawBirdSprite(ctx, cb.x, cb.y, cb.type, false, timeElapsed, true);
       });
 
-      // Zbliżenie na pełne empatii oczy ptaka
       ctx.save();
       ctx.fillStyle = "rgba(22, 16, 13, 0.88)";
       ctx.strokeStyle = "#ff8fa3";
@@ -1412,7 +1537,6 @@
       ctx.globalAlpha = 1;
     }
 
-    // Rozpryski
     splatters.forEach(sp => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, sp.life / 0.55);
@@ -1423,7 +1547,6 @@
       ctx.restore();
     });
 
-    // Okrzyki („Biada!”)
     floatingShouts.forEach(s => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, s.life / 1.35);
@@ -1437,7 +1560,7 @@
     });
   }
 
-  renderBirdPreviews();
+  renderMapPreviews();
 </script>
 </body>
 </html>
