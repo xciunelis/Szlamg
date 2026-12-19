@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Apel: 3 Kabiny – Szlamowe Gry</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0d1317;
+      color: #e9f1f7;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: manipulation;
+    }
+
+    .game-box {
+      width: 100%;
+      max-width: 960px;
+      height: 100dvh;
+      max-height: 600px;
+      background: linear-gradient(180deg, #1b2832 0%, #10181f 100%);
+      border: 3px solid #3a5a6b;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85);
+      position: relative;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: #0c141a;
+      border-bottom: 2px solid #3a5a6b;
+      font-weight: bold;
+      font-size: clamp(12px, 1.8vw, 15px);
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      background: #16242e;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #3a5a6b;
+      white-space: nowrap;
+    }
+    .pill span { color: #72efdd; }
+
+    .mute-btn {
+      background: #16242e;
+      color: #72efdd;
+      border: 1px solid #3a5a6b;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+    }
+
+    /* CZĘŚĆ Z 3 KABINAMI */
+    .stalls-area {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 2vw, 22px);
+      padding: clamp(12px, 2.5vw, 24px);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,255,255,0.03) 0px,
+          rgba(255,255,255,0.03) 1px,
+          transparent 1px,
+          transparent 36px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.03) 0px,
+          rgba(255,255,255,0.03) 1px,
+          transparent 1px,
+          transparent 36px
+        );
+      align-items: stretch;
+    }
+
+    .stall {
+      position: relative;
+      background: #131c22;
+      border: 3px solid #4a6b7c;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.08s, border-color 0.15s;
+    }
+
+    .stall:active { transform: scale(0.98); }
+    .stall.open { border-color: #72efdd; box-shadow: 0 0 18px rgba(114, 239, 221, 0.25); }
+    .stall.danger { border-color: #ff595e; box-shadow: 0 0 22px rgba(255, 89, 94, 0.45); }
+
+    .stall-inside {
+      position: absolute;
+      inset: 0;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at top, #273b47 0%, #10181d 100%);
+    }
+
+    .event-emoji {
+      font-size: clamp(36px, 5.8vw, 56px);
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+    }
+
+    .event-title {
+      font-size: clamp(12px, 1.7vw, 15px);
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .event-quote {
+      font-size: clamp(10px, 1.3vw, 12px);
+      color: #a8dadc;
+      font-style: italic;
+      line-height: 1.3;
+    }
+
+    .stall-timer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: #0a1014;
+      z-index: 3;
+    }
+
+    .stall-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff595e, #ffca3a, #8ac926);
+      transform-origin: left;
+    }
+
+    /* DRZWI KABINY */
+    .door {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #35505e 0%, #233842 100%);
+      border-right: 4px solid #1b2b33;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+
+    .stall.open .door {
+      transform: perspective(700px) rotateY(-82deg);
+    }
+
+    .door-num {
+      font-size: clamp(26px, 4.5vw, 42px);
+      font-weight: 900;
+      color: rgba(255,255,255,0.22);
+      border: 3px solid rgba(255,255,255,0.18);
+      border-radius: 50%;
+      width: clamp(50px, 7vw, 72px);
+      height: clamp(50px, 7vw, 72px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .door-key {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      background: rgba(0,0,0,0.25);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .door-handle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      width: 10px;
+      height: 30px;
+      border-radius: 5px;
+      background: #cfd8dc;
+      transform: translateY(-50%);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+    }
+
+    /* DOLNY PASEK NARZĘDZI */
+    .tools-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0b1217;
+      border-top: 2px solid #3a5a6b;
+    }
+
+    .tool-btn {
+      background: #172731;
+      color: #e9f1f7;
+      border: 2px solid #3a5a6b;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-family: inherit;
+      font-size: clamp(11px, 1.5vw, 13px);
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.08s, border-color 0.12s, background 0.12s;
+    }
+
+    .tool-btn:active { transform: scale(0.95); }
+    .tool-btn.active {
+      background: #1e4252;
+      border-color: #72efdd;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(114, 239, 221, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .tool-emoji { font-size: clamp(22px, 3vw, 28px); }
+    .tool-hotkey {
+      font-size: 10px;
+      color: #72efdd;
+      opacity: 0.85;
+    }
+
+    /* OVERLAY START / KONIEC */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 13, 17, 0.94);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      padding: 16px;
+    }
+
+    .modal {
+      background: linear-gradient(180deg, #1b2c36 0%, #101a20 100%);
+      border: 2px solid #72efdd;
+      border-radius: 14px;
+      padding: 20px 24px;
+      max-width: 580px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 50px rgba(0,0,0,0.9);
+    }
+
+    .modal h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(20px, 3vw, 26px);
+      color: #72efdd;
+    }
+
+    .quote-box {
+      background: rgba(0,0,0,0.35);
+      border-left: 3px solid #72efdd;
+      padding: 10px 14px;
+      font-style: italic;
+      color: #cce3de;
+      font-size: 12.5px;
+      line-height: 1.4;
+      text-align: left;
+      margin: 10px 0 14px 0;
+    }
+
+    .rules {
+      font-size: 12.5px;
+      color: #d8e2dc;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #72efdd, #48bfe3);
+      color: #051117;
+      border: none;
+      padding: 12px 26px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+
+<div class="game-box">
+  <div class="hud">
+    <div class="hud-group">
+      <div class="pill">WYNIK: <span id="scoreStat">0</span></div>
+      <div class="pill">REKORD: <span id="bestStat">0</span></div>
+      <div class="pill">TEMPO: <span id="speedStat">1.0x</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="pill">AKCJA: <span id="toolStat">Wytrzyj deskę</span></div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+    </div>
+  </div>
+
+  <div class="stalls-area">
+    <div class="stall" id="stall-0" onclick="handleStallClick(0)">
+      <div class="stall-timer"><div class="stall-timer-fill" id="timer-0"></div></div>
+      <div class="stall-inside" id="inside-0"></div>
+      <div class="door">
+        <div class="door-num">1</div>
+        <div class="door-key">Klawisz A</div>
+        <div class="door-handle"></div>
+      </div>
+    </div>
+
+    <div class="stall" id="stall-1" onclick="handleStallClick(1)">
+      <div class="stall-timer"><div class="stall-timer-fill" id="timer-1"></div></div>
+      <div class="stall-inside" id="inside-1"></div>
+      <div class="door">
+        <div class="door-num">2</div>
+        <div class="door-key">Klawisz S</div>
+        <div class="door-handle"></div>
+      </div>
+    </div>
+
+    <div class="stall" id="stall-2" onclick="handleStallClick(2)">
+      <div class="stall-timer"><div class="stall-timer-fill" id="timer-2"></div></div>
+      <div class="stall-inside" id="inside-2"></div>
+      <div class="door">
+        <div class="door-num">3</div>
+        <div class="door-key">Klawisz D</div>
+        <div class="door-handle"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tools-bar">
+    <button class="tool-btn active" data-tool="wipe" onclick="selectTool('wipe')">
+      <span class="tool-emoji">🧻</span>
+      <span>Wytrzyj deskę</span>
+      <span class="tool-hotkey">[1]</span>
+    </button>
+    <button class="tool-btn" data-tool="foot" onclick="selectTool('foot')">
+      <span class="tool-emoji">🦶</span>
+      <span>Podnieś nogą</span>
+      <span class="tool-hotkey">[2]</span>
+    </button>
+    <button class="tool-btn" data-tool="brush" onclick="selectTool('brush')">
+      <span class="tool-emoji">🧹</span>
+      <span>Użyj szczotki</span>
+      <span class="tool-hotkey">[3]</span>
+    </button>
+    <button class="tool-btn" data-tool="flush" onclick="selectTool('flush')">
+      <span class="tool-emoji">💧</span>
+      <span>Spuść wodę</span>
+      <span class="tool-hotkey">[4]</span>
+    </button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" id="startModal">
+      <h1>🚽 APEL: 3 KABINY</h1>
+      <div class="quote-box">
+        „Kobiety! Nauczcie się wreszcie korzystać z toalety!<br>
+        Deska służy do siadania! (...)<br>
+        I życie byłoby mniej przechlapane!<br>
+        Drogie Panie przemyślcie proszę Wasze zachowanie! — <strong>Pax</strong>”<br>
+        <span style="opacity:0.7;">(Kult Szlamu nr 4)</span>
+      </div>
+      <div class="rules">
+        • Wybierz środek zaradczy na dole (<strong>1–4</strong> lub dotyk/klik).<br>
+        • Kliknij otwarte drzwi kabiny, do których pasuje dana akcja (lub naciśnij <strong>A / S / D</strong>).<br>
+        • Gra toczy się i przyspiesza aż do <strong>pierwszego błędu</strong> (zła akcja, złe/zamknięte drzwi lub koniec czasu!).
+      </div>
+      <button class="btn" onclick="startGame()">ROZPOCZNIJ APEL</button>
+    </div>
+
+    <div class="modal" id="endModal" style="display:none;">
+      <h1 style="color:#ff595e;">KONIEC APELU!</h1>
+      <p id="endReason" style="font-size:15px; font-weight:bold; color:#fff; margin:10px 0;"></p>
+      <p id="endScore" style="font-size:14px; color:#72efdd; margin:8px 0 18px 0;"></p>
+      <button class="btn" onclick="startGame()">ZAGRAJ PONOWNIE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOOL_NAMES = {
+    wipe: "Wytrzyj deskę",
+    foot: "Podnieś nogą",
+    brush: "Użyj szczotki",
+    flush: "Spuść wodę"
+  };
+
+  // Zdarzenia z pełnego tekstu wiersza "Apel" (Kult Szlamu nr 4)
+  const EVENTS = [
+    { tool: "wipe",  emoji: "💦🚽", title: "Obszczana deska!",          quote: "„Wycierali by deskę przed użyciem”" },
+    { tool: "wipe",  emoji: "🧻💦", title: "Życie jest przechlapane!",  quote: "„To deski nie byłyby tak obszczane!”" },
+    { tool: "foot",  emoji: "🎿🚽", title: "Sikanie na Małysza!",       quote: "„Jak musicie sikać na Małysza, to podnieście deskę!”" },
+    { tool: "foot",  emoji: "🦶⬆️", title: "Brzydzi ją deska!",         quote: "„Możecie ją podnieść nogą…”" },
+    { tool: "brush", emoji: "💩🪥", title: "Po robieniu kupy!",         quote: "„Gdyby wszyscy ludzie co robią kupę...”" },
+    { tool: "brush", emoji: "🟤🚽", title: "Zostawiony ślad w WC!",     quote: "Szczotka rozwiąże problem w sekundę." },
+    { tool: "flush", emoji: "🌊❌", title: "Nie spuszczona woda!",      quote: "„Nauczcie się wreszcie korzystać z toalety!”" },
+    { tool: "flush", emoji: "👃💨", title: "Zapomniane spłukanie!",     quote: "„Drogie Panie przemyślcie Wasze zachowanie!”" }
+  ];
+
+  // --- WEB AUDIO API ---
+  let audioCtx = null;
+  let muted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    document.getElementById("muteBtn").textContent = muted ? "🔇" : "🔊";
+  }
+
+  function playTone(f1, f2, type = "sine", dur = 0.14, vol = 0.08) {
+    if (muted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch (e) {}
+  }
+
+  // --- STAN GRY ---
+  let running = false;
+  let selectedTool = "wipe";
+  let score = 0;
+  let best = Number(localStorage.getItem("apel_best") || 0);
+  let lastTime = 0;
+  let spawnTimer = 0;
+
+  const stalls = [
+    { open: false, event: null, timeLeft: 0, maxTime: 5 },
+    { open: false, event: null, timeLeft: 0, maxTime: 5 },
+    { open: false, event: null, timeLeft: 0, maxTime: 5 }
+  ];
+
+  document.getElementById("bestStat").textContent = best;
+
+  function selectTool(tool) {
+    selectedTool = tool;
+    document.getElementById("toolStat").textContent = TOOL_NAMES[tool];
+    document.querySelectorAll(".tool-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tool === tool);
+    });
+    playTone(420, 500, "triangle", 0.06, 0.04);
+  }
+
+  function startGame() {
+    ensureAudio();
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("startModal").style.display = "none";
+    document.getElementById("endModal").style.display = "none";
+
+    running = true;
+    score = 0;
+    spawnTimer = 0.25;
+    document.getElementById("scoreStat").textContent = "0";
+    document.getElementById("speedStat").textContent = "1.0x";
+
+    for (let i = 0; i < 3; i++) {
+      closeStall(i);
+    }
+
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function getSpeedMultiplier() {
+    return 1 + Math.min(2.2, score * 0.06);
+  }
+
+  function openRandomStall() {
+    const closedIdx = stalls.map((s, i) => (!s.open ? i : -1)).filter(i => i !== -1);
+    if (closedIdx.length === 0) return;
+
+    const idx = closedIdx[Math.floor(Math.random() * closedIdx.length)];
+    const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+    const speed = getSpeedMultiplier();
+    const duration = Math.max(2.1, 6.2 / speed);
+
+    stalls[idx] = { open: true, event: ev, timeLeft: duration, maxTime: duration };
+
+    const el = document.getElementById(`stall-${idx}`);
+    el.classList.add("open");
+    el.classList.remove("danger");
+
+    document.getElementById(`inside-${idx}`).innerHTML = `
+      <div class="event-emoji">${ev.emoji}</div>
+      <div class="event-title">${ev.title}</div>
+      <div class="event-quote">${ev.quote}</div>
+    `;
+    playTone(220, 180, "sine", 0.08, 0.04);
+  }
+
+  function closeStall(idx) {
+    stalls[idx] = { open: false, event: null, timeLeft: 0, maxTime: 5 };
+    const el = document.getElementById(`stall-${idx}`);
+    el.classList.remove("open", "danger");
+    document.getElementById(`timer-${idx}`).style.transform = "scaleX(1)";
+  }
+
+  function handleStallClick(idx) {
+    if (!running) return;
+    const s = stalls[idx];
+
+    if (!s.open) {
+      gameOver(`Kliknąłeś zamkniętą kabinę nr ${idx + 1}!`);
+      return;
+    }
+
+    if (selectedTool !== s.event.tool) {
+      gameOver(
+        `Zła akcja w kabinie nr ${idx + 1}! Użyłeś: „${TOOL_NAMES[selectedTool]}”, a trzeba było: „${TOOL_NAMES[s.event.tool]}”.`
+      );
+      return;
+    }
+
+    // Poprawna akcja!
+    score++;
+    document.getElementById("scoreStat").textContent = score;
+    document.getElementById("speedStat").textContent = `${getSpeedMultiplier().toFixed(1)}x`;
+    playTone(480, 740, "triangle", 0.1, 0.07);
+    closeStall(idx);
+  }
+
+  function gameOver(reason) {
+    running = false;
+    playTone(170, 65, "sawtooth", 0.32, 0.11);
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem("apel_best", String(best));
+      document.getElementById("bestStat").textContent = best;
+    }
+
+    document.getElementById("endReason").textContent = reason;
+    document.getElementById("endScore").textContent = `Ogarnięte kabiny: ${score}  |  Rekord: ${best}`;
+    document.getElementById("endModal").style.display = "block";
+    document.getElementById("overlay").style.display = "flex";
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    const speed = getSpeedMultiplier();
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      openRandomStall();
+      spawnTimer = Math.max(0.75, 2.3 / speed);
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const s = stalls[i];
+      if (!s.open) continue;
+
+      s.timeLeft -= dt;
+      const ratio = Math.max(0, s.timeLeft / s.maxTime);
+      document.getElementById(`timer-${i}`).style.transform = `scaleX(${ratio})`;
+
+      if (ratio < 0.32) {
+        document.getElementById(`stall-${i}`).classList.add("danger");
+      }
+
+      if (s.timeLeft <= 0) {
+        gameOver(`Nie zdążyłeś w kabinie nr ${i + 1} („${s.event.title}”)!`);
+        return;
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (k === "1") selectTool("wipe");
+    else if (k === "2") selectTool("foot");
+    else if (k === "3") selectTool("brush");
+    else if (k === "4") selectTool("flush");
+    else if (k === "a") handleStallClick(0);
+    else if (k === "s") handleStallClick(1);
+    else if (k === "d") handleStallClick(2);
+    else if (k === "m") toggleMute();
+  });
+</script>
+</body>
+</html>
