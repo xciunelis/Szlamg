@@ -105,16 +105,20 @@
       border: 3px solid #4a6b7c;
       border-radius: 10px;
       overflow: hidden;
-      cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.08s, border-color 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    .stall:active { transform: scale(0.98); }
-    .stall.open { border-color: #72efdd; box-shadow: 0 0 18px rgba(114, 239, 221, 0.25); }
-    .stall.danger { border-color: #ff595e; box-shadow: 0 0 22px rgba(255, 89, 94, 0.45); }
+    .stall.open {
+      border-color: #72efdd;
+      box-shadow: 0 0 22px rgba(114, 239, 221, 0.35);
+    }
+    .stall.danger {
+      border-color: #ff595e;
+      box-shadow: 0 0 26px rgba(255, 89, 94, 0.55);
+    }
 
     .stall-inside {
       position: absolute;
@@ -154,7 +158,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 8px;
+      height: 10px;
       background: #0a1014;
       z-index: 3;
     }
@@ -177,12 +181,12 @@
       align-items: center;
       justify-content: center;
       transform-origin: left center;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 4;
     }
 
     .stall.open .door {
-      transform: perspective(700px) rotateY(-82deg);
+      transform: perspective(700px) rotateY(-84deg);
     }
 
     .door-num {
@@ -196,15 +200,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .door-key {
-      margin-top: 8px;
-      font-size: 12px;
-      color: rgba(255,255,255,0.45);
-      background: rgba(0,0,0,0.25);
-      padding: 2px 8px;
-      border-radius: 4px;
     }
 
     .door-handle {
@@ -246,13 +241,13 @@
       transition: transform 0.08s, border-color 0.12s, background 0.12s;
     }
 
-    .tool-btn:active { transform: scale(0.95); }
-    .tool-btn.active {
-      background: #1e4252;
+    .tool-btn:hover {
+      background: #1e3a4a;
       border-color: #72efdd;
-      color: #fff;
-      box-shadow: 0 0 14px rgba(114, 239, 221, 0.4);
-      transform: translateY(-2px);
+    }
+    .tool-btn:active {
+      transform: scale(0.95);
+      background: #224b60;
     }
 
     .tool-emoji { font-size: clamp(22px, 3vw, 28px); }
@@ -335,60 +330,56 @@
       <div class="pill">TEMPO: <span id="speedStat">1.0x</span></div>
     </div>
     <div class="hud-group">
-      <div class="pill">AKCJA: <span id="toolStat">Wytrzyj deskę</span></div>
       <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
     </div>
   </div>
 
   <div class="stalls-area">
-    <div class="stall" id="stall-0" onclick="handleStallClick(0)">
+    <div class="stall" id="stall-0">
       <div class="stall-timer"><div class="stall-timer-fill" id="timer-0"></div></div>
       <div class="stall-inside" id="inside-0"></div>
       <div class="door">
         <div class="door-num">1</div>
-        <div class="door-key">Klawisz A</div>
         <div class="door-handle"></div>
       </div>
     </div>
 
-    <div class="stall" id="stall-1" onclick="handleStallClick(1)">
+    <div class="stall" id="stall-1">
       <div class="stall-timer"><div class="stall-timer-fill" id="timer-1"></div></div>
       <div class="stall-inside" id="inside-1"></div>
       <div class="door">
         <div class="door-num">2</div>
-        <div class="door-key">Klawisz S</div>
         <div class="door-handle"></div>
       </div>
     </div>
 
-    <div class="stall" id="stall-2" onclick="handleStallClick(2)">
+    <div class="stall" id="stall-2">
       <div class="stall-timer"><div class="stall-timer-fill" id="timer-2"></div></div>
       <div class="stall-inside" id="inside-2"></div>
       <div class="door">
         <div class="door-num">3</div>
-        <div class="door-key">Klawisz D</div>
         <div class="door-handle"></div>
       </div>
     </div>
   </div>
 
   <div class="tools-bar">
-    <button class="tool-btn active" data-tool="wipe" onclick="selectTool('wipe')">
+    <button class="tool-btn" onclick="useTool('wipe')">
       <span class="tool-emoji">🧻</span>
       <span>Wytrzyj deskę</span>
       <span class="tool-hotkey">[1]</span>
     </button>
-    <button class="tool-btn" data-tool="foot" onclick="selectTool('foot')">
+    <button class="tool-btn" onclick="useTool('foot')">
       <span class="tool-emoji">🦶</span>
       <span>Podnieś nogą</span>
       <span class="tool-hotkey">[2]</span>
     </button>
-    <button class="tool-btn" data-tool="brush" onclick="selectTool('brush')">
+    <button class="tool-btn" onclick="useTool('brush')">
       <span class="tool-emoji">🧹</span>
       <span>Użyj szczotki</span>
       <span class="tool-hotkey">[3]</span>
     </button>
-    <button class="tool-btn" data-tool="flush" onclick="selectTool('flush')">
+    <button class="tool-btn" onclick="useTool('flush')">
       <span class="tool-emoji">💧</span>
       <span>Spuść wodę</span>
       <span class="tool-hotkey">[4]</span>
@@ -406,9 +397,9 @@
         <span style="opacity:0.7;">(Kult Szlamu nr 4)</span>
       </div>
       <div class="rules">
-        • Wybierz środek zaradczy na dole (<strong>1–4</strong> lub dotyk/klik).<br>
-        • Kliknij otwarte drzwi kabiny, do których pasuje dana akcja (lub naciśnij <strong>A / S / D</strong>).<br>
-        • Gra toczy się i przyspiesza aż do <strong>pierwszego błędu</strong> (zła akcja, złe/zamknięte drzwi lub koniec czasu!).
+        • Kabiny otwierają się <strong>pojedynczo</strong>.<br>
+        • Gdy drzwi się otworzą, jak najszybciej kliknij właściwy środek zaradczy na dole (lub naciśnij <strong>1–4</strong>).<br>
+        • Jeśli się pomylisz albo nie zdążysz przed końcem paska czasu — <strong>odpadasz!</strong>
       </div>
       <button class="btn" onclick="startGame()">ROZPOCZNIJ APEL</button>
     </div>
@@ -477,27 +468,20 @@
 
   // --- STAN GRY ---
   let running = false;
-  let selectedTool = "wipe";
   let score = 0;
   let best = Number(localStorage.getItem("apel_best") || 0);
   let lastTime = 0;
-  let spawnTimer = 0;
+  let nextOpenDelay = 0;
 
-  const stalls = [
-    { open: false, event: null, timeLeft: 0, maxTime: 5 },
-    { open: false, event: null, timeLeft: 0, maxTime: 5 },
-    { open: false, event: null, timeLeft: 0, maxTime: 5 }
-  ];
+  let activeStall = -1;
+  let activeEvent = null;
+  let timeLeft = 0;
+  let maxTime = 5;
 
   document.getElementById("bestStat").textContent = best;
 
-  function selectTool(tool) {
-    selectedTool = tool;
-    document.getElementById("toolStat").textContent = TOOL_NAMES[tool];
-    document.querySelectorAll(".tool-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tool === tool);
-    });
-    playTone(420, 500, "triangle", 0.06, 0.04);
+  function getSpeedMultiplier() {
+    return 1 + Math.min(2.4, score * 0.07);
   }
 
   function startGame() {
@@ -508,32 +492,30 @@
 
     running = true;
     score = 0;
-    spawnTimer = 0.25;
+    activeStall = -1;
+    activeEvent = null;
+    nextOpenDelay = 0.35;
+
     document.getElementById("scoreStat").textContent = "0";
     document.getElementById("speedStat").textContent = "1.0x";
 
     for (let i = 0; i < 3; i++) {
-      closeStall(i);
+      closeStallUI(i);
     }
 
     lastTime = performance.now();
     requestAnimationFrame(loop);
   }
 
-  function getSpeedMultiplier() {
-    return 1 + Math.min(2.2, score * 0.06);
-  }
-
-  function openRandomStall() {
-    const closedIdx = stalls.map((s, i) => (!s.open ? i : -1)).filter(i => i !== -1);
-    if (closedIdx.length === 0) return;
-
-    const idx = closedIdx[Math.floor(Math.random() * closedIdx.length)];
+  function openNextStall() {
+    const idx = Math.floor(Math.random() * 3);
     const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
     const speed = getSpeedMultiplier();
-    const duration = Math.max(2.1, 6.2 / speed);
 
-    stalls[idx] = { open: true, event: ev, timeLeft: duration, maxTime: duration };
+    activeStall = idx;
+    activeEvent = ev;
+    maxTime = Math.max(1.8, 5.2 / speed);
+    timeLeft = maxTime;
 
     const el = document.getElementById(`stall-${idx}`);
     el.classList.add("open");
@@ -544,38 +526,36 @@
       <div class="event-title">${ev.title}</div>
       <div class="event-quote">${ev.quote}</div>
     `;
-    playTone(220, 180, "sine", 0.08, 0.04);
+    document.getElementById(`timer-${idx}`).style.transform = "scaleX(1)";
+    playTone(230, 175, "sine", 0.09, 0.05);
   }
 
-  function closeStall(idx) {
-    stalls[idx] = { open: false, event: null, timeLeft: 0, maxTime: 5 };
+  function closeStallUI(idx) {
     const el = document.getElementById(`stall-${idx}`);
     el.classList.remove("open", "danger");
     document.getElementById(`timer-${idx}`).style.transform = "scaleX(1)";
   }
 
-  function handleStallClick(idx) {
-    if (!running) return;
-    const s = stalls[idx];
+  function useTool(tool) {
+    if (!running || activeStall === -1 || !activeEvent) return;
 
-    if (!s.open) {
-      gameOver(`Kliknąłeś zamkniętą kabinę nr ${idx + 1}!`);
-      return;
-    }
-
-    if (selectedTool !== s.event.tool) {
+    if (tool !== activeEvent.tool) {
       gameOver(
-        `Zła akcja w kabinie nr ${idx + 1}! Użyłeś: „${TOOL_NAMES[selectedTool]}”, a trzeba było: „${TOOL_NAMES[s.event.tool]}”.`
+        `Zły środek w kabinie nr ${activeStall + 1}! Użyłeś: „${TOOL_NAMES[tool]}”, a trzeba było: „${TOOL_NAMES[activeEvent.tool]}”.`
       );
       return;
     }
 
-    // Poprawna akcja!
+    // Poprawna reakcja!
     score++;
     document.getElementById("scoreStat").textContent = score;
     document.getElementById("speedStat").textContent = `${getSpeedMultiplier().toFixed(1)}x`;
     playTone(480, 740, "triangle", 0.1, 0.07);
-    closeStall(idx);
+
+    closeStallUI(activeStall);
+    activeStall = -1;
+    activeEvent = null;
+    nextOpenDelay = Math.max(0.22, 0.55 / getSpeedMultiplier());
   }
 
   function gameOver(reason) {
@@ -599,27 +579,22 @@
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
-    const speed = getSpeedMultiplier();
-    spawnTimer -= dt;
-    if (spawnTimer <= 0) {
-      openRandomStall();
-      spawnTimer = Math.max(0.75, 2.3 / speed);
-    }
-
-    for (let i = 0; i < 3; i++) {
-      const s = stalls[i];
-      if (!s.open) continue;
-
-      s.timeLeft -= dt;
-      const ratio = Math.max(0, s.timeLeft / s.maxTime);
-      document.getElementById(`timer-${i}`).style.transform = `scaleX(${ratio})`;
+    if (activeStall === -1) {
+      nextOpenDelay -= dt;
+      if (nextOpenDelay <= 0) {
+        openNextStall();
+      }
+    } else {
+      timeLeft -= dt;
+      const ratio = Math.max(0, timeLeft / maxTime);
+      document.getElementById(`timer-${activeStall}`).style.transform = `scaleX(${ratio})`;
 
       if (ratio < 0.32) {
-        document.getElementById(`stall-${i}`).classList.add("danger");
+        document.getElementById(`stall-${activeStall}`).classList.add("danger");
       }
 
-      if (s.timeLeft <= 0) {
-        gameOver(`Nie zdążyłeś w kabinie nr ${i + 1} („${s.event.title}”)!`);
+      if (timeLeft <= 0) {
+        gameOver(`Nie zdążyłeś w kabinie nr ${activeStall + 1} („${activeEvent.title}”)!`);
         return;
       }
     }
@@ -629,13 +604,10 @@
 
   window.addEventListener("keydown", e => {
     const k = e.key.toLowerCase();
-    if (k === "1") selectTool("wipe");
-    else if (k === "2") selectTool("foot");
-    else if (k === "3") selectTool("brush");
-    else if (k === "4") selectTool("flush");
-    else if (k === "a") handleStallClick(0);
-    else if (k === "s") handleStallClick(1);
-    else if (k === "d") handleStallClick(2);
+    if (k === "1") useTool("wipe");
+    else if (k === "2") useTool("foot");
+    else if (k === "3") useTool("brush");
+    else if (k === "4") useTool("flush");
     else if (k === "m") toggleMute();
   });
 </script>
