@@ -12,8 +12,8 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #0d1317;
-      color: #e9f1f7;
+      background: #141712;
+      color: #e6e2d3;
       font-family: 'Courier New', Courier, monospace;
       display: flex;
       justify-content: center;
@@ -21,556 +21,857 @@
       touch-action: manipulation;
     }
 
-    .game-box {
+    .game-shell {
       width: 100%;
       max-width: 960px;
       height: 100dvh;
-      max-height: 600px;
-      background: linear-gradient(180deg, #1b2832 0%, #10181f 100%);
-      border: 3px solid #3a5a6b;
-      border-radius: 14px;
+      max-height: 680px;
+      background: #23251f;
+      border: 3px solid #3c543a;
+      border-radius: 10px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.85);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92);
       position: relative;
     }
 
+    /* HUD */
     .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 16px;
-      background: #0c141a;
-      border-bottom: 2px solid #3a5a6b;
+      padding: 7px 14px;
+      background: #191d17;
+      border-bottom: 2px solid #3d5e3f;
+      font-size: clamp(12px, 1.8vw, 14px);
       font-weight: bold;
-      font-size: clamp(12px, 1.8vw, 15px);
+      z-index: 5;
       gap: 8px;
     }
-
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .hud-group { display: flex; align-items: center; gap: 8px; }
     .pill {
-      background: #16242e;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid #3a5a6b;
+      background: #242b21;
+      border: 1px solid #4e6f4e;
+      padding: 4px 10px;
+      border-radius: 5px;
       white-space: nowrap;
     }
-    .pill span { color: #72efdd; }
-
+    .pill span { color: #b8e0a8; }
     .mute-btn {
-      background: #16242e;
-      color: #72efdd;
-      border: 1px solid #3a5a6b;
-      border-radius: 6px;
-      padding: 5px 10px;
-      cursor: pointer;
+      background: #242b21;
+      color: #e6e2d3;
+      border: 1px solid #4e6f4e;
+      border-radius: 5px;
+      padding: 4px 9px;
       font-family: inherit;
       font-weight: bold;
+      cursor: pointer;
     }
 
-    /* CZĘŚĆ Z 3 KABINAMI */
-    .stalls-area {
+    /* SCENA TOALET (Wg zdjęcia referencyjnego) */
+    .toilet-room {
       flex: 1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: clamp(10px, 2vw, 22px);
-      padding: clamp(12px, 2.5vw, 24px);
-      background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(255,255,255,0.03) 0px,
-          rgba(255,255,255,0.03) 1px,
-          transparent 1px,
-          transparent 36px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255,255,255,0.03) 0px,
-          rgba(255,255,255,0.03) 1px,
-          transparent 1px,
-          transparent 36px
-        );
-      align-items: stretch;
-    }
-
-    .stall {
       position: relative;
-      background: #131c22;
-      border: 3px solid #4a6b7c;
-      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      /* Betonowa ściana u góry */
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 220, 0.25) 0%, rgba(255, 250, 220, 0) 48%),
+        linear-gradient(180deg, #9c988a 0%, #868274 28%, #5e5c52 28%, #3c3a33 100%);
     }
 
-    .stall.open {
-      border-color: #72efdd;
-      box-shadow: 0 0 22px rgba(114, 239, 221, 0.35);
-    }
-    .stall.danger {
-      border-color: #ff595e;
-      box-shadow: 0 0 26px rgba(255, 89, 94, 0.55);
-    }
-
-    .stall-inside {
-      position: absolute;
-      inset: 0;
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: radial-gradient(circle at top, #273b47 0%, #10181d 100%);
-    }
-
-    .event-emoji {
-      font-size: clamp(36px, 5.8vw, 56px);
-      margin-bottom: 8px;
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
-    }
-
-    .event-title {
-      font-size: clamp(12px, 1.7vw, 15px);
-      font-weight: bold;
-      color: #fff;
-      margin-bottom: 6px;
-      line-height: 1.25;
-    }
-
-    .event-quote {
-      font-size: clamp(10px, 1.3vw, 12px);
-      color: #a8dadc;
-      font-style: italic;
-      line-height: 1.3;
-    }
-
-    .stall-timer {
+    /* Lampa jarzeniowa u góry */
+    .lamp {
       position: absolute;
       top: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      background: #0a1014;
-      z-index: 3;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 16px;
+      background: #fffde6;
+      border: 2px solid #59564c;
+      box-shadow: 0 4px 32px 10px rgba(255, 250, 210, 0.55);
+      z-index: 2;
     }
 
-    .stall-timer-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #ff595e, #ffca3a, #8ac926);
-      transform-origin: left;
-    }
-
-    /* DRZWI KABINY */
-    .door {
+    /* Rura podsufitowa po prawej */
+    .top-pipe {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, #35505e 0%, #233842 100%);
-      border-right: 4px solid #1b2b33;
+      top: 10px;
+      right: -10px;
+      width: 38%;
+      height: 14px;
+      background: linear-gradient(180deg, #a6a192, #696559, #47443c);
+      transform: rotate(-4deg);
+      border-radius: 4px;
+      opacity: 0.85;
+      z-index: 1;
+    }
+
+    /* Wielki napis na betonowej ścianie */
+    .wall-banner {
+      height: 24%;
+      min-height: 78px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      transform-origin: left center;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      align-items: center;
+      text-align: center;
+      z-index: 2;
+      padding-top: 14px;
+    }
+    .wall-banner .big-text {
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(22px, 4.4vw, 40px);
+      line-height: 0.96;
+      letter-spacing: 2px;
+      color: #161f18;
+      text-shadow: 1px 1px 0 rgba(255,255,255,0.22);
+      transform: scaleY(1.08);
+    }
+
+    /* Poprzeczna zielona, odrapana belka nad kabinami */
+    .frame-top-bar {
+      height: 14px;
+      width: 100%;
+      background:
+        repeating-linear-gradient(90deg, rgba(25,20,14,0.25) 0 18px, transparent 18px 46px),
+        linear-gradient(180deg, #7f8772 0%, #556e52 45%, #374a35 100%);
+      border-top: 2px solid #2b2923;
+      border-bottom: 2px solid #1e2a1d;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.45);
       z-index: 4;
     }
 
-    .stall.open .door {
-      transform: perspective(700px) rotateY(-84deg);
+    /* Kontener z 3 kabinami i zielonymi słupkami */
+    .stalls-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 26px 1fr 26px 1fr 26px 1fr 26px;
+      position: relative;
+      z-index: 3;
+      min-height: 0;
+    }
+
+    /* Zielone, odrapane słupki między kabinami */
+    .pillar {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(45, 34, 22, 0.55) 0%, transparent 40%),
+        radial-gradient(circle at 75% 78%, rgba(38, 28, 18, 0.65) 0%, transparent 45%),
+        linear-gradient(90deg, #436647 0%, #638b61 45%, #4d734f 80%, #2f4932 100%);
+      border-left: 1px solid #263627;
+      border-right: 1px solid #1f2e20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      padding: 16px 0;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.38);
+      position: relative;
+    }
+
+    .sticker-36 {
+      background: rgba(20, 24, 18, 0.78);
+      color: #d6cfb8;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 2px 3px;
+      border: 1px solid #7d796a;
+      border-radius: 2px;
+      line-height: 1;
+      transform: rotate(-3deg);
+    }
+    .pillar:nth-child(5) .sticker-36 { transform: rotate(4deg); }
+
+    /* Pojedyncza kabina */
+    .stall {
+      position: relative;
+      perspective: 780px;
+      overflow: hidden;
+      /* Kremowe, brudne kafelki na ścianach */
+      background-color: #c8be9b;
+      background-image:
+        linear-gradient(to right, rgba(66, 56, 40, 0.48) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(66, 56, 40, 0.48) 1px, transparent 1px),
+        radial-gradient(circle at 50% 90%, rgba(58, 48, 32, 0.45) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(40,36,28,0.28) 0%, transparent 25%, rgba(60,52,35,0.22) 100%);
+      background-size: 26px 26px, 26px 26px, 100% 100%, 100% 100%;
+      box-shadow: inset 0 12px 24px rgba(0,0,0,0.42), inset 14px 0 18px rgba(0,0,0,0.28), inset -14px 0 18px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14px;
+    }
+
+    /* Aktywna kabina podświetlona lekko */
+    .stall.active {
+      box-shadow:
+        inset 0 0 0 3px rgba(255, 212, 59, 0.85),
+        inset 0 12px 24px rgba(0,0,0,0.38);
+    }
+
+    /* Pasek czasu nad aktywną kabiną */
+    .timer-bar-wrap {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      height: 10px;
+      background: rgba(15, 18, 14, 0.85);
+      border: 1px solid #9c957e;
+      border-radius: 5px;
+      overflow: hidden;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .stall.active .timer-bar-wrap { opacity: 1; }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #fcc419, #74c69d);
+    }
+
+    /* Chmurka ze zdarzeniem / cytatem z Apelu */
+    .event-badge {
+      position: absolute;
+      top: 26px;
+      left: 8px;
+      right: 8px;
+      background: rgba(18, 22, 16, 0.92);
+      border: 2px solid #b8e0a8;
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
+      z-index: 5;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.18s, transform 0.18s;
+      pointer-events: none;
+    }
+    .stall.active .event-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .event-badge .ev-icon { font-size: 20px; line-height: 1.1; }
+    .event-badge .ev-title {
+      font-size: clamp(10px, 1.4vw, 12px);
+      font-weight: 900;
+      color: #ffd43b;
+      margin-top: 2px;
+    }
+    .event-badge .ev-quote {
+      font-size: clamp(9px, 1.1vw, 10.5px);
+      color: #d8e6d1;
+      font-style: italic;
+      margin-top: 2px;
+      line-height: 1.18;
+    }
+
+    /* Spłuczka podtynkowa na ścianie */
+    .flush-panel {
+      width: 34px;
+      height: 26px;
+      background: linear-gradient(180deg, #9d998b, #736f63);
+      border: 2px solid #4a473e;
+      border-radius: 3px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+    .flush-btn-inner {
+      width: 18px;
+      height: 14px;
+      background: #b5b0a1;
+      border: 1px solid #3c3932;
+      border-radius: 2px;
+    }
+
+    /* Muszla klozetowa z deską */
+    .toilet-svg {
+      width: 78px;
+      height: 98px;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+      z-index: 2;
+    }
+
+    /* Drzwi kabiny (zielone, odrapane jak na zdjęciu) */
+    .door {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: rotateY(0deg);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 8px 26px 8px;
+      border-right: 3px solid #263627;
+      background:
+        radial-gradient(circle at 22% 82%, rgba(42, 32, 20, 0.55) 0%, transparent 42%),
+        radial-gradient(circle at 80% 18%, rgba(42, 32, 20, 0.42) 0%, transparent 35%),
+        linear-gradient(105deg, #5d855c 0%, #6f986b 38%, #547a52 75%, #3c5c3b 100%);
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
+    }
+    .stall.active .door {
+      transform: rotateY(-78deg);
     }
 
     .door-num {
-      font-size: clamp(26px, 4.5vw, 42px);
       font-weight: 900;
-      color: rgba(255,255,255,0.22);
-      border: 3px solid rgba(255,255,255,0.18);
-      border-radius: 50%;
-      width: clamp(50px, 7vw, 72px);
-      height: clamp(50px, 7vw, 72px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 16px;
+      color: #1c281c;
+      background: rgba(214, 207, 184, 0.55);
+      border: 1px solid #2b3d2b;
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .door-graffiti {
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(14px, 2.2vw, 20px);
+      line-height: 1.05;
+      color: #111612;
+      text-align: center;
+      transform: rotate(-6deg);
+      letter-spacing: 0.5px;
+      opacity: 0.88;
     }
 
     .door-handle {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      width: 10px;
-      height: 30px;
-      border-radius: 5px;
-      background: #cfd8dc;
-      transform: translateY(-50%);
-      box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+      align-self: flex-end;
+      width: 20px;
+      height: 8px;
+      background: linear-gradient(180deg, #b8b3a5, #5e5a4f);
+      border: 1px solid #292721;
+      border-radius: 2px;
+      margin-right: -2px;
+      box-shadow: -2px 2px 4px rgba(0,0,0,0.45);
     }
 
-    /* DOLNY PASEK NARZĘDZI */
+    /* Podłoga z brudnych kafelków */
+    .floor-strip {
+      height: 28px;
+      background-color: #9e9784;
+      background-image:
+        linear-gradient(to right, rgba(46, 40, 30, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 40, 30, 0.55) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(0,0,0,0.42), rgba(0,0,0,0.1));
+      background-size: 30px 14px, 30px 14px, 100% 100%;
+      border-top: 2px solid #3c382f;
+      z-index: 4;
+    }
+
+    /* 4 NARZĘDZIA NA DOLE */
     .tools-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      padding: 12px 16px;
-      background: #0b1217;
-      border-top: 2px solid #3a5a6b;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #171b15;
+      border-top: 3px solid #3d5e3f;
+      z-index: 6;
     }
-
     .tool-btn {
-      background: #172731;
-      color: #e9f1f7;
-      border: 2px solid #3a5a6b;
-      border-radius: 10px;
-      padding: 10px 6px;
+      background: linear-gradient(180deg, #2d3b2b, #1d271c);
+      border: 2px solid #5f875e;
+      border-radius: 8px;
+      color: #f0ead6;
+      padding: 9px 6px;
       font-family: inherit;
-      font-size: clamp(11px, 1.5vw, 13px);
-      font-weight: bold;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      transition: transform 0.08s, border-color 0.12s, background 0.12s;
+      gap: 3px;
+      transition: transform 0.08s, background 0.12s;
+      box-shadow: 0 3px 0 #101610;
     }
+    .tool-btn:hover { background: linear-gradient(180deg, #394d36, #243223); }
+    .tool-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #101610; }
+    .tool-btn .t-icon { font-size: clamp(20px, 3vw, 26px); line-height: 1; }
+    .tool-btn .t-name { font-size: clamp(10.5px, 1.5vw, 13px); font-weight: 900; text-align: center; }
+    .tool-btn .t-key { font-size: 10px; color: #a7cf9c; }
 
-    .tool-btn:hover {
-      background: #1e3a4a;
-      border-color: #72efdd;
-    }
-    .tool-btn:active {
-      transform: scale(0.95);
-      background: #224b60;
-    }
-
-    .tool-emoji { font-size: clamp(22px, 3vw, 28px); }
-    .tool-hotkey {
-      font-size: 10px;
-      color: #72efdd;
-      opacity: 0.85;
-    }
-
-    /* OVERLAY START / KONIEC */
+    /* OVERLAY START / GAME OVER */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(8, 13, 17, 0.94);
+      background: rgba(14, 18, 13, 0.92);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 20;
-      padding: 16px;
+      padding: 14px;
     }
-
     .modal {
-      background: linear-gradient(180deg, #1b2c36 0%, #101a20 100%);
-      border: 2px solid #72efdd;
-      border-radius: 14px;
-      padding: 20px 24px;
-      max-width: 580px;
+      background: radial-gradient(circle at top, #283626 0%, #171d16 100%);
+      border: 2px solid #6f986b;
+      border-radius: 12px;
+      padding: 18px 22px;
+      max-width: 560px;
       width: 100%;
       text-align: center;
       box-shadow: 0 16px 50px rgba(0,0,0,0.9);
     }
-
     .modal h1 {
-      margin: 0 0 10px 0;
-      font-size: clamp(20px, 3vw, 26px);
-      color: #72efdd;
+      margin: 0 0 8px 0;
+      color: #b8e0a8;
+      font-size: clamp(19px, 3vw, 25px);
+      letter-spacing: 1px;
     }
-
-    .quote-box {
-      background: rgba(0,0,0,0.35);
-      border-left: 3px solid #72efdd;
-      padding: 10px 14px;
+    .poem-box {
+      background: rgba(10, 14, 10, 0.72);
+      border-left: 3px solid #6f986b;
+      padding: 9px 12px;
+      font-size: 12px;
       font-style: italic;
-      color: #cce3de;
-      font-size: 12.5px;
-      line-height: 1.4;
+      color: #d8e6d1;
       text-align: left;
+      line-height: 1.4;
       margin: 10px 0 14px 0;
     }
-
-    .rules {
-      font-size: 12.5px;
-      color: #d8e2dc;
-      line-height: 1.45;
-      margin-bottom: 16px;
-      text-align: left;
-    }
-
     .btn {
-      background: linear-gradient(180deg, #72efdd, #48bfe3);
-      color: #051117;
+      background: linear-gradient(180deg, #74a870, #4d7a4a);
+      color: #0e140d;
       border: none;
-      padding: 12px 26px;
+      padding: 11px 24px;
       font-family: inherit;
       font-size: 15px;
       font-weight: 900;
       border-radius: 8px;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
     }
-    .btn:hover { filter: brightness(1.08); }
+    .btn:hover { filter: brightness(1.1); }
+    .flash-bad { animation: flashRed 0.28s; }
+    @keyframes flashRed {
+      0%, 100% { filter: none; }
+      50% { filter: sepia(1) hue-rotate(-50deg) saturate(4); }
+    }
   </style>
 </head>
 <body>
 
-<div class="game-box">
+<div class="game-shell" id="gameShell">
   <div class="hud">
     <div class="hud-group">
-      <div class="pill">WYNIK: <span id="scoreStat">0</span></div>
+      <div class="pill">KABINY: <span id="scoreStat">0</span></div>
       <div class="pill">REKORD: <span id="bestStat">0</span></div>
-      <div class="pill">TEMPO: <span id="speedStat">1.0x</span></div>
     </div>
     <div class="hud-group">
+      <div class="pill">CZAS: <span id="speedStat">4.2s</span></div>
       <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
     </div>
   </div>
 
-  <div class="stalls-area">
-    <div class="stall" id="stall-0">
-      <div class="stall-timer"><div class="stall-timer-fill" id="timer-0"></div></div>
-      <div class="stall-inside" id="inside-0"></div>
-      <div class="door">
-        <div class="door-num">1</div>
-        <div class="door-handle"></div>
-      </div>
+  <div class="toilet-room">
+    <div class="lamp"></div>
+    <div class="top-pipe"></div>
+
+    <div class="wall-banner">
+      <div class="big-text">WSTYD<br>ZOSTAJE!</div>
     </div>
 
-    <div class="stall" id="stall-1">
-      <div class="stall-timer"><div class="stall-timer-fill" id="timer-1"></div></div>
-      <div class="stall-inside" id="inside-1"></div>
-      <div class="door">
-        <div class="door-num">2</div>
-        <div class="door-handle"></div>
+    <div class="frame-top-bar"></div>
+
+    <div class="stalls-row">
+      <div class="pillar"><div class="sticker-36">3</div></div>
+
+      <!-- KABINA 1 -->
+      <div class="stall" id="stall-0">
+        <div class="timer-bar-wrap"><div class="timer-fill" id="timer-0"></div></div>
+        <div class="event-badge">
+          <div class="ev-icon" id="icon-0"></div>
+          <div class="ev-title" id="title-0"></div>
+          <div class="ev-quote" id="quote-0"></div>
+        </div>
+        <div class="flush-panel"><div class="flush-btn-inner"></div></div>
+        <svg class="toilet-svg" viewBox="0 0 80 100">
+          <!-- Klapa -->
+          <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
+          <!-- Muszla -->
+          <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
+          <!-- Deska -->
+          <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
+          <!-- Wnętrze muszli -->
+          <ellipse id="bowl-0" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
+          <!-- Efekt wizualny zdarzenia -->
+          <g id="fx-0"></g>
+        </svg>
+        <div class="door">
+          <div class="door-num">1</div>
+          <div class="door-handle"></div>
+          <div></div>
+        </div>
       </div>
+
+      <div class="pillar">
+        <div class="sticker-36">36</div>
+        <div class="sticker-36">36</div>
+      </div>
+
+      <!-- KABINA 2 -->
+      <div class="stall" id="stall-1">
+        <div class="timer-bar-wrap"><div class="timer-fill" id="timer-1"></div></div>
+        <div class="event-badge">
+          <div class="ev-icon" id="icon-1"></div>
+          <div class="ev-title" id="title-1"></div>
+          <div class="ev-quote" id="quote-1"></div>
+        </div>
+        <div class="flush-panel"><div class="flush-btn-inner"></div></div>
+        <svg class="toilet-svg" viewBox="0 0 80 100">
+          <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
+          <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
+          <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
+          <ellipse id="bowl-1" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
+          <g id="fx-1"></g>
+        </svg>
+        <div class="door">
+          <div class="door-num">2</div>
+          <div class="door-handle"></div>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="pillar">
+        <div class="sticker-36">36</div>
+      </div>
+
+      <!-- KABINA 3 (z graffiti jak na zdjęciu) -->
+      <div class="stall" id="stall-2">
+        <div class="timer-bar-wrap"><div class="timer-fill" id="timer-2"></div></div>
+        <div class="event-badge">
+          <div class="ev-icon" id="icon-2"></div>
+          <div class="ev-title" id="title-2"></div>
+          <div class="ev-quote" id="quote-2"></div>
+        </div>
+        <div class="flush-panel"><div class="flush-btn-inner"></div></div>
+        <svg class="toilet-svg" viewBox="0 0 80 100">
+          <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
+          <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
+          <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
+          <ellipse id="bowl-2" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
+          <g id="fx-2"></g>
+        </svg>
+        <div class="door">
+          <div class="door-num">3</div>
+          <div class="door-graffiti">WSTYD<br>ZOSTJE!</div>
+          <div class="door-handle"></div>
+        </div>
+      </div>
+
+      <div class="pillar"><div class="sticker-36">36</div></div>
     </div>
 
-    <div class="stall" id="stall-2">
-      <div class="stall-timer"><div class="stall-timer-fill" id="timer-2"></div></div>
-      <div class="stall-inside" id="inside-2"></div>
-      <div class="door">
-        <div class="door-num">3</div>
-        <div class="door-handle"></div>
-      </div>
-    </div>
+    <div class="floor-strip"></div>
   </div>
 
+  <!-- 4 NARZĘDZIA -->
   <div class="tools-bar">
     <button class="tool-btn" onclick="useTool('wipe')">
-      <span class="tool-emoji">🧻</span>
-      <span>Wytrzyj deskę</span>
-      <span class="tool-hotkey">[1]</span>
+      <span class="t-icon">🧻</span>
+      <span class="t-name">Wytrzyj deskę</span>
+      <span class="t-key">[ 1 ]</span>
     </button>
-    <button class="tool-btn" onclick="useTool('foot')">
-      <span class="tool-emoji">🦶</span>
-      <span>Podnieś nogą</span>
-      <span class="tool-hotkey">[2]</span>
+    <button class="tool-btn" onclick="useTool('lift')">
+      <span class="t-icon">🦶</span>
+      <span class="t-name">Podnieś nogą</span>
+      <span class="t-key">[ 2 ]</span>
     </button>
     <button class="tool-btn" onclick="useTool('brush')">
-      <span class="tool-emoji">🧹</span>
-      <span>Użyj szczotki</span>
-      <span class="tool-hotkey">[3]</span>
+      <span class="t-icon">🧹</span>
+      <span class="t-name">Użyj szczotki</span>
+      <span class="t-key">[ 3 ]</span>
     </button>
     <button class="tool-btn" onclick="useTool('flush')">
-      <span class="tool-emoji">💧</span>
-      <span>Spuść wodę</span>
-      <span class="tool-hotkey">[4]</span>
+      <span class="t-icon">💧</span>
+      <span class="t-name">Spuść wodę</span>
+      <span class="t-key">[ 4 ]</span>
     </button>
   </div>
 
+  <!-- OVERLAY -->
   <div class="overlay" id="overlay">
-    <div class="modal" id="startModal">
+    <div class="modal" id="modalBox">
       <h1>🚽 APEL: 3 KABINY</h1>
-      <div class="quote-box">
-        „Kobiety! Nauczcie się wreszcie korzystać z toalety!<br>
-        Deska służy do siadania! (...)<br>
-        I życie byłoby mniej przechlapane!<br>
-        Drogie Panie przemyślcie proszę Wasze zachowanie! — <strong>Pax</strong>”<br>
-        <span style="opacity:0.7;">(Kult Szlamu nr 4)</span>
+      <div class="poem-box">
+        „Kobiety! Nauczcie się wreszcie korzystać z toalety! Deska służy do siadania! Jak musicie sikać na Małysza, to z łaski swojej podnieście deskę! Możecie ją podnieść nogą… Pax”
       </div>
-      <div class="rules">
-        • Kabiny otwierają się <strong>pojedynczo</strong>.<br>
-        • Gdy drzwi się otworzą, jak najszybciej kliknij właściwy środek zaradczy na dole (lub naciśnij <strong>1–4</strong>).<br>
-        • Jeśli się pomylisz albo nie zdążysz przed końcem paska czasu — <strong>odpadasz!</strong>
-      </div>
-      <button class="btn" onclick="startGame()">ROZPOCZNIJ APEL</button>
-    </div>
-
-    <div class="modal" id="endModal" style="display:none;">
-      <h1 style="color:#ff595e;">KONIEC APELU!</h1>
-      <p id="endReason" style="font-size:15px; font-weight:bold; color:#fff; margin:10px 0;"></p>
-      <p id="endScore" style="font-size:14px; color:#72efdd; margin:8px 0 18px 0;"></p>
-      <button class="btn" onclick="startGame()">ZAGRAJ PONOWNIE</button>
+      <p style="font-size: 13px; color: #d6cfb8; margin: 0 0 14px 0;">
+        Drzwi otwierają się <strong>pojedynczo</strong>. Wybierz właściwy środek (<strong>1–4</strong> lub dotyk), zanim skończy się czas — <strong>do pierwszego błędu!</strong>
+      </p>
+      <button class="btn" onclick="startGame()">WEJDŹ DO TOALETY</button>
     </div>
   </div>
 </div>
 
 <script>
-  const TOOL_NAMES = {
-    wipe: "Wytrzyj deskę",
-    foot: "Podnieś nogą",
-    brush: "Użyj szczotki",
-    flush: "Spuść wodę"
-  };
-
-  // Zdarzenia z pełnego tekstu wiersza "Apel" (Kult Szlamu nr 4)
   const EVENTS = [
-    { tool: "wipe",  emoji: "💦🚽", title: "Obszczana deska!",          quote: "„Wycierali by deskę przed użyciem”" },
-    { tool: "wipe",  emoji: "🧻💦", title: "Życie jest przechlapane!",  quote: "„To deski nie byłyby tak obszczane!”" },
-    { tool: "foot",  emoji: "🎿🚽", title: "Sikanie na Małysza!",       quote: "„Jak musicie sikać na Małysza, to podnieście deskę!”" },
-    { tool: "foot",  emoji: "🦶⬆️", title: "Brzydzi ją deska!",         quote: "„Możecie ją podnieść nogą…”" },
-    { tool: "brush", emoji: "💩🪥", title: "Po robieniu kupy!",         quote: "„Gdyby wszyscy ludzie co robią kupę...”" },
-    { tool: "brush", emoji: "🟤🚽", title: "Zostawiony ślad w WC!",     quote: "Szczotka rozwiąże problem w sekundę." },
-    { tool: "flush", emoji: "🌊❌", title: "Nie spuszczona woda!",      quote: "„Nauczcie się wreszcie korzystać z toalety!”" },
-    { tool: "flush", emoji: "👃💨", title: "Zapomniane spłukanie!",     quote: "„Drogie Panie przemyślcie Wasze zachowanie!”" }
+    {
+      tool: "wipe",
+      icon: "💦",
+      title: "Obszczana deska!",
+      quote: "„Wycierali by deskę przed użyciem…”",
+      fx: `<circle cx="24" cy="48" r="3" fill="#e9c46a"/><circle cx="56" cy="50" r="3.5" fill="#e9c46a"/><circle cx="34" cy="63" r="2.5" fill="#e9c46a"/><circle cx="49" cy="41" r="2.5" fill="#e9c46a"/>`
+    },
+    {
+      tool: "lift",
+      icon: "🎿",
+      title: "Skok na Małysza!",
+      quote: "„Jak musicie sikać na Małysza, podnieście deskę nogą!”",
+      fx: `<text x="40" y="57" font-size="18" text-anchor="middle">⬆️</text>`
+    },
+    {
+      tool: "brush",
+      icon: "💩",
+      title: "Ślady po dwójce!",
+      quote: "„Albo robią kupę…”",
+      fx: `<circle cx="36" cy="53" r="4.5" fill="#5c3a21"/><circle cx="45" cy="55" r="3.5" fill="#4a2e19"/><circle cx="41" cy="50" r="3" fill="#6b4426"/>`
+    },
+    {
+      tool: "flush",
+      icon: "🌊",
+      title: "Nie spuszczona!",
+      quote: "„I życie byłoby mniej przechlapane!”",
+      fx: `<ellipse cx="40" cy="53" rx="13" ry="7" fill="#c9a227" opacity="0.75"/>`
+    }
   ];
 
-  // --- WEB AUDIO API ---
+  // --- WEB AUDIO API: SYNTETYCZNE DŹWIĘKI TOALETOWE ---
   let audioCtx = null;
-  let muted = false;
+  let noiseBuf = null;
+  let isMuted = false;
 
   function ensureAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
     if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!noiseBuf) {
+      const len = audioCtx.sampleRate * 1.5;
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
   }
 
   function toggleMute() {
-    muted = !muted;
-    document.getElementById("muteBtn").textContent = muted ? "🔇" : "🔊";
+    isMuted = !isMuted;
+    document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
   }
 
-  function playTone(f1, f2, type = "sine", dur = 0.14, vol = 0.08) {
-    if (muted) return;
-    try {
-      ensureAudio();
-      const t = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(f1, t);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + dur);
-    } catch (e) {}
+  // 1. Wycieranie deski (miękkie, wysokie szuranie papieru)
+  function playWipeSound() {
+    if (isMuted) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    for (let i = 0; i < 2; i++) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(2200 + i * 350, t + i * 0.14);
+      filter.Q.setValueAtTime(2.0, t + i * 0.14);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, t + i * 0.14);
+      gain.gain.linearRampToValueAtTime(0.11, t + i * 0.14 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.14 + 0.12);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(t + i * 0.14);
+      src.stop(t + i * 0.14 + 0.13);
+    }
+  }
+
+  // 2. Podnoszenie deski (krótkie plastikowe stuknięcie)
+  function playLiftSeatSound() {
+    if (isMuted) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(240, t);
+    osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
+    gain.gain.setValueAtTime(0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  }
+
+  // 3. Skrobanie szczotki (rytmiczne szorowanie)
+  function playBrushSound() {
+    if (isMuted) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const start = t + i * 0.085;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(950 + (i % 2) * 350, start);
+      filter.Q.setValueAtTime(1.4, start);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.075);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(start);
+      src.stop(start + 0.08);
+    }
+  }
+
+  // 4. Spuszczanie wody (szum z opadającym filtrem + bulgotanie)
+  function playFlushSound() {
+    if (isMuted) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(350, t);
+    filter.frequency.exponentialRampToValueAtTime(1100, t + 0.18);
+    filter.frequency.exponentialRampToValueAtTime(220, t + 0.72);
+    filter.Q.setValueAtTime(1.1, t);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.19, t + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.78);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(t);
+    src.stop(t + 0.8);
+  }
+
+  function playErrorSound() {
+    if (isMuted) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(75, t + 0.28);
+    gain.gain.setValueAtTime(0.16, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.32);
   }
 
   // --- STAN GRY ---
   let running = false;
   let score = 0;
   let best = Number(localStorage.getItem("apel_best") || 0);
-  let lastTime = 0;
-  let nextOpenDelay = 0;
-
   let activeStall = -1;
   let activeEvent = null;
+  let timeLimit = 4.2;
   let timeLeft = 0;
-  let maxTime = 5;
+  let lastTime = 0;
+  let rafId = null;
 
   document.getElementById("bestStat").textContent = best;
-
-  function getSpeedMultiplier() {
-    return 1 + Math.min(2.4, score * 0.07);
-  }
 
   function startGame() {
     ensureAudio();
     document.getElementById("overlay").style.display = "none";
-    document.getElementById("startModal").style.display = "none";
-    document.getElementById("endModal").style.display = "none";
-
-    running = true;
     score = 0;
-    activeStall = -1;
-    activeEvent = null;
-    nextOpenDelay = 0.35;
-
-    document.getElementById("scoreStat").textContent = "0";
-    document.getElementById("speedStat").textContent = "1.0x";
-
-    for (let i = 0; i < 3; i++) {
-      closeStallUI(i);
-    }
-
+    timeLimit = 4.2;
+    running = true;
+    updateHud();
+    openNextStall();
     lastTime = performance.now();
-    requestAnimationFrame(loop);
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function updateHud() {
+    document.getElementById("scoreStat").textContent = score;
+    document.getElementById("bestStat").textContent = best;
+    document.getElementById("speedStat").textContent = `${timeLimit.toFixed(1)}s`;
+  }
+
+  function closeAllStalls() {
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`stall-${i}`).classList.remove("active");
+      document.getElementById(`fx-${i}`).innerHTML = "";
+    }
   }
 
   function openNextStall() {
-    const idx = Math.floor(Math.random() * 3);
-    const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-    const speed = getSpeedMultiplier();
+    closeAllStalls();
+    const prev = activeStall;
+    do {
+      activeStall = Math.floor(Math.random() * 3);
+    } while (activeStall === prev);
 
-    activeStall = idx;
-    activeEvent = ev;
-    maxTime = Math.max(1.8, 5.2 / speed);
-    timeLeft = maxTime;
+    activeEvent = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+    timeLeft = timeLimit;
 
-    const el = document.getElementById(`stall-${idx}`);
-    el.classList.add("open");
-    el.classList.remove("danger");
-
-    document.getElementById(`inside-${idx}`).innerHTML = `
-      <div class="event-emoji">${ev.emoji}</div>
-      <div class="event-title">${ev.title}</div>
-      <div class="event-quote">${ev.quote}</div>
-    `;
-    document.getElementById(`timer-${idx}`).style.transform = "scaleX(1)";
-    playTone(230, 175, "sine", 0.09, 0.05);
-  }
-
-  function closeStallUI(idx) {
-    const el = document.getElementById(`stall-${idx}`);
-    el.classList.remove("open", "danger");
-    document.getElementById(`timer-${idx}`).style.transform = "scaleX(1)";
+    document.getElementById(`icon-${activeStall}`).textContent = activeEvent.icon;
+    document.getElementById(`title-${activeStall}`).textContent = activeEvent.title;
+    document.getElementById(`quote-${activeStall}`).textContent = activeEvent.quote;
+    document.getElementById(`fx-${activeStall}`).innerHTML = activeEvent.fx;
+    document.getElementById(`stall-${activeStall}`).classList.add("active");
   }
 
   function useTool(tool) {
     if (!running || activeStall === -1 || !activeEvent) return;
 
-    if (tool !== activeEvent.tool) {
-      gameOver(
-        `Zły środek w kabinie nr ${activeStall + 1}! Użyłeś: „${TOOL_NAMES[tool]}”, a trzeba było: „${TOOL_NAMES[activeEvent.tool]}”.`
-      );
-      return;
+    // Odtwórz właściwy dźwięk wybranego narzędzia
+    if (tool === "wipe") playWipeSound();
+    else if (tool === "lift") playLiftSeatSound();
+    else if (tool === "brush") playBrushSound();
+    else if (tool === "flush") playFlushSound();
+
+    if (tool === activeEvent.tool) {
+      score++;
+      if (score > best) {
+        best = score;
+        localStorage.setItem("apel_best", String(best));
+      }
+      timeLimit = Math.max(1.25, 4.2 - score * 0.14);
+      updateHud();
+      openNextStall();
+    } else {
+      endGame(`Pomyliłeś środek! W kabinie nr ${activeStall + 1} było: „${activeEvent.title}”.`);
     }
-
-    // Poprawna reakcja!
-    score++;
-    document.getElementById("scoreStat").textContent = score;
-    document.getElementById("speedStat").textContent = `${getSpeedMultiplier().toFixed(1)}x`;
-    playTone(480, 740, "triangle", 0.1, 0.07);
-
-    closeStallUI(activeStall);
-    activeStall = -1;
-    activeEvent = null;
-    nextOpenDelay = Math.max(0.22, 0.55 / getSpeedMultiplier());
   }
 
-  function gameOver(reason) {
+  function endGame(reason) {
     running = false;
-    playTone(170, 65, "sawtooth", 0.32, 0.11);
+    closeAllStalls();
+    playErrorSound();
+    const shell = document.getElementById("gameShell");
+    shell.classList.add("flash-bad");
+    setTimeout(() => shell.classList.remove("flash-bad"), 300);
 
-    if (score > best) {
-      best = score;
-      localStorage.setItem("apel_best", String(best));
-      document.getElementById("bestStat").textContent = best;
-    }
-
-    document.getElementById("endReason").textContent = reason;
-    document.getElementById("endScore").textContent = `Ogarnięte kabiny: ${score}  |  Rekord: ${best}`;
-    document.getElementById("endModal").style.display = "block";
+    const modal = document.getElementById("modalBox");
+    modal.innerHTML = `
+      <h1 style="color:#ff8787;">🚨 WSTYD ZOSTAJE!</h1>
+      <p style="font-size:14px; color:#fff; margin:10px 0;">${reason}</p>
+      <p style="font-size:13px; color:#b8e0a8; margin:0 0 14px 0;">
+        Ogarnięte kabiny: <strong>${score}</strong> • Rekord: <strong>${best}</strong>
+      </p>
+      <button class="btn" onclick="startGame()">SPRÓBUJ PONOWNIE</button>
+    `;
     document.getElementById("overlay").style.display = "flex";
   }
 
@@ -579,36 +880,33 @@
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
-    if (activeStall === -1) {
-      nextOpenDelay -= dt;
-      if (nextOpenDelay <= 0) {
-        openNextStall();
-      }
-    } else {
+    if (activeStall !== -1) {
       timeLeft -= dt;
-      const ratio = Math.max(0, timeLeft / maxTime);
-      document.getElementById(`timer-${activeStall}`).style.transform = `scaleX(${ratio})`;
-
-      if (ratio < 0.32) {
-        document.getElementById(`stall-${activeStall}`).classList.add("danger");
-      }
+      const pct = Math.max(0, (timeLeft / timeLimit) * 100);
+      document.getElementById(`timer-${activeStall}`).style.width = `${pct}%`;
 
       if (timeLeft <= 0) {
-        gameOver(`Nie zdążyłeś w kabinie nr ${activeStall + 1} („${activeEvent.title}”)!`);
+        endGame(`Zabrakło czasu w kabinie nr ${activeStall + 1}!`);
         return;
       }
     }
 
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
 
+  // Sterowanie klawiaturą 1–4 i M
   window.addEventListener("keydown", e => {
     const k = e.key.toLowerCase();
+    if (k === "m") toggleMute();
+    if (!running && k === " ") {
+      e.preventDefault();
+      startGame();
+      return;
+    }
     if (k === "1") useTool("wipe");
-    else if (k === "2") useTool("foot");
+    else if (k === "2") useTool("lift");
     else if (k === "3") useTool("brush");
     else if (k === "4") useTool("flush");
-    else if (k === "m") toggleMute();
   });
 </script>
 </body>
