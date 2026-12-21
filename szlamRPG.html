@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG.exe – Raczej Pierdolnięta Gra | Kult Szlamu nr 2</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #0e0a09;
+      color: #f3e5d0;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .crt-frame {
+      width: 100%;
+      max-width: 760px;
+      background: #1a120f;
+      border: 4px solid #5e4028;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0,0,0,0.7);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #120c09;
+      border-bottom: 3px solid #5e4028;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .title-tag {
+      color: #f5b041;
+      letter-spacing: 0.5px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #241914;
+      border: 2px solid #4d3523;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .stat span.val-pink { color: #ff79c6; }
+    .stat span.val-gold { color: #f1c40f; }
+    .stat span.val-red  { color: #ff5555; }
+
+    .screen-wrap {
+      position: relative;
+      background: #000;
+      border-bottom: 3px solid #5e4028;
+    }
+
+    canvas#pix {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Delikatny efekt scanlines z monitorów CRT */
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .dialog-box {
+      padding: 16px;
+      background: #16100d;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .speaker {
+      display: inline-block;
+      background: #5e4028;
+      color: #fff3db;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+      letter-spacing: 0.6px;
+    }
+
+    .text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f3e5d0;
+      min-height: 54px;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: #241914;
+      color: #f3e5d0;
+      border: 2px solid #5e4028;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s, transform 0.08s;
+    }
+
+    .choice-btn:hover {
+      background: #38261d;
+      border-color: #f5b041;
+      transform: translateX(3px);
+    }
+
+    .source-footer {
+      text-align: center;
+      font-size: 10px;
+      color: #8f7760;
+      padding: 6px;
+      background: #100b08;
+      border-top: 1px solid #302016;
+    }
+  </style>
+</head>
+<body>
+
+<div class="crt-frame">
+  <div class="top-bar">
+    <div class="title-tag">RPG.exe — Raczej Pierdolnięta Gra</div>
+    <div class="stats">
+      <div class="stat">🍄 FAZA: <span class="val-pink" id="stTrip">0%</span></div>
+      <div class="stat">🛡️ GODNOŚĆ: <span class="val-gold" id="stDignity">50%</span></div>
+      <div class="stat">🧠 MYŚLENIE: <span class="val-red" id="stThink">10%</span></div>
+    </div>
+  </div>
+
+  <div class="screen-wrap">
+    <canvas id="pix" width="320" height="180"></canvas>
+    <div class="scanlines"></div>
+  </div>
+
+  <div class="dialog-box">
+    <div>
+      <div class="speaker" id="speakerName">NARRATOR</div>
+      <div class="text" id="dialogText"></div>
+    </div>
+    <div class="choices" id="choicesBox"></div>
+  </div>
+
+  <div class="source-footer">
+    Kącik g(/s)racza • Źródło: Kult Szlamu nr 2 • Klawisze: [1] [2] [3] lub kliknięcie
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("pix");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  // --- 8-BITOWE DŹWIĘKI (WEB AUDIO API) ---
+  let audioCtx = null;
+  function beep(freq = 280, dur = 0.09, type = "square", vol = 0.06) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // --- STAN GRY ---
+  let scene = "stable"; // stable | lucynka | rainbow | border | return | boom | brain_over
+  let trip = 0;
+  let dignity = 50;
+  let think = 10;
+  let tick = 0;
+
+  // --- SCENARIUSZ Z KĄCIKA G(/S)RACZA (NR 2) ---
+  const NODES = {
+    start: {
+      scene: "stable",
+      speaker: "KĄCIK G(/S)RACZA",
+      text: "Jesteś giermkiem konia, którego właścicielem jest osioł. Stoisz w wilgotnej stajni między snopkiem siana a starą skrzynką dynamitu. Z cienia wychodzi Sierotka Lucynka z koszykiem podejrzanych grzybków-haLucynków.",
+      choices: [
+        { label: "[1] Kup garść grzybków-haLucynków i zjedz od razu", next: "eat_mushrooms", dTrip: +60, dDig: -10, dThink: -5, sfx: 520 },
+        { label: "[2] Zastanów się głęboko nad sensem hierarchii: osioł > koń > ja", next: "overthink_1", dTrip: 0, dDig: +10, dThink: +35, sfx: 190 },
+        { label: "[3] Zapytaj osła o podwyżkę w owsie i laseczkach dynamitu", next: "donkey_talk", dTrip: 0, dDig: -15, dThink: +15, sfx: 240 }
+      ]
+    },
+    overthink_1: {
+      scene: "stable",
+      speaker: "TWÓJ MÓZG",
+      text: "Uwaga! Zaczynasz się zastanawiać, czy giermek konia ma prawo głosu w republice osłów. To może Ci zaszkodzić! Sierotka Lucynka przewraca oczami i wciska Ci grzybek do ręki.",
+      choices: [
+        { label: "[1] Dobra, nie myślę — jem grzybka-haLucynka!", next: "eat_mushrooms", dTrip: +65, dDig: 0, dThink: -10, sfx: 540 },
+        { label: "[2] Myślę dalej. Rozpisuję schemat feudalny na gnoju.", next: "brain_check", dTrip: 0, dDig: +15, dThink: +55, sfx: 140 }
+      ]
+    },
+    donkey_talk: {
+      scene: "stable",
+      speaker: "OSIOŁ (WŁAŚCICIEL)",
+      text: "Osioł patrzy na Ciebie z wyższością: „I-haaa! Żadnej podwyżki. Albo jedziesz z koniem na granicę brunatnej tęczy po grzybkach od Lucynki, albo wracasz do testowania lasek dynamitu.”",
+      choices: [
+        { label: "[1] Biorę grzybki od Sierotki Lucynki i ruszam!", next: "eat_mushrooms", dTrip: +60, dDig: +5, dThink: -5, sfx: 500 },
+        { label: "[2] Wybieram laskę dynamitu i odpalam lont już teraz", next: "dynamite_end", dTrip: 0, dDig: +20, dThink: 0, sfx: 110 }
+      ]
+    },
+    eat_mushrooms: {
+      scene: "rainbow",
+      speaker: "PODRÓŻ",
+      text: "Świat wokół zamienia się w płynny pixel art! Pod Twoimi nogami rozlewa się brunatna tęcza — mieszanka błota, kawy z cykorii i kosmicznej mgły. Koń unosi się w powietrzu i szepcze ludzkim głosem.",
+      choices: [
+        { label: "[1] Dosiądź konia i galopuj prosto na granicę brunatnej tęczy", next: "rainbow_border", dTrip: +30, dDig: +20, dThink: -5, sfx: 660 },
+        { label: "[2] Spróbuj policzyć wszystkie kolory brunatnej tęczy", next: "brain_check_rainbow", dTrip: +15, dDig: -5, dThink: +40, sfx: 180 },
+        { label: "[3] Zostaw konia i otwórz na niebie stragan z kiszonym szlamem", next: "rainbow_end", dTrip: +40, dDig: +30, dThink: -10, sfx: 740 }
+      ]
+    },
+    rainbow_border: {
+      scene: "border",
+      speaker: "GRANICA BRUNATNEJ TĘCZY",
+      text: "Stoisz na samej krawędzi brunatnej tęczy. Dalej nie ma już pikseli, jest tylko napis: «POWRÓT DO NUDNEJ EGZYSTENCJI BYŁEGO TESTERA LASEK DYNAMITU (zero rozrywki, sama praca)».",
+      choices: [
+        { label: "[1] Wracam do nudnej pracy testera lasek dynamitu", next: "return_work", dTrip: -60, dDig: -10, dThink: +10, sfx: 220 },
+        { label: "[2] Zeskakuję z tęczy wprost na głowę osła", next: "donkey_coup_end", dTrip: -30, dDig: +45, dThink: -5, sfx: 420 }
+      ]
+    },
+    return_work: {
+      scene: "return",
+      speaker: "STÓŁ PRACY (ZERO ROZRYWKI)",
+      text: "Siedzisz znowu przy szarym biurku byłego testera lasek dynamitu. Przed Tobą sterta lontów, zapałki i zegar tykający do końca zmiany. Zastanów się — byle nie za bardzo — jak to zakończyć.",
+      choices: [
+        { label: "[1] Przetestuj ostatnią laskę dynamitu profesjonalnie (kaboom)", next: "dynamite_end", dTrip: 0, dDig: +15, dThink: 0, sfx: 100 },
+        { label: "[2] Wypisz L4 z powodu «nadmiaru brunatnej tęczy» i idź spać", next: "sleep_end", dTrip: -10, dDig: +25, dThink: -15, sfx: 350 }
+      ]
+    },
+    brain_check: {
+      scene: "brain_over",
+      speaker: "KONIEC: ZA BARDZO SIĘ ZASTANOWIŁEŚ",
+      text: "Mówiliśmy: „byle nie za bardzo, bo ci może zaszkodzić!”. Twój mózg wybuchł od nadmiaru analizy feudalizmu w stajni. Zostałeś wpisany do księgi pamiątkowej osła jako Przypadek Beznadziejny.",
+      choices: [{ label: "🔄 ZAGRAJ PONOWNIE", next: "restart", sfx: 300 }]
+    },
+    brain_check_rainbow: {
+      scene: "brain_over",
+      speaker: "KONIEC: ZA BARDZO SIĘ ZASTANOWIŁEŚ",
+      text: "Próbowałeś policzyć odcienie brązu w brunatnej tęczy. Twój licznik MYŚLENIA przekroczył normę — zamieniłeś się w pikselową książkę do księgowości.",
+      choices: [{ label: "🔄 ZAGRAJ PONOWNIE", next: "restart", sfx: 300 }]
+    },
+    dynamite_end: {
+      scene: "boom",
+      speaker: "KONIEC: SAMA PRACA, ZERO ROZRYWKI",
+      text: "BUM! Laska dynamitu zadziałała wzorowo. Test zaliczony na 5+. Osioł przyznaje Ci pośmiertny tytuł Honorowego Giermka Dymu i Sadzy.",
+      choices: [{ label: "🔄 ZAGRAJ PONOWNIE", next: "restart", sfx: 300 }]
+    },
+    rainbow_end: {
+      scene: "rainbow",
+      speaker: "KONIEC: KRÓL BRUNATNEJ TĘCZY",
+      text: "Otworzyłeś stragan na niebie i sprzedajesz grzybki-haLucynki oraz kiszony szlam. Osioł został bez giermka, koń tańczy na pikselach, a Ty już nigdy nie wracasz do testowania dynamitu!",
+      choices: [{ label: "🔄 ZAGRAJ PONOWNIE", next: "restart", sfx: 520 }]
+    },
+    donkey_coup_end: {
+      scene: "stable",
+      speaker: "KONIEC: PRZEWRÓT W STAJNI",
+      text: "Wylądowałeś prosto na grzbiecie osła. Teraz to TY jesteś właścicielem osła, który jest właścicielem konia. Absolutny triumf w RPG.exe!",
+      choices: [{ label: "🔄 ZAGRAJ PONOWNIE", next: "restart", sfx: 600 }]
+    },
+    sleep_end: {
+      scene: "return",
+      speaker: "KONIEC: ŚWIĘTY SPOKÓJ",
+      text: "Poszedłeś spać. Zero dynamitu, zero osła, zero przemyśleń. Najzdrowsze zakończenie w historii Kultu Szlamu.",
+      choices: [{ label: "🔄 ZAGRAJ PONOWNIE", next: "restart", sfx: 400 }]
+    }
+  };
+
+  function updateStatsUI() {
+    trip = Math.max(0, Math.min(100, trip));
+    dignity = Math.max(0, Math.min(100, dignity));
+    think = Math.max(0, Math.min(100, think));
+    document.getElementById("stTrip").textContent = trip + "%";
+    document.getElementById("stDignity").textContent = dignity + "%";
+    document.getElementById("stThink").textContent = think + "%";
+  }
+
+  function showNode(id) {
+    if (id === "restart") {
+      trip = 0; dignity = 50; think = 10;
+      updateStatsUI();
+      showNode("start");
+      return;
+    }
+
+    const node = NODES[id];
+    scene = node.scene;
+    document.getElementById("speakerName").textContent = node.speaker;
+    document.getElementById("dialogText").textContent = node.text;
+
+    const box = document.getElementById("choicesBox");
+    box.innerHTML = "";
+    node.choices.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = ch.label;
+      btn.onclick = () => {
+        beep(ch.sfx || 300, 0.1, ch.next === "dynamite_end" ? "sawtooth" : "square");
+        if (ch.dTrip) trip += ch.dTrip;
+        if (ch.dDig) dignity += ch.dDig;
+        if (ch.dThink) think += ch.dThink;
+        updateStatsUI();
+
+        if (think >= 100 && ch.next !== "restart") {
+          showNode("brain_check");
+        } else {
+          showNode(ch.next);
+        }
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  window.addEventListener("keydown", e => {
+    if (["1", "2", "3"].includes(e.key)) {
+      const btns = document.querySelectorAll(".choice-btn");
+      const i = parseInt(e.key) - 1;
+      if (btns[i]) btns[i].click();
+    }
+  });
+
+  // --- POMOCNIKI PIXEL ART ---
+  function px(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+  }
+
+  function drawSquire(x, y, bob = 0) {
+    // Giermek konia (czapeczka, tunika, tarcza ze szlamu)
+    px(x + 4, y + 2 + bob, 8, 7, "#f0c8a0"); // głowa
+    px(x + 3, y + bob, 10, 3, "#5b7f3b");    // beret/czapka
+    px(x + 6, y + 5 + bob, 1, 1, "#111");    // oczy
+    px(x + 9, y + 5 + bob, 1, 1, "#111");
+    px(x + 3, y + 9 + bob, 10, 11, "#6d4c41");// tunika
+    px(x + 4, y + 20, 3, 6, "#2c221e");      // nogi
+    px(x + 9, y + 20, 3, 6, "#2c221e");
+    // mała tarcza
+    px(x + 12, y + 11 + bob, 5, 7, "#9ea7aa");
+    px(x + 13, y + 12 + bob, 3, 5, "#4f6d2f");
+  }
+
+  function drawDonkey(x, y, bob = 0) {
+    // Osioł (właściciel konia)
+    px(x, y + 6 + bob, 22, 12, "#7f8c8d");    // tułów
+    px(x + 16, y + bob, 9, 9, "#95a5a6");     // głowa
+    px(x + 18, y - 7 + bob, 2, 7, "#7f8c8d"); // ucho 1
+    px(x + 22, y - 7 + bob, 2, 7, "#7f8c8d"); // ucho 2
+    px(x + 22, y + 3 + bob, 2, 2, "#111");    // oko
+    px(x + 2, y + 18, 3, 8, "#566573");       // nogi
+    px(x + 16, y + 18, 3, 8, "#566573");
+    // złota korona właściciela
+    px(x + 17, y - 3 + bob, 6, 3, "#f1c40f");
+  }
+
+  function drawHorse(x, y, bob = 0) {
+    // Koń (szef giermka)
+    px(x, y + 5 + bob, 24, 12, "#8d5524");
+    px(x + 18, y - 2 + bob, 9, 10, "#a06633");
+    px(x + 17, y - 4 + bob, 4, 8, "#2c1b0e"); // grzywa
+    px(x + 23, y + 1 + bob, 2, 2, "#111");
+    px(x + 2, y + 17, 3, 9, "#5c3716");
+    px(x + 18, y + 17, 3, 9, "#5c3716");
+  }
+
+  function drawLucynka(x, y, bob = 0) {
+    // Sierotka Lucynka z koszykiem haLucynków
+    px(x + 4, y + 2 + bob, 7, 6, "#f5d0b0");
+    px(x + 2, y + bob, 11, 3, "#e74c3c"); // chustka
+    px(x + 3, y + 8 + bob, 9, 12, "#c0392b"); // sukienka
+    px(x + 4, y + 20, 2, 5, "#222");
+    px(x + 9, y + 20, 2, 5, "#222");
+    // koszyk z grzybkami
+    px(x + 12, y + 12 + bob, 8, 5, "#b7950b");
+    px(x + 13, y + 9 + bob, 4, 3, "#ff79c6");
+    px(x + 16, y + 10 + bob, 4, 2, "#ff55a3");
+  }
+
+  function drawDynamite(x, y) {
+    px(x, y, 5, 14, "#c0392b");
+    px(x + 6, y, 5, 14, "#e74c3c");
+    px(x + 12, y, 5, 14, "#c0392b");
+    px(x - 1, y + 5, 19, 2, "#111"); // taśma
+    px(x + 8, y - 5, 2, 5, "#f39c12"); // lont
+    if (tick % 10 < 5) px(x + 7, y - 8, 4, 4, "#fff200");
+  }
+
+  // --- GŁÓWNA PĘTLA RENDEROWANIA PIXEL ARTU (320x180) ---
+  function render() {
+    tick++;
+    const bob = Math.sin(tick * 0.1) > 0 ? 1 : 0;
+
+    if (scene === "stable") {
+      px(0, 0, 320, 125, "#3b281e"); // ściana stajni
+      for (let i = 0; i < 320; i += 24) px(i, 0, 2, 125, "#2a1b14"); // deski
+      px(0, 125, 320, 55, "#4e342e"); // klepisko
+      px(24, 130, 60, 18, "#d4ac0d"); // siano
+      drawDonkey(42, 108, bob);
+      drawHorse(88, 107, -bob);
+      drawSquire(148, 109, bob);
+      drawLucynka(202, 110, -bob);
+      drawDynamite(268, 122);
+    } else if (scene === "rainbow" || scene === "border") {
+      // Brunatna tęcza w pasach pixel art
+      const bands = ["#3e2723", "#5d4037", "#795548", "#8d6e63", "#a1887f", "#6d4c41", "#4e342e"];
+      for (let i = 0; i < 14; i++) {
+        const y = (i * 14 + (tick * 0.6)) % 196 - 14;
+        px(0, y, 320, 14, bands[i % bands.length]);
+      }
+      // Psychodeliczne gwiazdki/grzybki w tle
+      for (let s = 0; s < 10; s++) {
+        const sx = (s * 37 + tick * 2) % 320;
+        const sy = 20 + Math.sin(tick * 0.08 + s) * 28 + (s % 3) * 25;
+        px(sx, sy, 4, 4, s % 2 ? "#ff79c6" : "#f1c40f");
+      }
+      // Łuk brunatnej tęczy
+      px(30, 120, 260, 60, "#4e342e");
+      px(50, 132, 220, 48, "#795548");
+      drawHorse(126, 94 + Math.round(Math.sin(tick * 0.12) * 5), 0);
+      drawSquire(134, 72 + Math.round(Math.sin(tick * 0.12) * 5), 0);
+      if (scene === "border") {
+        px(230, 92, 6, 42, "#222");
+        px(210, 74, 48, 22, "#f3e5d0");
+        ctx.fillStyle = "#111";
+        ctx.font = "bold 7px monospace";
+        ctx.fillText("GRANICA", 216, 84);
+        ctx.fillText("TĘCZY", 220, 92);
+      }
+    } else if (scene === "return") {
+      px(0, 0, 320, 120, "#2c2f33"); // nudne szare biuro
+      px(0, 120, 320, 60, "#1e2022");
+      px(70, 96, 180, 16, "#5c4a38"); // stół roboczy
+      px(86, 112, 8, 34, "#3b2f24");
+      px(226, 112, 8, 34, "#3b2f24");
+      drawDynamite(120, 82);
+      drawDynamite(185, 82);
+      drawSquire(152, 74, bob);
+    } else if (scene === "boom") {
+      px(0, 0, 320, 180, tick % 8 < 4 ? "#c0392b" : "#f39c12");
+      px(90, 50, 140, 80, "#fff200");
+      px(115, 65, 90, 50, "#ff5500");
+      ctx.fillStyle = "#111";
+      ctx.font = "bold 20px monospace";
+      ctx.fillText("KABOOM!!", 104, 96);
+    } else if (scene === "brain_over") {
+      px(0, 0, 320, 180, "#1c1224");
+      // pixelowy mózg dymiący od nadmiaru myślenia
+      px(130, 56, 60, 40, "#ff79c6");
+      px(120, 66, 80, 22, "#ff79c6");
+      px(140, 66, 10, 10, "#bd93f9");
+      px(165, 72, 12, 10, "#bd93f9");
+      const smokeY = (tick * 2) % 45;
+      px(145, 50 - smokeY, 10, 10, "#bbb");
+      px(165, 42 - smokeY, 12, 12, "#999");
+      ctx.fillStyle = "#ff5555";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText("PRZEMYŚLANO 100%", 94, 126);
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  updateStatsUI();
+  showNode("start");
+  render();
+</script>
+</body>
+</html>
