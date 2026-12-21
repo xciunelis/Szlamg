@@ -109,6 +109,24 @@
       z-index: 1;
     }
 
+    .wall-source-tag {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(10px, 1.5vw, 13px);
+      letter-spacing: 0.8px;
+      color: #161f18;
+      background: rgba(214, 207, 184, 0.35);
+      border: 1px solid rgba(22, 31, 24, 0.55);
+      padding: 2px 7px;
+      border-radius: 2px;
+      transform: rotate(-2deg);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
     .wall-banner {
       height: 22%;
       min-height: 70px;
@@ -541,7 +559,6 @@
 <div class="game-shell" id="gameShell">
   <div class="hud">
     <div class="hud-group">
-      <div class="pill" style="color:#a7cf9c;">Kult Szlamu nr 4</div>
       <div class="pill">KABINY: <span id="scoreStat">0</span></div>
       <div class="pill">REKORD: <span id="bestStat">0</span></div>
     </div>
@@ -555,6 +572,7 @@
   <div class="toilet-room">
     <div class="lamp"></div>
     <div class="top-pipe"></div>
+    <div class="wall-source-tag">KULT SZLAMU NR 4</div>
 
     <div class="wall-banner">
       <div class="big-text">WSTYD<br>ZOSTAJE!</div>
@@ -662,20 +680,14 @@
     </div>
     <div class="tool-symbol" data-tool="brush" data-type="brush" data-content="brush" title="Użyj szczotki">
       <svg class="brush-svg" viewBox="0 0 24 74">
-        <!-- Rączka i trzonek (ciemnoszary plastik) -->
         <rect x="10" y="2" width="4" height="20" rx="1.5" fill="#313335"/>
         <polygon points="9,2 15,2 16,18 8,18" fill="#242628"/>
-        <!-- Kołnierz (flansza) -->
         <ellipse cx="12" cy="20" rx="6" ry="2.5" fill="#1b1c1e"/>
-        <!-- Drążek -->
         <rect x="10.5" y="21" width="3" height="34" fill="#2a2c2e"/>
         <rect x="11.5" y="21" width="1" height="34" fill="#4d5054"/>
-        <!-- Mocowanie włosia -->
         <ellipse cx="12" cy="54" rx="4.5" ry="3" fill="#1b1c1e"/>
-        <!-- Gęste czarne włosie (kształt półkuli/kuli) -->
         <ellipse cx="12" cy="62" rx="11" ry="11" fill="#0d0e10"/>
         <path d="M4,60 C3,56 6,52 12,52 C18,52 21,56 20,60 C19,65 17,73 12,73 C7,73 5,65 4,60 Z" fill="#131518"/>
-        <!-- Tekstura włosia (kreski szczotki) -->
         <path d="M3,58 L21,65 M4,65 L20,57 M2,62 L22,62 M5,55 L19,68 M12,50 L12,73 M7,54 L17,70 M17,54 L7,70 M10,51 L14,72 M15,52 L9,72 M3,61 L21,63 M5,60 L19,64 M4,58 L20,66" stroke="#0a0a0c" stroke-width="1.6"/>
       </svg>
     </div>
