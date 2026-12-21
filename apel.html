@@ -65,9 +65,11 @@
       border-radius: 5px;
       padding: 4px 9px;
       font-family: inherit;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
     }
+    .mute-btn:hover { background: #313b2d; }
 
     /* SCENA TOALET (Wg zdjęcia referencyjnego) */
     .toilet-room {
@@ -76,13 +78,11 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      /* Betonowa ściana u góry */
       background:
         radial-gradient(ellipse at 50% 0%, rgba(255, 250, 220, 0.25) 0%, rgba(255, 250, 220, 0) 48%),
         linear-gradient(180deg, #9c988a 0%, #868274 28%, #5e5c52 28%, #3c3a33 100%);
     }
 
-    /* Lampa jarzeniowa u góry */
     .lamp {
       position: absolute;
       top: 0;
@@ -96,7 +96,6 @@
       z-index: 2;
     }
 
-    /* Rura podsufitowa po prawej */
     .top-pipe {
       position: absolute;
       top: 10px;
@@ -110,7 +109,6 @@
       z-index: 1;
     }
 
-    /* Wielki napis na betonowej ścianie */
     .wall-banner {
       height: 24%;
       min-height: 78px;
@@ -132,7 +130,6 @@
       transform: scaleY(1.08);
     }
 
-    /* Poprzeczna zielona, odrapana belka nad kabinami */
     .frame-top-bar {
       height: 14px;
       width: 100%;
@@ -145,7 +142,6 @@
       z-index: 4;
     }
 
-    /* Kontener z 3 kabinami i zielonymi słupkami */
     .stalls-row {
       flex: 1;
       display: grid;
@@ -155,7 +151,6 @@
       min-height: 0;
     }
 
-    /* Zielone, odrapane słupki między kabinami */
     .pillar {
       background:
         radial-gradient(circle at 30% 25%, rgba(45, 34, 22, 0.55) 0%, transparent 40%),
@@ -185,12 +180,10 @@
     }
     .pillar:nth-child(5) .sticker-36 { transform: rotate(4deg); }
 
-    /* Pojedyncza kabina */
     .stall {
       position: relative;
       perspective: 780px;
       overflow: hidden;
-      /* Kremowe, brudne kafelki na ścianach */
       background-color: #c8be9b;
       background-image:
         linear-gradient(to right, rgba(66, 56, 40, 0.48) 1px, transparent 1px),
@@ -206,14 +199,12 @@
       padding-bottom: 14px;
     }
 
-    /* Aktywna kabina podświetlona lekko */
     .stall.active {
       box-shadow:
         inset 0 0 0 3px rgba(255, 212, 59, 0.85),
         inset 0 12px 24px rgba(0,0,0,0.38);
     }
 
-    /* Pasek czasu nad aktywną kabiną */
     .timer-bar-wrap {
       position: absolute;
       top: 8px;
@@ -235,7 +226,6 @@
       background: linear-gradient(90deg, #ff6b6b, #fcc419, #74c69d);
     }
 
-    /* Chmurka ze zdarzeniem / cytatem z Apelu */
     .event-badge {
       position: absolute;
       top: 26px;
@@ -271,7 +261,6 @@
       line-height: 1.18;
     }
 
-    /* Spłuczka podtynkowa na ścianie */
     .flush-panel {
       width: 34px;
       height: 26px;
@@ -292,7 +281,6 @@
       border-radius: 2px;
     }
 
-    /* Muszla klozetowa z deską */
     .toilet-svg {
       width: 78px;
       height: 98px;
@@ -300,7 +288,6 @@
       z-index: 2;
     }
 
-    /* Drzwi kabiny (zielone, odrapane jak na zdjęciu) */
     .door {
       position: absolute;
       inset: 0;
@@ -356,7 +343,6 @@
       box-shadow: -2px 2px 4px rgba(0,0,0,0.45);
     }
 
-    /* Podłoga z brudnych kafelków */
     .floor-strip {
       height: 28px;
       background-color: #9e9784;
@@ -369,7 +355,6 @@
       z-index: 4;
     }
 
-    /* 4 NARZĘDZIA NA DOLE */
     .tools-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -400,7 +385,6 @@
     .tool-btn .t-name { font-size: clamp(10.5px, 1.5vw, 13px); font-weight: 900; text-align: center; }
     .tool-btn .t-key { font-size: 10px; color: #a7cf9c; }
 
-    /* OVERLAY START / GAME OVER */
     .overlay {
       position: absolute;
       inset: 0;
@@ -468,7 +452,8 @@
     </div>
     <div class="hud-group">
       <div class="pill">CZAS: <span id="speedStat">4.2s</span></div>
-      <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+      <button class="mute-btn" id="musicBtn" onclick="toggleMusic()" title="Włącz/wyłącz muzykę (B)">🎵</button>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Wycisz wszystko (M)">🔊</button>
     </div>
   </div>
 
@@ -495,15 +480,10 @@
         </div>
         <div class="flush-panel"><div class="flush-btn-inner"></div></div>
         <svg class="toilet-svg" viewBox="0 0 80 100">
-          <!-- Klapa -->
           <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
-          <!-- Muszla -->
           <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
-          <!-- Deska -->
           <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
-          <!-- Wnętrze muszli -->
           <ellipse id="bowl-0" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
-          <!-- Efekt wizualny zdarzenia -->
           <g id="fx-0"></g>
         </svg>
         <div class="door">
@@ -545,7 +525,7 @@
         <div class="sticker-36">36</div>
       </div>
 
-      <!-- KABINA 3 (z graffiti jak na zdjęciu) -->
+      <!-- KABINA 3 (z graffiti) -->
       <div class="stall" id="stall-2">
         <div class="timer-bar-wrap"><div class="timer-fill" id="timer-2"></div></div>
         <div class="event-badge">
@@ -645,10 +625,15 @@
     }
   ];
 
-  // --- WEB AUDIO API: SYNTETYCZNE DŹWIĘKI TOALETOWE ---
+  // --- WEB AUDIO API: EFEKTY + PRZYSPIESZAJĄCY BICIK ---
   let audioCtx = null;
   let noiseBuf = null;
   let isMuted = false;
+  let musicEnabled = true;
+
+  let beatTimer = null;
+  let beatStep = 0;
+  const BASS_PATTERN = [110, 0, 110, 130.8, 146.8, 0, 130.8, 98];
 
   function ensureAudio() {
     if (!audioCtx) {
@@ -668,7 +653,101 @@
     document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
   }
 
-  // 1. Wycieranie deski (miękkie, wysokie szuranie papieru)
+  function toggleMusic() {
+    musicEnabled = !musicEnabled;
+    document.getElementById("musicBtn").textContent = musicEnabled ? "🎵" : "🚫🎵";
+    if (running && musicEnabled) {
+      startBeat();
+    } else {
+      stopBeat();
+    }
+  }
+
+  function getCurrentBpm() {
+    // Tempo rośnie płynnie wraz ze skracaniem limitu czasu (od 118 BPM do 205 BPM)
+    const speedRatio = Math.max(0, Math.min(1, (4.2 - timeLimit) / (4.2 - 1.25)));
+    return Math.round(118 + speedRatio * 87);
+  }
+
+  function playBeatStep() {
+    if (!running || isMuted || !musicEnabled || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const step = beatStep % 8;
+
+    // Stopa (Kick) na co drugim kroku
+    if (step % 2 === 0) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(145, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.12);
+    } else {
+      // Krótki hi-hat między uderzeniami stopy
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(5200, t);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.025, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+      src.connect(hp);
+      hp.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(t);
+      src.stop(t + 0.04);
+    }
+
+    // Skoczna linia basowa
+    const freq = BASS_PATTERN[step];
+    if (freq > 0) {
+      const bass = audioCtx.createOscillator();
+      const bGain = audioCtx.createGain();
+      bass.type = "triangle";
+      bass.frequency.setValueAtTime(freq, t);
+      bGain.gain.setValueAtTime(0.06, t);
+      bGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      bass.connect(bGain);
+      bGain.connect(audioCtx.destination);
+      bass.start(t);
+      bass.stop(t + 0.13);
+    }
+
+    beatStep++;
+  }
+
+  function scheduleNextBeat() {
+    if (!running || !musicEnabled) {
+      beatTimer = null;
+      return;
+    }
+    playBeatStep();
+    const bpm = getCurrentBpm();
+    const eighthMs = (60 / bpm / 2) * 1000;
+    beatTimer = setTimeout(scheduleNextBeat, eighthMs);
+  }
+
+  function startBeat() {
+    stopBeat();
+    if (!musicEnabled || !running) return;
+    ensureAudio();
+    scheduleNextBeat();
+  }
+
+  function stopBeat() {
+    if (beatTimer) {
+      clearTimeout(beatTimer);
+      beatTimer = null;
+    }
+  }
+
+  // 1. Wycieranie deski
   function playWipeSound() {
     if (isMuted) return;
     ensureAudio();
@@ -692,7 +771,7 @@
     }
   }
 
-  // 2. Podnoszenie deski (krótkie plastikowe stuknięcie)
+  // 2. Podnoszenie deski
   function playLiftSeatSound() {
     if (isMuted) return;
     ensureAudio();
@@ -710,7 +789,7 @@
     osc.stop(t + 0.12);
   }
 
-  // 3. Skrobanie szczotki (rytmiczne szorowanie)
+  // 3. Skrobanie szczotki
   function playBrushSound() {
     if (isMuted) return;
     ensureAudio();
@@ -735,7 +814,7 @@
     }
   }
 
-  // 4. Spuszczanie wody (szum z opadającym filtrem + bulgotanie)
+  // 4. Spuszczanie wody
   function playFlushSound() {
     if (isMuted) return;
     ensureAudio();
@@ -794,9 +873,11 @@
     document.getElementById("overlay").style.display = "none";
     score = 0;
     timeLimit = 4.2;
+    beatStep = 0;
     running = true;
     updateHud();
     openNextStall();
+    startBeat();
     lastTime = performance.now();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(loop);
@@ -835,7 +916,6 @@
   function useTool(tool) {
     if (!running || activeStall === -1 || !activeEvent) return;
 
-    // Odtwórz właściwy dźwięk wybranego narzędzia
     if (tool === "wipe") playWipeSound();
     else if (tool === "lift") playLiftSeatSound();
     else if (tool === "brush") playBrushSound();
@@ -857,6 +937,7 @@
 
   function endGame(reason) {
     running = false;
+    stopBeat();
     closeAllStalls();
     playErrorSound();
     const shell = document.getElementById("gameShell");
@@ -894,10 +975,11 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  // Sterowanie klawiaturą 1–4 i M
+  // Sterowanie klawiaturą: 1–4, B (muzyka), M (wszystko), Spacja (start/restart)
   window.addEventListener("keydown", e => {
     const k = e.key.toLowerCase();
     if (k === "m") toggleMute();
+    if (k === "b") toggleMusic();
     if (!running && k === " ") {
       e.preventDefault();
       startGame();
