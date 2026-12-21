@@ -297,27 +297,35 @@
     /* WARSTWA ANIMACJI CZYSZCZENIA */
     .clean-anim {
       position: absolute;
-      bottom: 26px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 52px;
+      width: 48px;
+      height: 72px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       z-index: 9;
       pointer-events: none;
       opacity: 0;
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.65));
     }
-    .clean-anim.anim-wipe {
-      animation: wipeMove 0.48s ease-in-out;
+    .clean-anim-inner {
+      font-size: 46px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
     }
-    .clean-anim.anim-lift {
-      animation: liftMove 0.48s ease-out;
+
+    /* Animowana szczotka SVG z Twojego zdjęcia referencyjnego */
+    .brush-svg {
+      width: 24px;
+      height: 74px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55));
     }
-    .clean-anim.anim-brush {
-      animation: brushMove 0.48s ease-in-out;
-    }
-    .clean-anim.anim-flush {
-      animation: flushMove 0.56s ease-in-out;
-    }
+
+    .clean-anim.anim-wipe { animation: wipeMove 0.48s ease-in-out; }
+    .clean-anim.anim-lift { animation: liftMove 0.48s ease-out; }
+    .clean-anim.anim-brush { animation: brushMove 0.48s ease-in-out; }
+    .clean-anim.anim-flush { animation: flushMove 0.56s ease-in-out; }
 
     @keyframes wipeMove {
       0% { opacity: 1; transform: translate(-80%, -6px) rotate(-18deg); }
@@ -333,12 +341,12 @@
       100% { opacity: 0; transform: translate(-50%, -44px) scale(1.1); }
     }
     @keyframes brushMove {
-      0% { opacity: 1; transform: translate(-65%, -10px) rotate(-25deg); }
-      20% { opacity: 1; transform: translate(-35%, 2px) rotate(18deg); }
-      40% { opacity: 1; transform: translate(-68%, -4px) rotate(-22deg); }
-      60% { opacity: 1; transform: translate(-32%, 4px) rotate(22deg); }
-      80% { opacity: 1; transform: translate(-55%, -6px) rotate(-12deg); }
-      100% { opacity: 0; transform: translate(-50%, -18px) scale(1.15); }
+      0% { opacity: 1; transform: translate(-65%, -4px) rotate(-28deg); }
+      20% { opacity: 1; transform: translate(-30%, 8px) rotate(14deg); }
+      40% { opacity: 1; transform: translate(-68%, 2px) rotate(-25deg); }
+      60% { opacity: 1; transform: translate(-28%, 10px) rotate(18deg); }
+      80% { opacity: 1; transform: translate(-55%, 0px) rotate(-10deg); }
+      100% { opacity: 0; transform: translate(-50%, -14px) scale(1.1); }
     }
     @keyframes flushMove {
       0% { opacity: 1; transform: translate(-50%, -24px) scale(0.6) rotate(0deg); }
@@ -413,7 +421,7 @@
       z-index: 4;
     }
 
-    /* ZASOBNIK NA PRZECIĄGANE SYMBOLE (BEZ GUZIKÓW TEKSTOWYCH) */
+    /* ZASOBNIK NA PRZECIĄGANE SYMBOLE */
     .symbols-tray {
       display: flex;
       justify-content: space-evenly;
@@ -434,7 +442,6 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: clamp(32px, 6vw, 44px);
       cursor: grab;
       touch-action: none;
       box-shadow: 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(255,255,255,0.15);
@@ -449,12 +456,16 @@
       transform: scale(0.92);
     }
 
+    .symbol-emoji {
+      font-size: clamp(32px, 6vw, 44px);
+      line-height: 1;
+    }
+
     /* DUSZEK PODĄŻAJĄCY ZA PALCEM / MYSZKĄ */
     .drag-ghost {
       position: fixed;
       pointer-events: none;
       z-index: 9999;
-      font-size: 56px;
       transform: translate(-50%, -50%) scale(1.1);
       filter: drop-shadow(0 8px 16px rgba(0,0,0,0.75));
       display: none;
@@ -611,7 +622,7 @@
         <div class="sticker-36">36</div>
       </div>
 
-      <!-- KABINA 3 (z graffiti) -->
+      <!-- KABINA 3 -->
       <div class="stall" id="stall-2" data-stall="2">
         <div class="timer-bar-wrap"><div class="timer-fill" id="timer-2"></div></div>
         <div class="event-badge">
@@ -641,12 +652,36 @@
     <div class="floor-strip"></div>
   </div>
 
-  <!-- 4 PRZECIĄGANE SYMBOLE (BEZ GUZIKÓW Z TEKSTEM) -->
+  <!-- 4 PRZECIĄGANE SYMBOLE -->
   <div class="symbols-tray">
-    <div class="tool-symbol" data-tool="wipe" data-emoji="🧻" title="Wytrzyj deskę">🧻</div>
-    <div class="tool-symbol" data-tool="lift" data-emoji="🦶" title="Podnieś nogą">🦶</div>
-    <div class="tool-symbol" data-tool="brush" data-emoji="🧹" title="Użyj szczotki">🧹</div>
-    <div class="tool-symbol" data-tool="flush" data-emoji="💧" title="Spuść wodę">💧</div>
+    <div class="tool-symbol" data-tool="wipe" data-type="emoji" data-content="🧻" title="Wytrzyj deskę">
+      <span class="symbol-emoji">🧻</span>
+    </div>
+    <div class="tool-symbol" data-tool="lift" data-type="emoji" data-content="🦶" title="Podnieś nogą">
+      <span class="symbol-emoji">🦶</span>
+    </div>
+    <div class="tool-symbol" data-tool="brush" data-type="brush" data-content="brush" title="Użyj szczotki">
+      <svg class="brush-svg" viewBox="0 0 24 74">
+        <!-- Rączka i trzonek (ciemnoszary plastik) -->
+        <rect x="10" y="2" width="4" height="20" rx="1.5" fill="#313335"/>
+        <polygon points="9,2 15,2 16,18 8,18" fill="#242628"/>
+        <!-- Kołnierz (flansza) -->
+        <ellipse cx="12" cy="20" rx="6" ry="2.5" fill="#1b1c1e"/>
+        <!-- Drążek -->
+        <rect x="10.5" y="21" width="3" height="34" fill="#2a2c2e"/>
+        <rect x="11.5" y="21" width="1" height="34" fill="#4d5054"/>
+        <!-- Mocowanie włosia -->
+        <ellipse cx="12" cy="54" rx="4.5" ry="3" fill="#1b1c1e"/>
+        <!-- Gęste czarne włosie (kształt półkuli/kuli) -->
+        <ellipse cx="12" cy="62" rx="11" ry="11" fill="#0d0e10"/>
+        <path d="M4,60 C3,56 6,52 12,52 C18,52 21,56 20,60 C19,65 17,73 12,73 C7,73 5,65 4,60 Z" fill="#131518"/>
+        <!-- Tekstura włosia (kreski szczotki) -->
+        <path d="M3,58 L21,65 M4,65 L20,57 M2,62 L22,62 M5,55 L19,68 M12,50 L12,73 M7,54 L17,70 M17,54 L7,70 M10,51 L14,72 M15,52 L9,72 M3,61 L21,63 M5,60 L19,64 M4,58 L20,66" stroke="#0a0a0c" stroke-width="1.6"/>
+      </svg>
+    </div>
+    <div class="tool-symbol" data-tool="flush" data-type="emoji" data-content="💧" title="Spuść wodę">
+      <span class="symbol-emoji">💧</span>
+    </div>
   </div>
 
   <!-- OVERLAY -->
@@ -658,7 +693,7 @@
         „Kobiety! Nauczcie się wreszcie korzystać z toalety! Deska służy do siadania! Jak musicie sikać na Małysza, to z łaski swojej podnieście deskę! Możecie ją podnieść nogą… Pax”
       </div>
       <p style="font-size: 13px; color: #d6cfb8; margin: 0 0 14px 0;">
-        <strong>Przeciągnij właściwy symbol</strong> (🧻 🦶 🧹 💧) na otwartą kabinę, zanim skończy się czas — <strong>do pierwszego błędu!</strong>
+        <strong>Przeciągnij właściwy symbol</strong> (🧻 🦶 szczotka 💧) na otwartą kabinę, zanim skończy się czas — <strong>do pierwszego błędu!</strong>
       </p>
       <button class="btn" onclick="startGame()">WEJDŹ DO TOALETY</button>
     </div>
@@ -972,10 +1007,27 @@
 
   function playCleanAnimation(stallIdx, tool) {
     const animEl = document.getElementById(`clean-${stallIdx}`);
-    const emojiMap = { wipe: "🧻", lift: "🦶", brush: "🧹", flush: "💧" };
     animEl.className = "clean-anim";
-    animEl.textContent = emojiMap[tool];
-    // Wymuszenie restartu animacji CSS
+
+    if (tool === "brush") {
+      animEl.innerHTML = `
+        <svg class="brush-svg" viewBox="0 0 24 74">
+          <rect x="10" y="2" width="4" height="20" rx="1.5" fill="#313335"/>
+          <polygon points="9,2 15,2 16,18 8,18" fill="#242628"/>
+          <ellipse cx="12" cy="20" rx="6" ry="2.5" fill="#1b1c1e"/>
+          <rect x="10.5" y="21" width="3" height="34" fill="#2a2c2e"/>
+          <rect x="11.5" y="21" width="1" height="34" fill="#4d5054"/>
+          <ellipse cx="12" cy="54" rx="4.5" ry="3" fill="#1b1c1e"/>
+          <ellipse cx="12" cy="62" rx="11" ry="11" fill="#0d0e10"/>
+          <path d="M4,60 C3,56 6,52 12,52 C18,52 21,56 20,60 C19,65 17,73 12,73 C7,73 5,65 4,60 Z" fill="#131518"/>
+          <path d="M3,58 L21,65 M4,65 L20,57 M2,62 L22,62 M5,55 L19,68 M12,50 L12,73 M7,54 L17,70 M17,54 L7,70 M10,51 L14,72 M15,52 L9,72 M3,61 L21,63 M5,60 L19,64 M4,58 L20,66" stroke="#0a0a0c" stroke-width="1.6"/>
+        </svg>
+      `;
+    } else {
+      const emojiMap = { wipe: "🧻", lift: "🦶", flush: "💧" };
+      animEl.innerHTML = `<span class="clean-anim-inner">${emojiMap[tool]}</span>`;
+    }
+
     void animEl.offsetWidth;
     animEl.classList.add(`anim-${tool}`);
   }
@@ -1059,7 +1111,7 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  // --- OBSŁUGA PRZECIĄGANIA (POINTER EVENTS: MYSZKA + TELEFON) ---
+  // --- OBSŁUGA PRZECIĄGANIA (POINTER EVENTS) ---
   const ghost = document.getElementById("dragGhost");
   let draggedTool = null;
   let originEl = null;
@@ -1079,7 +1131,12 @@
       originEl = el;
       el.classList.add("dragging-origin");
 
-      ghost.textContent = el.dataset.emoji;
+      if (el.dataset.type === "brush") {
+        ghost.innerHTML = el.querySelector("svg").outerHTML;
+      } else {
+        ghost.innerHTML = `<span style="font-size:52px; line-height:1;">${el.dataset.content}</span>`;
+      }
+
       ghost.style.left = `${e.clientX}px`;
       ghost.style.top = `${e.clientY}px`;
       ghost.style.display = "block";
