@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>lalka – Szlamowe Gry</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #120e16;
+      color: #f4ece1;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+    }
+
+    .rotate-notice {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #120e16;
+      z-index: 999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      color: #e9c46a;
+    }
+    .rotate-notice span { font-size: 46px; margin-bottom: 10px; display: block; }
+
+    @media (max-width: 768px) and (orientation: portrait) {
+      .rotate-notice { display: flex; }
+      .game-box { display: none; }
+    }
+
+    .game-box {
+      width: 100%;
+      max-width: 960px;
+      height: 100dvh;
+      max-height: 540px;
+      background: #1c1521;
+      border: 3px solid #c9a27e;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92);
+      position: relative;
+      touch-action: none;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: #15101a;
+      border-bottom: 2px solid #594132;
+      font-size: clamp(11px, 1.7vw, 13px);
+      font-weight: bold;
+      z-index: 2;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: #241b2b;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #8a6b52;
+      white-space: nowrap;
+    }
+    .pill span { color: #e9c46a; }
+
+    .mute-btn {
+      background: #241b2b;
+      color: #e9c46a;
+      border: 1px solid #8a6b52;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    canvas#gameCanvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .touch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #15101a;
+      border-top: 2px solid #3c2c22;
+      z-index: 3;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 900;
+      border-radius: 9px;
+      border: 2px solid #c9a27e;
+      background: linear-gradient(180deg, #4a372b, #2e221b);
+      color: #f4ece1;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 3px 0 #17100c;
+    }
+    .ctrl-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #17100c;
+    }
+
+    .ctrl-btn.action-btn {
+      flex: 1.6;
+      background: linear-gradient(180deg, #e9c46a, #c79a3b);
+      color: #1c1521;
+      border-color: #fff3d6;
+      box-shadow: 0 3px 0 #6e5218;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 12, 20, 0.94);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      padding: 14px;
+    }
+
+    .modal {
+      background: radial-gradient(circle at top, #2d2233 0%, #17111c 100%);
+      border: 2px solid #c9a27e;
+      border-radius: 14px;
+      padding: 20px 24px;
+      max-width: 660px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.92);
+    }
+
+    .modal h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(20px, 3vw, 26px);
+      color: #e9c46a;
+      letter-spacing: 1px;
+    }
+
+    .quote {
+      font-style: italic;
+      font-size: 12.5px;
+      color: #e8dccb;
+      background: rgba(10, 7, 13, 0.72);
+      padding: 9px 13px;
+      border-left: 3px solid #c9a27e;
+      margin: 8px auto 14px auto;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .rules {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f4ece1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid #594132;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #e9c46a, #c79a3b);
+      color: #1c1521;
+      border: none;
+      padding: 11px 26px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(233, 196, 106, 0.35);
+    }
+    .btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+
+<div class="rotate-notice">
+  <span>📱🔄</span>
+  <strong>OBRÓĆ TELEFON POZIOMO</strong>
+  <p style="color:#e8dccb; font-size:14px;">Sklep Wokulskiego rozciąga się szeroko — najlepiej widać go w poziomie.</p>
+</div>
+
+<div class="game-box">
+  <div class="hud">
+    <div class="hud-group">
+      <div class="pill">🧵 NICI: <span id="livesStat">❤️❤️❤️</span></div>
+      <div class="pill">🔘 GUZIKI: <span id="scoreStat">0</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="pill">🚪 WYJŚCIE: <span id="distStat">0%</span></div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas" width="960" height="420"></canvas>
+
+  <div class="touch-controls">
+    <button class="ctrl-btn" id="leftBtn">◀ BUJAJ W LEWO</button>
+    <button class="ctrl-btn action-btn" id="actionBtn">✂️ PUŚĆ / ZŁAP NITKĘ (SPACJA)</button>
+    <button class="ctrl-btn" id="rightBtn">BUJAJ W PRAWO ▶</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modalContent">
+      <h1>🪆 lalka</h1>
+      <div class="quote">
+        „Zakurzona lalka w zamkniętym sklepie Wokulskiego…” — na podstawie wiersza Marii zwanej Maszą (Kult Szlamu nr 14)
+      </div>
+      <div class="rules">
+        <div><strong>1. Bujanie na nitce:</strong> Rozhuśtaj się (<strong>A / D</strong> lub <strong>Strzałki</strong>) wisząc na nici marionetki pod sufitem sklepu.</div>
+        <div><strong>2. Lot i chwyt:</strong> Naciśnij <strong>Spację</strong> (lub przycisk akcji), aby puścić nitkę i poszybować. Gdy zbliżysz się do kolejnego haczyka pod sufitem, naciśnij <strong>Spację</strong> ponownie, by się go złapać!</div>
+        <div><strong>3. Cel:</strong> Unikaj wirujących <strong>bębnów pralek</strong> i podłogi, zbieraj złote <strong>guziki</strong> i dotrzyj do uchylonych drzwi na końcu sklepu.</div>
+      </div>
+      <button class="btn" onclick="startGame()">PORUSZ NITKAMI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay");
+  const modalContent = document.getElementById("modalContent");
+
+  document.addEventListener("touchmove", e => {
+    if (overlay.style.display === "none") e.preventDefault();
+  }, { passive: false });
+
+  // --- DŹWIĘKI (WEB AUDIO API) ---
+  let audioCtx = null;
+  let isMuted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+  }
+
+  function playPluck(freq = 280, dur = 0.16) {
+    if (isMuted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + dur);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playButtonChime() {
+    if (isMuted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      [660, 880].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, t + i * 0.05);
+        gain.gain.setValueAtTime(0.06, t + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.05 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + i * 0.05);
+        osc.stop(t + i * 0.05 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function playDamage() {
+    if (isMuted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(48, t + 0.28);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.29);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    } catch (e) {}
+  }
+
+  // --- ŚWIAT GRY (SKLEP WOKULSKIEGO) ---
+  const WORLD_WIDTH = 2850;
+  const FLOOR_Y = 385;
+  const GRAVITY = 960;
+
+  let running = false;
+  let lastTime = 0;
+  let timeElapsed = 0;
+  let camX = 0;
+  let lives = 3;
+  let score = 0;
+  let invuln = 0;
+  let shake = 0;
+
+  let hooks = [];
+  let drums = [];
+  let buttons = [];
+  let shelves = [];
+  let dustMotes = [];
+  let floats = [];
+
+  const doll = {
+    x: 160,
+    y: 190,
+    vx: 0,
+    vy: 0,
+    r: 16,
+    attachedHook: null,
+    ropeLen: 120,
+    angle: 0
+  };
+
+  const keys = {};
+  const touchHold = { left: false, right: false };
+
+  function buildLevel() {
+    hooks = [
+      { x: 160, y: 58 },
+      { x: 370, y: 46 },
+      { x: 590, y: 66 },
+      { x: 820, y: 48 },
+      { x: 1050, y: 62 },
+      { x: 1290, y: 44 },
+      { x: 1520, y: 68 },
+      { x: 1760, y: 50 },
+      { x: 1990, y: 60 },
+      { x: 2230, y: 46 },
+      { x: 2470, y: 58 },
+      { x: 2660, y: 68 }
+    ];
+
+    drums = [
+      { x: 480, y: 315, r: 44, speed: 3.6, phase: 0 },
+      { x: 935, y: 295, r: 48, speed: -4.2, phase: 1.2 },
+      { x: 1405, y: 310, r: 46, speed: 4.5, phase: 2.1 },
+      { x: 1645, y: 270, r: 42, speed: -5.0, phase: 0.5 },
+      { x: 2110, y: 300, r: 50, speed: 4.8, phase: 3.0 },
+      { x: 2350, y: 280, r: 44, speed: -4.3, phase: 1.7 }
+    ];
+
+    buttons = [
+      { x: 265, y: 175, got: false },
+      { x: 480, y: 135, got: false },
+      { x: 705, y: 165, got: false },
+      { x: 935, y: 145, got: false },
+      { x: 1170, y: 175, got: false },
+      { x: 1405, y: 130, got: false },
+      { x: 1640, y: 150, got: false },
+      { x: 1875, y: 170, got: false },
+      { x: 2110, y: 135, got: false },
+      { x: 2350, y: 145, got: false },
+      { x: 2570, y: 175, got: false }
+    ];
+
+    shelves = [];
+    for (let sx = 60; sx < WORLD_WIDTH - 120; sx += 260) {
+      shelves.push({
+        x: sx,
+        w: 170,
+        y: 120 + (sx % 3) * 32,
+        rows: 3
+      });
+    }
+
+    dustMotes = [];
+    for (let i = 0; i < 65; i++) {
+      dustMotes.push({
+        x: Math.random() * WORLD_WIDTH,
+        y: Math.random() * FLOOR_Y,
+        r: 1 + Math.random() * 2.4,
+        vx: -8 + Math.random() * 16,
+        vy: 6 + Math.random() * 12,
+        a: 0.15 + Math.random() * 0.45
+      });
+    }
+
+    floats = [];
+  }
+
+  function addFloat(text, x, y, color = "#e9c46a") {
+    floats.push({ text, x, y, vy: -32, life: 1.15, color });
+  }
+
+  function findNearestHook() {
+    let best = null;
+    let bestDist = 235;
+    for (const h of hooks) {
+      const d = Math.hypot(doll.x - h.x, doll.y - h.y);
+      if (d < bestDist && doll.y > h.y + 15) {
+        bestDist = d;
+        best = h;
+      }
+    }
+    return best;
+  }
+
+  function toggleRope() {
+    if (!running) return;
+    if (doll.attachedHook) {
+      // Puszczenie nitki — lekki impuls w górę dla płynnego lotu
+      doll.attachedHook = null;
+      doll.vy -= 175;
+      playPluck(330, 0.14);
+    } else {
+      const h = findNearestHook();
+      if (h) {
+        doll.attachedHook = h;
+        doll.ropeLen = Math.max(70, Math.min(185, Math.hypot(doll.x - h.x, doll.y - h.y)));
+        playPluck(220, 0.18);
+      } else {
+        // Małe szarpnięcie w powietrzu, gdy żaden haczyk nie jest w zasięgu
+        playPluck(150, 0.09);
+      }
+    }
+  }
+
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (!keys[k] && (k === " " || k === "w" || k === "arrowup")) {
+      e.preventDefault();
+      toggleRope();
+    }
+    keys[k] = true;
+  });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+  const leftBtn = document.getElementById("leftBtn");
+  const rightBtn = document.getElementById("rightBtn");
+  const actionBtn = document.getElementById("actionBtn");
+
+  leftBtn.addEventListener("pointerdown", e => { e.preventDefault(); touchHold.left = true; });
+  leftBtn.addEventListener("pointerup", () => { touchHold.left = false; });
+  leftBtn.addEventListener("pointerleave", () => { touchHold.left = false; });
+
+  rightBtn.addEventListener("pointerdown", e => { e.preventDefault(); touchHold.right = true; });
+  rightBtn.addEventListener("pointerup", () => { touchHold.right = false; });
+  rightBtn.addEventListener("pointerleave", () => { touchHold.right = false; });
+
+  actionBtn.addEventListener("pointerdown", e => { e.preventDefault(); toggleRope(); });
+  canvas.addEventListener("pointerdown", e => { e.preventDefault(); toggleRope(); });
+
+  function startGame() {
+    ensureAudio();
+    overlay.style.display = "none";
+    buildLevel();
+
+    running = true;
+    timeElapsed = 0;
+    lives = 3;
+    score = 0;
+    invuln = 0;
+    shake = 0;
+    camX = 0;
+
+    doll.attachedHook = hooks[0];
+    doll.ropeLen = 135;
+    doll.x = hooks[0].x - 35;
+    doll.y = hooks[0].y + 130;
+    doll.vx = 90;
+    doll.vy = 0;
+
+    updateHud();
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function updateHud() {
+    document.getElementById("livesStat").textContent = lives > 0 ? "❤️".repeat(lives) : "💔";
+    document.getElementById("scoreStat").textContent = score;
+    const pct = Math.max(0, Math.min(100, Math.round((doll.x / (WORLD_WIDTH - 110)) * 100)));
+    document.getElementById("distStat").textContent = pct + "%";
+  }
+
+  function hurtDoll(reason) {
+    if (invuln > 0) return;
+    lives--;
+    invuln = 1.5;
+    shake = 0.25;
+    playDamage();
+    addFloat(reason, doll.x, doll.y - 36, "#ff8787");
+
+    if (lives <= 0) {
+      running = false;
+      overlay.style.display = "flex";
+      modalContent.innerHTML = `
+        <h1 style="color:#ff8787;">💔 NICI SIĘ ZERWAŁY…</h1>
+        <p style="font-size:15px; margin:12px 0;">Zakurzona lalka nie zdążyła opuścić sklepu Wokulskiego tej nocy.</p>
+        <p style="color:#e9c46a;">Zebrane guziki: <strong>${score}</strong></p>
+        <button class="btn" onclick="startGame()">ZACZNIJ PONOWNIE</button>
+      `;
+    } else {
+      // Ratunkowe podbicie i złapanie najbliższego haczyka
+      const safeHook = findNearestHook() || hooks.reduce((a, b) =>
+        Math.abs(a.x - doll.x) < Math.abs(b.x - doll.x) ? a : b
+      );
+      doll.x = safeHook.x;
+      doll.y = safeHook.y + 125;
+      doll.vx = 40;
+      doll.vy = 0;
+      doll.attachedHook = safeHook;
+      doll.ropeLen = 125;
+    }
+    updateHud();
+  }
+
+  function winGame() {
+    running = false;
+    playButtonChime();
+    overlay.style.display = "flex";
+    modalContent.innerHTML = `
+      <h1 style="color:#e9c46a;">🚪 Lalka wyszła ze sklepu Wokulskiego!</h1>
+      <p style="font-size:15px; margin:12px 0;">Nocne powietrze na zewnątrz jest chłodne i pachnie wolnością.</p>
+      <div class="quote">„Zakurzona lalka w zamkniętym sklepie Wokulskiego…” — udało się dotrzeć do uchylonych drzwi.</div>
+      <p style="color:#e9c46a;">Zebrane guziki: <strong>${score} / ${buttons.length}</strong> | Zachowane nici: <strong>${"❤️".repeat(lives)}</strong></p>
+      <button class="btn" onclick="startGame()">ZAGRAJ JESZCZE RAZ</button>
+    `;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    timeElapsed += dt;
+
+    if (invuln > 0) invuln -= dt;
+    if (shake > 0) shake -= dt;
+
+    let steer = 0;
+    if (keys["a"] || keys["arrowleft"] || touchHold.left) steer -= 1;
+    if (keys["d"] || keys["arrowright"] || touchHold.right) steer += 1;
+
+    // Fizyka lalki (wahadło na nitce / swobodny lot)
+    if (doll.attachedHook) {
+      const h = doll.attachedHook;
+      // Siła rozhuśtania
+      doll.vx += steer * 560 * dt;
+      doll.vy += GRAVITY * dt;
+
+      doll.x += doll.vx * dt;
+      doll.y += doll.vy * dt;
+
+      // Więz nitki (wahadło)
+      const dx = doll.x - h.x;
+      const dy = doll.y - h.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = dx / dist;
+      const ny = dy / dist;
+
+      if (dist > doll.ropeLen) {
+        doll.x = h.x + nx * doll.ropeLen;
+        doll.y = h.y + ny * doll.ropeLen;
+        const radialVel = doll.vx * nx + doll.vy * ny;
+        if (radialVel > 0) {
+          doll.vx -= radialVel * nx;
+          doll.vy -= radialVel * ny;
+        }
+      }
+      // Delikatne tłumienie powietrza
+      doll.vx *= Math.pow(0.992, dt * 60);
+      doll.vy *= Math.pow(0.992, dt * 60);
+      doll.angle = Math.atan2(dx, dy) * -0.5;
+    } else {
+      doll.vx += steer * 240 * dt;
+      doll.vy += GRAVITY * dt;
+      doll.x += doll.vx * dt;
+      doll.y += doll.vy * dt;
+      doll.angle += doll.vx * 0.002 * dt;
+    }
+
+    // Ograniczenia ścian
+    if (doll.x < 30) { doll.x = 30; doll.vx = Math.abs(doll.vx) * 0.5; }
+    if (doll.y < 24) { doll.y = 24; doll.vy = Math.abs(doll.vy) * 0.3; }
+
+    // Upadek na podłogę sklepu
+    if (doll.y >= FLOOR_Y - doll.r) {
+      hurtDoll("KURZ NA PODŁODZE!");
+    }
+
+    // Kolizja z wirującymi bębnami pralek
+    for (const d of drums) {
+      const dist = Math.hypot(doll.x - d.x, doll.y - d.y);
+      if (dist < doll.r + d.r - 6) {
+        hurtDoll("BĘBEN PRALKI!");
+        break;
+      }
+    }
+
+    // Zbieranie złotych guzików
+    for (const b of buttons) {
+      if (!b.got && Math.hypot(doll.x - b.x, doll.y - b.y) < doll.r + 16) {
+        b.got = true;
+        score++;
+        playButtonChime();
+        addFloat("+1 GUZIK", b.x, b.y - 18, "#ffd43b");
+      }
+    }
+
+    // Drzwi wyjściowe na końcu sklepu
+    if (doll.x >= WORLD_WIDTH - 125) {
+      winGame();
+      return;
+    }
+
+    // Płynna kamera
+    const targetCam = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, doll.x - canvas.width * 0.38));
+    camX += (targetCam - camX) * 0.1;
+
+    // Pyłki kurzu
+    for (const m of dustMotes) {
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.y > FLOOR_Y) { m.y = 0; m.x = Math.random() * WORLD_WIDTH; }
+    }
+
+    floats = floats.filter(f => {
+      f.y += f.vy * dt;
+      f.life -= dt;
+      return f.life > 0;
+    });
+
+    updateHud();
+    draw();
+    if (running) requestAnimationFrame(loop);
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+
+    // Tło sklepu Wokulskiego nocą
+    const bg = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    bg.addColorStop(0, "#191221");
+    bg.addColorStop(1, "#2a1f2d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(-camX, 0);
+
+    // Półki i regały w tle (z klimatem starej galanterii)
+    for (const s of shelves) {
+      ctx.fillStyle = "#231914";
+      ctx.fillRect(s.x, s.y, s.w, FLOOR_Y - s.y);
+      ctx.strokeStyle = "#4d382c";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(s.x, s.y, s.w, FLOOR_Y - s.y);
+      for (let r = 1; r <= s.rows; r++) {
+        const ry = s.y + r * 62;
+        ctx.beginPath();
+        ctx.moveTo(s.x, ry);
+        ctx.lineTo(s.x + s.w, ry);
+        ctx.stroke();
+        // Małe słoiki/pudełka na półkach
+        ctx.fillStyle = "#3c2e2a";
+        ctx.fillRect(s.x + 18, ry - 26, 26, 26);
+        ctx.fillRect(s.x + 62, ry - 18, 34, 18);
+        ctx.fillRect(s.x + 115, ry - 30, 22, 30);
+      }
+    }
+
+    // Smuga światła księżyca nad drzwiami wyjściowymi
+    const doorX = WORLD_WIDTH - 120;
+    const moonBeam = ctx.createLinearGradient(doorX, 0, doorX - 180, FLOOR_Y);
+    moonBeam.addColorStop(0, "rgba(233, 196, 106, 0.25)");
+    moonBeam.addColorStop(1, "rgba(233, 196, 106, 0.0)");
+    ctx.fillStyle = moonBeam;
+    ctx.beginPath();
+    ctx.moveTo(doorX, 90);
+    ctx.lineTo(doorX + 80, 90);
+    ctx.lineTo(doorX - 120, FLOOR_Y);
+    ctx.lineTo(doorX - 240, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Uchylone drzwi wyjściowe
+    ctx.fillStyle = "#f4e1b6";
+    ctx.fillRect(doorX, 145, 76, FLOOR_Y - 145);
+    ctx.strokeStyle = "#8a6b52";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(doorX, 145, 76, FLOOR_Y - 145);
+    ctx.fillStyle = "#e9c46a";
+    ctx.font = "bold 12px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("WYJŚCIE", doorX + 38, 134);
+
+    // Podłoga sklepu
+    ctx.fillStyle = "#2b1d16";
+    ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, canvas.height - FLOOR_Y);
+    ctx.strokeStyle = "#6e513e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, FLOOR_Y);
+    ctx.lineTo(WORLD_WIDTH, FLOOR_Y);
+    ctx.stroke();
+
+    // Pyłki kurzu w powietrzu
+    for (const m of dustMotes) {
+      ctx.fillStyle = `rgba(244, 232, 200, ${m.a})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Haczyki pod sufitem
+    const nearest = !doll.attachedHook ? findNearestHook() : null;
+    for (const h of hooks) {
+      ctx.strokeStyle = "#8a6b52";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(h.x, 0);
+      ctx.lineTo(h.x, h.y);
+      ctx.stroke();
+
+      const isTarget = nearest === h;
+      ctx.fillStyle = isTarget ? "#ffe066" : "#c9a27e";
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, isTarget ? 9 : 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isTarget) {
+        ctx.strokeStyle = "rgba(255, 224, 102, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(doll.x, doll.y);
+        ctx.lineTo(h.x, h.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Wirujące bębny pralek
+    for (const d of drums) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(timeElapsed * d.speed + d.phase);
+
+      ctx.fillStyle = "#495057";
+      ctx.beginPath();
+      ctx.arc(0, 0, d.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#adb5bd";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#212529";
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * (d.r * 0.56), Math.sin(a) * (d.r * 0.56), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Złote guziki
+    for (const b of buttons) {
+      if (b.got) continue;
+      const bob = Math.sin(timeElapsed * 4 + b.x) * 4;
+      ctx.save();
+      ctx.translate(b.x, b.y + bob);
+      ctx.fillStyle = "#e9c46a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#8a6b52";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#2a1f2d";
+      ctx.beginPath();
+      ctx.arc(-3, -3, 1.8, 0, Math.PI * 2);
+      ctx.arc(3, -3, 1.8, 0, Math.PI * 2);
+      ctx.arc(-3, 3, 1.8, 0, Math.PI * 2);
+      ctx.arc(3, 3, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Nitka marionetki (jeśli zaczepiona)
+    if (doll.attachedHook) {
+      ctx.strokeStyle = "rgba(244, 236, 225, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(doll.attachedHook.x, doll.attachedHook.y);
+      ctx.lineTo(doll.x, doll.y - 12);
+      ctx.stroke();
+    }
+
+    // Lalka (marionetka)
+    if (!(invuln > 0 && Math.floor(timeElapsed * 16) % 2 === 0)) {
+      ctx.save();
+      ctx.translate(doll.x, doll.y);
+      ctx.rotate(doll.angle);
+
+      // Sukienka
+      ctx.fillStyle = "#c9a27e";
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.lineTo(-15, 18);
+      ctx.lineTo(15, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#6e4e35";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Głowa porcelanowa
+      ctx.fillStyle = "#f4e8dc";
+      ctx.beginPath();
+      ctx.arc(0, -10, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Oczy jak guziki
+      ctx.fillStyle = "#1c1521";
+      ctx.beginPath();
+      ctx.arc(-3.5, -11, 1.8, 0, Math.PI * 2);
+      ctx.arc(3.5, -11, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rumieńce
+      ctx.fillStyle = "rgba(220, 100, 100, 0.45)";
+      ctx.beginPath();
+      ctx.arc(-5.5, -8, 2.2, 0, Math.PI * 2);
+      ctx.arc(5.5, -8, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Pływające napisy
+    for (const f of floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.font = "bold 14px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+</script>
+</body>
+</html>
