@@ -117,6 +117,7 @@
       background: #15101a;
       border-top: 2px solid #3c2c22;
       z-index: 3;
+      touch-action: none;
     }
 
     .ctrl-btn {
@@ -132,6 +133,7 @@
       cursor: pointer;
       text-align: center;
       box-shadow: 0 3px 0 #17100c;
+      touch-action: none;
     }
     .ctrl-btn:active {
       transform: translateY(2px);
@@ -249,8 +251,8 @@
         „Zakurzona lalka w zamkniętym sklepie Wokulskiego…” — na podstawie wiersza Marii zwanej Maszą (Kult Szlamu nr 14)
       </div>
       <div class="rules">
-        <div><strong>1. Bujanie na nitce:</strong> Rozhuśtaj się (<strong>A / D</strong> lub <strong>Strzałki</strong>) wisząc na nici marionetki pod sufitem sklepu.</div>
-        <div><strong>2. Lot i chwyt:</strong> Naciśnij <strong>Spację</strong> (lub przycisk akcji), aby puścić nitkę i poszybować. Gdy zbliżysz się do kolejnego haczyka pod sufitem, naciśnij <strong>Spację</strong> ponownie, by się go złapać!</div>
+        <div><strong>1. Bujanie na nitce:</strong> Rozhuśtaj się (<strong>A / D</strong>, <strong>Strzałki</strong>, przyciski na dole lub <strong>przeciąganie palcem po ekranie</strong>) wisząc na nici marionetki pod sufitem sklepu.</div>
+        <div><strong>2. Lot i chwyt:</strong> Naciśnij <strong>Spację</strong>, przycisk akcji lub <strong>krótko stuknij ekran</strong>, aby puścić nitkę i poszybować. Gdy zbliżysz się do kolejnego haczyka pod sufitem, zrób to ponownie, by się go złapać!</div>
         <div><strong>3. Cel:</strong> Unikaj wirujących <strong>bębnów pralek</strong> i podłogi, zbieraj złote <strong>guziki</strong> i dotrzyj do uchylonych drzwi na końcu sklepu.</div>
       </div>
       <button class="btn" onclick="startGame()">PORUSZ NITKAMI</button>
@@ -459,7 +461,6 @@
   function toggleRope() {
     if (!running) return;
     if (doll.attachedHook) {
-      // Puszczenie nitki — lekki impuls w górę dla płynnego lotu
       doll.attachedHook = null;
       doll.vy -= 175;
       playPluck(330, 0.14);
@@ -470,7 +471,6 @@
         doll.ropeLen = Math.max(70, Math.min(185, Math.hypot(doll.x - h.x, doll.y - h.y)));
         playPluck(220, 0.18);
       } else {
-        // Małe szarpnięcie w powietrzu, gdy żaden haczyk nie jest w zasięgu
         playPluck(150, 0.09);
       }
     }
@@ -486,20 +486,87 @@
   });
   window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
+  // --- STEROWANIE DOTYKOWE (PRZYCISKI + PRZECIĄGANIE NA CANVASIE) ---
   const leftBtn = document.getElementById("leftBtn");
   const rightBtn = document.getElementById("rightBtn");
   const actionBtn = document.getElementById("actionBtn");
 
-  leftBtn.addEventListener("pointerdown", e => { e.preventDefault(); touchHold.left = true; });
-  leftBtn.addEventListener("pointerup", () => { touchHold.left = false; });
-  leftBtn.addEventListener("pointerleave", () => { touchHold.left = false; });
+  function setLeft(state) {
+    touchHold.left = state;
+    leftBtn.style.filter = state ? "brightness(1.2)" : "";
+  }
+  function setRight(state) {
+    touchHold.right = state;
+    rightBtn.style.filter = state ? "brightness(1.2)" : "";
+  }
 
-  rightBtn.addEventListener("pointerdown", e => { e.preventDefault(); touchHold.right = true; });
-  rightBtn.addEventListener("pointerup", () => { touchHold.right = false; });
-  rightBtn.addEventListener("pointerleave", () => { touchHold.right = false; });
+  leftBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (leftBtn.setPointerCapture) leftBtn.setPointerCapture(e.pointerId);
+    setLeft(true);
+  });
+  leftBtn.addEventListener("pointerup", () => setLeft(false));
+  leftBtn.addEventListener("pointercancel", () => setLeft(false));
 
-  actionBtn.addEventListener("pointerdown", e => { e.preventDefault(); toggleRope(); });
-  canvas.addEventListener("pointerdown", e => { e.preventDefault(); toggleRope(); });
+  rightBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (rightBtn.setPointerCapture) rightBtn.setPointerCapture(e.pointerId);
+    setRight(true);
+  });
+  rightBtn.addEventListener("pointerup", () => setRight(false));
+  rightBtn.addEventListener("pointercancel", () => setRight(false));
+
+  actionBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    toggleRope();
+  });
+
+  const canvasTouch = { active: false, id: null, startX: 0, lastX: 0, moved: false };
+
+  canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if (!running || canvasTouch.active) return;
+    const t = e.changedTouches[0];
+    canvasTouch.active = true;
+    canvasTouch.id = t.identifier;
+    canvasTouch.startX = t.clientX;
+    canvasTouch.lastX = t.clientX;
+    canvasTouch.moved = false;
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (!canvasTouch.active || !running) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === canvasTouch.id) {
+        const dx = t.clientX - canvasTouch.lastX;
+        canvasTouch.lastX = t.clientX;
+        if (Math.abs(t.clientX - canvasTouch.startX) > 10) {
+          canvasTouch.moved = true;
+        }
+        doll.vx += dx * (doll.attachedHook ? 18 : 8);
+      }
+    }
+  }, { passive: false });
+
+  function endCanvasTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === canvasTouch.id) {
+        if (!canvasTouch.moved && running) {
+          toggleRope();
+        }
+        canvasTouch.active = false;
+        canvasTouch.id = null;
+      }
+    }
+  }
+  canvas.addEventListener("touchend", endCanvasTouch);
+  canvas.addEventListener("touchcancel", endCanvasTouch);
+
+  canvas.addEventListener("mousedown", e => {
+    e.preventDefault();
+    toggleRope();
+  });
 
   function startGame() {
     ensureAudio();
@@ -551,7 +618,6 @@
         <button class="btn" onclick="startGame()">ZACZNIJ PONOWNIE</button>
       `;
     } else {
-      // Ratunkowe podbicie i złapanie najbliższego haczyka
       const safeHook = findNearestHook() || hooks.reduce((a, b) =>
         Math.abs(a.x - doll.x) < Math.abs(b.x - doll.x) ? a : b
       );
@@ -591,17 +657,14 @@
     if (keys["a"] || keys["arrowleft"] || touchHold.left) steer -= 1;
     if (keys["d"] || keys["arrowright"] || touchHold.right) steer += 1;
 
-    // Fizyka lalki (wahadło na nitce / swobodny lot)
     if (doll.attachedHook) {
       const h = doll.attachedHook;
-      // Siła rozhuśtania
       doll.vx += steer * 560 * dt;
       doll.vy += GRAVITY * dt;
 
       doll.x += doll.vx * dt;
       doll.y += doll.vy * dt;
 
-      // Więz nitki (wahadło)
       const dx = doll.x - h.x;
       const dy = doll.y - h.y;
       const dist = Math.hypot(dx, dy) || 1;
@@ -617,7 +680,6 @@
           doll.vy -= radialVel * ny;
         }
       }
-      // Delikatne tłumienie powietrza
       doll.vx *= Math.pow(0.992, dt * 60);
       doll.vy *= Math.pow(0.992, dt * 60);
       doll.angle = Math.atan2(dx, dy) * -0.5;
@@ -629,16 +691,13 @@
       doll.angle += doll.vx * 0.002 * dt;
     }
 
-    // Ograniczenia ścian
     if (doll.x < 30) { doll.x = 30; doll.vx = Math.abs(doll.vx) * 0.5; }
     if (doll.y < 24) { doll.y = 24; doll.vy = Math.abs(doll.vy) * 0.3; }
 
-    // Upadek na podłogę sklepu
     if (doll.y >= FLOOR_Y - doll.r) {
       hurtDoll("KURZ NA PODŁODZE!");
     }
 
-    // Kolizja z wirującymi bębnami pralek
     for (const d of drums) {
       const dist = Math.hypot(doll.x - d.x, doll.y - d.y);
       if (dist < doll.r + d.r - 6) {
@@ -647,7 +706,6 @@
       }
     }
 
-    // Zbieranie złotych guzików
     for (const b of buttons) {
       if (!b.got && Math.hypot(doll.x - b.x, doll.y - b.y) < doll.r + 16) {
         b.got = true;
@@ -657,17 +715,14 @@
       }
     }
 
-    // Drzwi wyjściowe na końcu sklepu
     if (doll.x >= WORLD_WIDTH - 125) {
       winGame();
       return;
     }
 
-    // Płynna kamera
     const targetCam = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, doll.x - canvas.width * 0.38));
     camX += (targetCam - camX) * 0.1;
 
-    // Pyłki kurzu
     for (const m of dustMotes) {
       m.x += m.vx * dt;
       m.y += m.vy * dt;
@@ -689,7 +744,6 @@
     ctx.save();
     if (shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
 
-    // Tło sklepu Wokulskiego nocą
     const bg = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
     bg.addColorStop(0, "#191221");
     bg.addColorStop(1, "#2a1f2d");
@@ -699,7 +753,6 @@
     ctx.save();
     ctx.translate(-camX, 0);
 
-    // Półki i regały w tle (z klimatem starej galanterii)
     for (const s of shelves) {
       ctx.fillStyle = "#231914";
       ctx.fillRect(s.x, s.y, s.w, FLOOR_Y - s.y);
@@ -712,7 +765,6 @@
         ctx.moveTo(s.x, ry);
         ctx.lineTo(s.x + s.w, ry);
         ctx.stroke();
-        // Małe słoiki/pudełka na półkach
         ctx.fillStyle = "#3c2e2a";
         ctx.fillRect(s.x + 18, ry - 26, 26, 26);
         ctx.fillRect(s.x + 62, ry - 18, 34, 18);
@@ -720,7 +772,6 @@
       }
     }
 
-    // Smuga światła księżyca nad drzwiami wyjściowymi
     const doorX = WORLD_WIDTH - 120;
     const moonBeam = ctx.createLinearGradient(doorX, 0, doorX - 180, FLOOR_Y);
     moonBeam.addColorStop(0, "rgba(233, 196, 106, 0.25)");
@@ -734,7 +785,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Uchylone drzwi wyjściowe
     ctx.fillStyle = "#f4e1b6";
     ctx.fillRect(doorX, 145, 76, FLOOR_Y - 145);
     ctx.strokeStyle = "#8a6b52";
@@ -745,7 +795,6 @@
     ctx.textAlign = "center";
     ctx.fillText("WYJŚCIE", doorX + 38, 134);
 
-    // Podłoga sklepu
     ctx.fillStyle = "#2b1d16";
     ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, canvas.height - FLOOR_Y);
     ctx.strokeStyle = "#6e513e";
@@ -755,7 +804,6 @@
     ctx.lineTo(WORLD_WIDTH, FLOOR_Y);
     ctx.stroke();
 
-    // Pyłki kurzu w powietrzu
     for (const m of dustMotes) {
       ctx.fillStyle = `rgba(244, 232, 200, ${m.a})`;
       ctx.beginPath();
@@ -763,7 +811,6 @@
       ctx.fill();
     }
 
-    // Haczyki pod sufitem
     const nearest = !doll.attachedHook ? findNearestHook() : null;
     for (const h of hooks) {
       ctx.strokeStyle = "#8a6b52";
@@ -791,7 +838,6 @@
       }
     }
 
-    // Wirujące bębny pralek
     for (const d of drums) {
       ctx.save();
       ctx.translate(d.x, d.y);
@@ -815,7 +861,6 @@
       ctx.restore();
     }
 
-    // Złote guziki
     for (const b of buttons) {
       if (b.got) continue;
       const bob = Math.sin(timeElapsed * 4 + b.x) * 4;
@@ -838,7 +883,6 @@
       ctx.restore();
     }
 
-    // Nitka marionetki (jeśli zaczepiona)
     if (doll.attachedHook) {
       ctx.strokeStyle = "rgba(244, 236, 225, 0.85)";
       ctx.lineWidth = 2;
@@ -848,13 +892,11 @@
       ctx.stroke();
     }
 
-    // Lalka (marionetka)
     if (!(invuln > 0 && Math.floor(timeElapsed * 16) % 2 === 0)) {
       ctx.save();
       ctx.translate(doll.x, doll.y);
       ctx.rotate(doll.angle);
 
-      // Sukienka
       ctx.fillStyle = "#c9a27e";
       ctx.beginPath();
       ctx.moveTo(0, -4);
@@ -866,20 +908,17 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Głowa porcelanowa
       ctx.fillStyle = "#f4e8dc";
       ctx.beginPath();
       ctx.arc(0, -10, 10, 0, Math.PI * 2);
       ctx.fill();
 
-      // Oczy jak guziki
       ctx.fillStyle = "#1c1521";
       ctx.beginPath();
       ctx.arc(-3.5, -11, 1.8, 0, Math.PI * 2);
       ctx.arc(3.5, -11, 1.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rumieńce
       ctx.fillStyle = "rgba(220, 100, 100, 0.45)";
       ctx.beginPath();
       ctx.arc(-5.5, -8, 2.2, 0, Math.PI * 2);
@@ -889,7 +928,6 @@
       ctx.restore();
     }
 
-    // Pływające napisy
     for (const f of floats) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, f.life);
