@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Apel: 3 Kabiny (Przeciągnij i Wyczyść) – Szlamowe Gry</title>
-  <script src="/sdk/v1/szlam.js"></script>
+  <title>lalka – Szlamowe Gry</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
+      position: fixed;
+      inset: 0;
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #141712;
-      color: #e6e2d3;
+      overscroll-behavior: none;
+      background: #120e16;
+      color: #f4ece1;
       font-family: 'Courier New', Courier, monospace;
       display: flex;
       justify-content: center;
@@ -22,795 +24,263 @@
       touch-action: none;
     }
 
-    .game-shell {
+    .rotate-notice {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #120e16;
+      z-index: 999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      color: #e9c46a;
+    }
+    .rotate-notice span { font-size: 46px; margin-bottom: 10px; display: block; }
+
+    @media (max-width: 768px) and (orientation: portrait) {
+      .rotate-notice { display: flex; }
+      .game-box { display: none; }
+    }
+
+    .game-box {
       width: 100%;
       max-width: 960px;
       height: 100dvh;
-      max-height: 680px;
-      background: #23251f;
-      border: 3px solid #3c543a;
-      border-radius: 10px;
+      max-height: 540px;
+      background: #1c1521;
+      border: 3px solid #c9a27e;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92);
       position: relative;
+      touch-action: none;
     }
 
-    /* HUD */
     .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 7px 14px;
-      background: #191d17;
-      border-bottom: 2px solid #3d5e3f;
-      font-size: clamp(11px, 1.7vw, 13.5px);
+      background: #15101a;
+      border-bottom: 2px solid #594132;
+      font-size: clamp(11px, 1.7vw, 13px);
       font-weight: bold;
-      z-index: 5;
-      gap: 6px;
+      z-index: 2;
+      gap: 8px;
     }
-    .hud-group { display: flex; align-items: center; gap: 6px; }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .pill {
-      background: #242b21;
-      border: 1px solid #4e6f4e;
-      padding: 4px 9px;
-      border-radius: 5px;
+      background: #241b2b;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #8a6b52;
       white-space: nowrap;
     }
-    .pill span { color: #b8e0a8; }
+    .pill span { color: #e9c46a; }
+
     .mute-btn {
-      background: #242b21;
-      color: #e6e2d3;
-      border: 1px solid #4e6f4e;
-      border-radius: 5px;
+      background: #241b2b;
+      color: #e9c46a;
+      border: 1px solid #8a6b52;
+      border-radius: 6px;
       padding: 4px 8px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
-    .mute-btn:hover { background: #313b2d; }
 
-    /* SCENA TOALET (Wg zdjęcia referencyjnego) */
-    .toilet-room {
+    canvas#gameCanvas {
       flex: 1;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 220, 0.25) 0%, rgba(255, 250, 220, 0) 48%),
-        linear-gradient(180deg, #9c988a 0%, #868274 28%, #5e5c52 28%, #3c3a33 100%);
-    }
-
-    .lamp {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 68px;
-      height: 16px;
-      background: #fffde6;
-      border: 2px solid #59564c;
-      box-shadow: 0 4px 32px 10px rgba(255, 250, 210, 0.55);
-      z-index: 2;
-    }
-
-    .top-pipe {
-      position: absolute;
-      top: 10px;
-      right: -10px;
-      width: 38%;
-      height: 14px;
-      background: linear-gradient(180deg, #a6a192, #696559, #47443c);
-      transform: rotate(-4deg);
-      border-radius: 4px;
-      opacity: 0.85;
-      z-index: 1;
-    }
-
-    .wall-source-tag {
-      position: absolute;
-      top: 10px;
-      left: 14px;
-      font-family: Impact, 'Arial Black', sans-serif;
-      font-size: clamp(10px, 1.5vw, 13px);
-      letter-spacing: 0.8px;
-      color: #161f18;
-      background: rgba(214, 207, 184, 0.35);
-      border: 1px solid rgba(22, 31, 24, 0.55);
-      padding: 2px 7px;
-      border-radius: 2px;
-      transform: rotate(-2deg);
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0.85;
-    }
-
-    .wall-banner {
-      height: 22%;
-      min-height: 70px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      z-index: 2;
-      padding-top: 12px;
-    }
-    .wall-banner .big-text {
-      font-family: Impact, 'Arial Black', sans-serif;
-      font-size: clamp(22px, 4.2vw, 38px);
-      line-height: 0.96;
-      letter-spacing: 2px;
-      color: #161f18;
-      text-shadow: 1px 1px 0 rgba(255,255,255,0.22);
-      transform: scaleY(1.08);
-    }
-
-    .frame-top-bar {
-      height: 14px;
       width: 100%;
-      background:
-        repeating-linear-gradient(90deg, rgba(25,20,14,0.25) 0 18px, transparent 18px 46px),
-        linear-gradient(180deg, #7f8772 0%, #556e52 45%, #374a35 100%);
-      border-top: 2px solid #2b2923;
-      border-bottom: 2px solid #1e2a1d;
-      box-shadow: 0 5px 10px rgba(0,0,0,0.45);
-      z-index: 4;
-    }
-
-    .stalls-row {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 24px 1fr 24px 1fr 24px 1fr 24px;
-      position: relative;
-      z-index: 3;
-      min-height: 0;
-    }
-
-    .pillar {
-      background:
-        radial-gradient(circle at 30% 25%, rgba(45, 34, 22, 0.55) 0%, transparent 40%),
-        radial-gradient(circle at 75% 78%, rgba(38, 28, 18, 0.65) 0%, transparent 45%),
-        linear-gradient(90deg, #436647 0%, #638b61 45%, #4d734f 80%, #2f4932 100%);
-      border-left: 1px solid #263627;
-      border-right: 1px solid #1f2e20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-around;
-      padding: 16px 0;
-      box-shadow: inset 0 0 12px rgba(0,0,0,0.38);
-    }
-
-    .sticker-36 {
-      background: rgba(20, 24, 18, 0.78);
-      color: #d6cfb8;
-      font-weight: 900;
-      font-size: 11px;
-      padding: 2px 3px;
-      border: 1px solid #7d796a;
-      border-radius: 2px;
-      line-height: 1;
-      transform: rotate(-3deg);
-    }
-    .pillar:nth-child(5) .sticker-36 { transform: rotate(4deg); }
-
-    .stall {
-      position: relative;
-      perspective: 780px;
-      overflow: hidden;
-      background-color: #c8be9b;
-      background-image:
-        linear-gradient(to right, rgba(66, 56, 40, 0.48) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(66, 56, 40, 0.48) 1px, transparent 1px),
-        radial-gradient(circle at 50% 90%, rgba(58, 48, 32, 0.45) 0%, transparent 65%),
-        linear-gradient(180deg, rgba(40,36,28,0.28) 0%, transparent 25%, rgba(60,52,35,0.22) 100%);
-      background-size: 26px 26px, 26px 26px, 100% 100%, 100% 100%;
-      box-shadow: inset 0 12px 24px rgba(0,0,0,0.42), inset 14px 0 18px rgba(0,0,0,0.28), inset -14px 0 18px rgba(0,0,0,0.28);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 14px;
-      transition: box-shadow 0.15s;
-    }
-
-    .stall.active {
-      box-shadow:
-        inset 0 0 0 3px rgba(255, 212, 59, 0.85),
-        inset 0 12px 24px rgba(0,0,0,0.38);
-    }
-    .stall.drop-hover {
-      box-shadow:
-        inset 0 0 0 5px #80ed99,
-        inset 0 0 35px rgba(128, 237, 153, 0.45);
-    }
-
-    .timer-bar-wrap {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      right: 10px;
-      height: 10px;
-      background: rgba(15, 18, 14, 0.85);
-      border: 1px solid #9c957e;
-      border-radius: 5px;
-      overflow: hidden;
-      z-index: 6;
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-    .stall.active .timer-bar-wrap { opacity: 1; }
-    .timer-fill {
       height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #ff6b6b, #fcc419, #74c69d);
+      display: block;
+      touch-action: none;
     }
 
-    .event-badge {
-      position: absolute;
-      top: 26px;
-      left: 8px;
-      right: 8px;
-      background: rgba(18, 22, 16, 0.92);
-      border: 2px solid #b8e0a8;
-      border-radius: 6px;
-      padding: 6px 8px;
-      text-align: center;
-      z-index: 5;
-      opacity: 0;
-      transform: translateY(-6px);
-      transition: opacity 0.18s, transform 0.18s;
-      pointer-events: none;
-    }
-    .stall.active .event-badge {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .event-badge .ev-icon { font-size: 20px; line-height: 1.1; }
-    .event-badge .ev-title {
-      font-size: clamp(10px, 1.4vw, 12px);
-      font-weight: 900;
-      color: #ffd43b;
-      margin-top: 2px;
-    }
-    .event-badge .ev-quote {
-      font-size: clamp(9px, 1.1vw, 10.5px);
-      color: #d8e6d1;
-      font-style: italic;
-      margin-top: 2px;
-      line-height: 1.18;
-    }
-
-    .flush-panel {
-      width: 34px;
-      height: 26px;
-      background: linear-gradient(180deg, #9d998b, #736f63);
-      border: 2px solid #4a473e;
-      border-radius: 3px;
-      margin-bottom: 10px;
+    .touch-controls {
       display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    }
-    .flush-btn-inner {
-      width: 18px;
-      height: 14px;
-      background: #b5b0a1;
-      border: 1px solid #3c3932;
-      border-radius: 2px;
-    }
-
-    .toilet-svg {
-      width: 82px;
-      height: 102px;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
-      z-index: 2;
-      position: relative;
-    }
-
-    /* WARSTWA ANIMACJI CZYSZCZENIA */
-    .clean-anim {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 48px;
-      height: 72px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 9;
-      pointer-events: none;
-      opacity: 0;
-    }
-    .clean-anim-inner {
-      font-size: 46px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
-    }
-
-    /* Animowana szczotka SVG z Twojego zdjęcia referencyjnego */
-    .brush-svg {
-      width: 24px;
-      height: 74px;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55));
-    }
-
-    .clean-anim.anim-wipe { animation: wipeMove 0.48s ease-in-out; }
-    .clean-anim.anim-lift { animation: liftMove 0.48s ease-out; }
-    .clean-anim.anim-brush { animation: brushMove 0.48s ease-in-out; }
-    .clean-anim.anim-flush { animation: flushMove 0.56s ease-in-out; }
-
-    @keyframes wipeMove {
-      0% { opacity: 1; transform: translate(-80%, -6px) rotate(-18deg); }
-      25% { opacity: 1; transform: translate(-20%, -14px) rotate(12deg); }
-      55% { opacity: 1; transform: translate(-75%, 0px) rotate(-14deg); }
-      85% { opacity: 1; transform: translate(-15%, -8px) rotate(16deg); }
-      100% { opacity: 0; transform: translate(-50%, -22px) scale(1.2); }
-    }
-    @keyframes liftMove {
-      0% { opacity: 1; transform: translate(-50%, 16px) rotate(10deg); }
-      45% { opacity: 1; transform: translate(-50%, -26px) rotate(-25deg); }
-      75% { opacity: 1; transform: translate(-50%, -32px) rotate(-20deg); }
-      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.1); }
-    }
-    @keyframes brushMove {
-      0% { opacity: 1; transform: translate(-65%, -4px) rotate(-28deg); }
-      20% { opacity: 1; transform: translate(-30%, 8px) rotate(14deg); }
-      40% { opacity: 1; transform: translate(-68%, 2px) rotate(-25deg); }
-      60% { opacity: 1; transform: translate(-28%, 10px) rotate(18deg); }
-      80% { opacity: 1; transform: translate(-55%, 0px) rotate(-10deg); }
-      100% { opacity: 0; transform: translate(-50%, -14px) scale(1.1); }
-    }
-    @keyframes flushMove {
-      0% { opacity: 1; transform: translate(-50%, -24px) scale(0.6) rotate(0deg); }
-      50% { opacity: 1; transform: translate(-50%, 6px) scale(1.35) rotate(180deg); }
-      100% { opacity: 0; transform: translate(-50%, 18px) scale(0.5) rotate(360deg); }
-    }
-
-    .door {
-      position: absolute;
-      inset: 0;
-      transform-origin: left center;
-      transform: rotateY(0deg);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 7;
-      display: flex;
-      flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 8px 26px 8px;
-      border-right: 3px solid #263627;
-      background:
-        radial-gradient(circle at 22% 82%, rgba(42, 32, 20, 0.55) 0%, transparent 42%),
-        radial-gradient(circle at 80% 18%, rgba(42, 32, 20, 0.42) 0%, transparent 35%),
-        linear-gradient(105deg, #5d855c 0%, #6f986b 38%, #547a52 75%, #3c5c3b 100%);
-      box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
-    }
-    .stall.active .door {
-      transform: rotateY(-78deg);
-    }
-
-    .door-num {
-      font-weight: 900;
-      font-size: 16px;
-      color: #1c281c;
-      background: rgba(214, 207, 184, 0.55);
-      border: 1px solid #2b3d2b;
-      padding: 2px 8px;
-      border-radius: 3px;
-    }
-
-    .door-graffiti {
-      font-family: Impact, 'Arial Black', sans-serif;
-      font-size: clamp(14px, 2.2vw, 20px);
-      line-height: 1.05;
-      color: #111612;
-      text-align: center;
-      transform: rotate(-6deg);
-      letter-spacing: 0.5px;
-      opacity: 0.88;
-    }
-
-    .door-handle {
-      align-self: flex-end;
-      width: 20px;
-      height: 8px;
-      background: linear-gradient(180deg, #b8b3a5, #5e5a4f);
-      border: 1px solid #292721;
-      border-radius: 2px;
-      margin-right: -2px;
-      box-shadow: -2px 2px 4px rgba(0,0,0,0.45);
-    }
-
-    .floor-strip {
-      height: 24px;
-      background-color: #9e9784;
-      background-image:
-        linear-gradient(to right, rgba(46, 40, 30, 0.55) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(46, 40, 30, 0.55) 1px, transparent 1px),
-        linear-gradient(180deg, rgba(0,0,0,0.42), rgba(0,0,0,0.1));
-      background-size: 30px 12px, 30px 12px, 100% 100%;
-      border-top: 2px solid #3c382f;
-      z-index: 4;
-    }
-
-    /* ZASOBNIK NA PRZECIĄGANE SYMBOLE */
-    .symbols-tray {
-      display: flex;
-      justify-content: space-evenly;
-      align-items: center;
-      padding: 12px 16px;
-      background: #171b15;
-      border-top: 3px solid #3d5e3f;
-      z-index: 6;
-      gap: 12px;
-    }
-
-    .tool-symbol {
-      width: clamp(64px, 14vw, 88px);
-      height: clamp(64px, 14vw, 82px);
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #3d523a, #1d271c);
-      border: 3px solid #6f986b;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: grab;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #15101a;
+      border-top: 2px solid #3c2c22;
+      z-index: 3;
       touch-action: none;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(255,255,255,0.15);
-      transition: transform 0.12s, box-shadow 0.12s;
-    }
-    .tool-symbol:hover {
-      transform: scale(1.08);
-      box-shadow: 0 8px 20px rgba(128, 237, 153, 0.3);
-    }
-    .tool-symbol.dragging-origin {
-      opacity: 0.35;
-      transform: scale(0.92);
     }
 
-    .symbol-emoji {
-      font-size: clamp(32px, 6vw, 44px);
-      line-height: 1;
+    .ctrl-btn {
+      flex: 1;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: clamp(12px, 2vw, 14px);
+      font-weight: 900;
+      border-radius: 9px;
+      border: 2px solid #c9a27e;
+      background: linear-gradient(180deg, #4a372b, #2e221b);
+      color: #f4ece1;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 3px 0 #17100c;
+      touch-action: none;
+    }
+    .ctrl-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #17100c;
     }
 
-    /* DUSZEK PODĄŻAJĄCY ZA PALCEM / MYSZKĄ */
-    .drag-ghost {
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%) scale(1.1);
-      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.75));
-      display: none;
+    .ctrl-btn.action-btn {
+      flex: 1.6;
+      background: linear-gradient(180deg, #e9c46a, #c79a3b);
+      color: #1c1521;
+      border-color: #fff3d6;
+      box-shadow: 0 3px 0 #6e5218;
     }
 
-    /* OVERLAY */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(14, 18, 13, 0.92);
+      background: rgba(16, 12, 20, 0.94);
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 20;
-      padding: 14px;
+      z-index: 10;
+      padding: 10px;
+      overflow-y: auto;
+      cursor: pointer;
     }
+
     .modal {
-      background: radial-gradient(circle at top, #283626 0%, #171d16 100%);
-      border: 2px solid #6f986b;
-      border-radius: 12px;
-      padding: 18px 22px;
-      max-width: 560px;
+      background: radial-gradient(circle at top, #2d2233 0%, #17111c 100%);
+      border: 2px solid #c9a27e;
+      border-radius: 14px;
+      padding: 14px 18px;
+      max-width: 660px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 16px 50px rgba(0,0,0,0.9);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.92);
+      margin: auto;
     }
+
     .modal h1 {
       margin: 0 0 6px 0;
-      color: #b8e0a8;
-      font-size: clamp(19px, 3vw, 25px);
+      font-size: clamp(18px, 2.8vw, 24px);
+      color: #e9c46a;
       letter-spacing: 1px;
     }
-    .source-tag {
-      font-size: 11px;
-      color: #a7cf9c;
-      letter-spacing: 0.5px;
-      margin: -2px 0 8px 0;
-      opacity: 0.9;
-    }
-    .poem-box {
-      background: rgba(10, 14, 10, 0.72);
-      border-left: 3px solid #6f986b;
-      padding: 9px 12px;
-      font-size: 12px;
+
+    .quote {
       font-style: italic;
-      color: #d8e6d1;
+      font-size: clamp(11px, 1.6vw, 12.5px);
+      color: #e8dccb;
+      background: rgba(10, 7, 13, 0.72);
+      padding: 7px 11px;
+      border-left: 3px solid #c9a27e;
+      margin: 6px auto 10px auto;
       text-align: left;
-      line-height: 1.4;
-      margin: 10px 0 14px 0;
+      line-height: 1.35;
     }
+
+    .rules {
+      text-align: left;
+      font-size: clamp(11px, 1.6vw, 12.5px);
+      line-height: 1.4;
+      color: #f4ece1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid #594132;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
     .btn {
-      background: linear-gradient(180deg, #74a870, #4d7a4a);
-      color: #0e140d;
+      background: linear-gradient(180deg, #e9c46a, #c79a3b);
+      color: #1c1521;
       border: none;
-      padding: 11px 24px;
+      padding: 10px 24px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 15px rgba(233, 196, 106, 0.35);
     }
-    .btn:hover { filter: brightness(1.1); }
-    .btn-secondary {
-      background: #242b21;
-      color: #b8e0a8;
-      border: 1px solid #6f986b;
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: bold;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .btn-secondary:hover { background: #313b2d; }
-    .szlam-info {
-      font-size: 12px;
-      color: #ffd43b;
-      margin: 8px 0 4px 0;
-      min-height: 16px;
-    }
-    .flash-bad { animation: flashRed 0.28s; }
-    @keyframes flashRed {
-      0%, 100% { filter: none; }
-      50% { filter: sepia(1) hue-rotate(-50deg) saturate(4); }
-    }
+    .btn:hover { filter: brightness(1.08); }
   </style>
 </head>
 <body>
 
-<div class="game-shell" id="gameShell">
+<div class="rotate-notice">
+  <span>📱🔄</span>
+  <strong>OBRÓĆ TELEFON POZIOMO</strong>
+  <p style="color:#e8dccb; font-size:14px;">Sklep Wokulskiego rozciąga się szeroko — najlepiej widać go w poziomie.</p>
+</div>
+
+<div class="game-box">
   <div class="hud">
     <div class="hud-group">
-      <div class="pill">KABINY: <span id="scoreStat">0</span></div>
-      <div class="pill">REKORD: <span id="bestStat">0</span></div>
+      <div class="pill">🧵 NICI: <span id="livesStat">❤️❤️❤️</span></div>
+      <div class="pill">🔘 GUZIKI: <span id="scoreStat">0</span></div>
     </div>
     <div class="hud-group">
-      <div class="pill">CZAS: <span id="speedStat">4.8s</span></div>
-      <button class="mute-btn" id="musicBtn" onclick="toggleMusic()" title="Włącz/wyłącz muzykę (B)">🎵</button>
-      <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Wycisz wszystko (M)">🔊</button>
+      <div class="pill">🚪 WYJŚCIE: <span id="distStat">0%</span></div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
     </div>
   </div>
 
-  <div class="toilet-room">
-    <div class="lamp"></div>
-    <div class="top-pipe"></div>
-    <div class="wall-source-tag">KULT SZLAMU NR 4</div>
+  <canvas id="gameCanvas" width="960" height="420"></canvas>
 
-    <div class="wall-banner">
-      <div class="big-text">WSTYD<br>ZOSTAJE!</div>
-    </div>
-
-    <div class="frame-top-bar"></div>
-
-    <div class="stalls-row">
-      <div class="pillar"><div class="sticker-36">3</div></div>
-
-      <!-- KABINA 1 -->
-      <div class="stall" id="stall-0" data-stall="0">
-        <div class="timer-bar-wrap"><div class="timer-fill" id="timer-0"></div></div>
-        <div class="event-badge">
-          <div class="ev-icon" id="icon-0"></div>
-          <div class="ev-title" id="title-0"></div>
-          <div class="ev-quote" id="quote-0"></div>
-        </div>
-        <div class="flush-panel"><div class="flush-btn-inner"></div></div>
-        <svg class="toilet-svg" viewBox="0 0 80 100">
-          <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
-          <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
-          <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
-          <ellipse id="bowl-0" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
-          <g id="fx-0"></g>
-        </svg>
-        <div class="clean-anim" id="clean-0"></div>
-        <div class="door">
-          <div class="door-num">1</div>
-          <div class="door-handle"></div>
-          <div></div>
-        </div>
-      </div>
-
-      <div class="pillar">
-        <div class="sticker-36">36</div>
-        <div class="sticker-36">36</div>
-      </div>
-
-      <!-- KABINA 2 -->
-      <div class="stall" id="stall-1" data-stall="1">
-        <div class="timer-bar-wrap"><div class="timer-fill" id="timer-1"></div></div>
-        <div class="event-badge">
-          <div class="ev-icon" id="icon-1"></div>
-          <div class="ev-title" id="title-1"></div>
-          <div class="ev-quote" id="quote-1"></div>
-        </div>
-        <div class="flush-panel"><div class="flush-btn-inner"></div></div>
-        <svg class="toilet-svg" viewBox="0 0 80 100">
-          <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
-          <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
-          <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
-          <ellipse id="bowl-1" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
-          <g id="fx-1"></g>
-        </svg>
-        <div class="clean-anim" id="clean-1"></div>
-        <div class="door">
-          <div class="door-num">2</div>
-          <div class="door-handle"></div>
-          <div></div>
-        </div>
-      </div>
-
-      <div class="pillar">
-        <div class="sticker-36">36</div>
-      </div>
-
-      <!-- KABINA 3 -->
-      <div class="stall" id="stall-2" data-stall="2">
-        <div class="timer-bar-wrap"><div class="timer-fill" id="timer-2"></div></div>
-        <div class="event-badge">
-          <div class="ev-icon" id="icon-2"></div>
-          <div class="ev-title" id="title-2"></div>
-          <div class="ev-quote" id="quote-2"></div>
-        </div>
-        <div class="flush-panel"><div class="flush-btn-inner"></div></div>
-        <svg class="toilet-svg" viewBox="0 0 80 100">
-          <ellipse cx="40" cy="24" rx="22" ry="20" fill="#f0ede4" stroke="#595448" stroke-width="2"/>
-          <path d="M16 48 Q16 86 40 94 Q64 86 64 48 Z" fill="#e5e1d5" stroke="#4f4a3f" stroke-width="2"/>
-          <ellipse cx="40" cy="52" rx="24" ry="15" fill="#f7f5ee" stroke="#595448" stroke-width="2"/>
-          <ellipse id="bowl-2" cx="40" cy="53" rx="15" ry="9" fill="#5e594c"/>
-          <g id="fx-2"></g>
-        </svg>
-        <div class="clean-anim" id="clean-2"></div>
-        <div class="door">
-          <div class="door-num">3</div>
-          <div class="door-graffiti">WSTYD<br>ZOSTJE!</div>
-          <div class="door-handle"></div>
-        </div>
-      </div>
-
-      <div class="pillar"><div class="sticker-36">36</div></div>
-    </div>
-
-    <div class="floor-strip"></div>
+  <div class="touch-controls">
+    <button class="ctrl-btn" id="leftBtn">◀ BUJAJ W LEWO</button>
+    <button class="ctrl-btn action-btn" id="actionBtn">✂️ PUŚĆ / ZŁAP NITKĘ</button>
+    <button class="ctrl-btn" id="rightBtn">BUJAJ W PRAWO ▶</button>
   </div>
 
-  <!-- 4 PRZECIĄGANE SYMBOLE -->
-  <div class="symbols-tray">
-    <div class="tool-symbol" data-tool="wipe" data-type="emoji" data-content="🧻" title="Wytrzyj deskę">
-      <span class="symbol-emoji">🧻</span>
-    </div>
-    <div class="tool-symbol" data-tool="lift" data-type="emoji" data-content="🦶" title="Podnieś nogą">
-      <span class="symbol-emoji">🦶</span>
-    </div>
-    <div class="tool-symbol" data-tool="brush" data-type="brush" data-content="brush" title="Użyj szczotki">
-      <svg class="brush-svg" viewBox="0 0 24 74">
-        <rect x="10" y="2" width="4" height="20" rx="1.5" fill="#313335"/>
-        <polygon points="9,2 15,2 16,18 8,18" fill="#242628"/>
-        <ellipse cx="12" cy="20" rx="6" ry="2.5" fill="#1b1c1e"/>
-        <rect x="10.5" y="21" width="3" height="34" fill="#2a2c2e"/>
-        <rect x="11.5" y="21" width="1" height="34" fill="#4d5054"/>
-        <ellipse cx="12" cy="54" rx="4.5" ry="3" fill="#1b1c1e"/>
-        <ellipse cx="12" cy="62" rx="11" ry="11" fill="#0d0e10"/>
-        <path d="M4,60 C3,56 6,52 12,52 C18,52 21,56 20,60 C19,65 17,73 12,73 C7,73 5,65 4,60 Z" fill="#131518"/>
-        <path d="M3,58 L21,65 M4,65 L20,57 M2,62 L22,62 M5,55 L19,68 M12,50 L12,73 M7,54 L17,70 M17,54 L7,70 M10,51 L14,72 M15,52 L9,72 M3,61 L21,63 M5,60 L19,64 M4,58 L20,66" stroke="#0a0a0c" stroke-width="1.6"/>
-      </svg>
-    </div>
-    <div class="tool-symbol" data-tool="flush" data-type="emoji" data-content="💧" title="Spuść wodę">
-      <span class="symbol-emoji">💧</span>
-    </div>
-  </div>
-
-  <!-- OVERLAY -->
   <div class="overlay" id="overlay">
-    <div class="modal" id="modalBox">
-      <h1>🚽 APEL: 3 KABINY</h1>
-      <div class="source-tag">Źródło: Kult Szlamu nr 4</div>
-      <div class="poem-box">
-        „Kobiety! Nauczcie się wreszcie korzystać z toalety! Deska służy do siadania! Jak musicie sikać na Małysza, to z łaski swojej podnieście deskę! Możecie ją podnieść nogą… Pax”
+    <div class="modal" id="modalContent">
+      <h1>🪆 lalka</h1>
+      <div class="quote">
+        „Zakurzona lalka w zamkniętym sklepie Wokulskiego…” — na podstawie wiersza Marii zwanej Maszą (Kult Szlamu nr 14)
       </div>
-      <p style="font-size: 13px; color: #d6cfb8; margin: 0 0 14px 0;">
-        <strong>Przeciągnij właściwy symbol</strong> (🧻 🦶 szczotka 💧) na otwartą kabinę, zanim skończy się czas — <strong>do pierwszego błędu!</strong>
-      </p>
-      <button class="btn" onclick="startGame()">WEJDŹ DO TOALETY</button>
-      <div id="szlamStartLogin" style="margin-top:8px;"></div>
+      <div class="rules">
+        <div><strong>1. Bujanie na nitce:</strong> Rozhuśtaj się (<strong>A / D</strong>, <strong>Strzałki</strong>, przyciski na dole lub <strong>przeciąganie palcem po ekranie</strong>).</div>
+        <div><strong>2. Lot i chwyt:</strong> Naciśnij <strong>Spację</strong>, przycisk akcji lub <strong>krótko stuknij ekran</strong>, aby puścić nitkę i złapać kolejną!</div>
+        <div><strong>3. Cel:</strong> Unikaj wirujących <strong>bębnów pralek</strong> i podłogi, zbieraj złote <strong>guziki</strong> i dotrzyj do drzwi wyjściowych.</div>
+      </div>
+      <button class="btn" onclick="startGame()">PORUSZ NITKAMI</button>
+      <div style="font-size:11px; color:#c9a27e; margin-top:7px;">(lub po prostu stuknij w ekran / naciśnij Spację)</div>
     </div>
   </div>
 </div>
 
-<!-- DUSZEK PRZECIĄGANEGO SYMBOLU -->
-<div class="drag-ghost" id="dragGhost"></div>
-
 <script>
-  // --- SDK SZLAMOWE GRY ---
-  var GAME_ID = "apel-drag";
-  var BEST_KEY = "szlam-gry:" + GAME_ID + ":best";
-  var szlam = null;
-  var run = null;
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay");
+  const modalContent = document.getElementById("modalContent");
 
-  if (window.SzlamGry) {
-    SzlamGry.init({ game: GAME_ID }).then(function (c) {
-      szlam = c;
-      renderStartLogin();
-    });
-  }
+  document.addEventListener("touchmove", e => {
+    if (overlay.style.display === "none") e.preventDefault();
+  }, { passive: false });
 
-  function renderStartLogin() {
-    var box = document.getElementById("szlamStartLogin");
-    if (!box || !szlam || !szlam.online || szlam.player) return;
-    box.innerHTML = `<button class="btn-secondary" id="szlamLoginBtnStart">Zaloguj się / Załóż konto</button>`;
-    document.getElementById("szlamLoginBtnStart").onclick = function () {
-      szlam.login().then(function () {
-        if (szlam.player) box.innerHTML = "";
-      });
-    };
-  }
-
-  const EVENTS = [
-    {
-      tool: "wipe",
-      icon: "💦",
-      title: "Obszczana deska!",
-      quote: "„Wycierali by deskę przed użyciem…”",
-      fx: `<circle cx="24" cy="48" r="3" fill="#e9c46a"/><circle cx="56" cy="50" r="3.5" fill="#e9c46a"/><circle cx="34" cy="63" r="2.5" fill="#e9c46a"/><circle cx="49" cy="41" r="2.5" fill="#e9c46a"/>`
-    },
-    {
-      tool: "lift",
-      icon: "🎿",
-      title: "Skok na Małysza!",
-      quote: "„Jak musicie sikać na Małysza, podnieście deskę nogą!”",
-      fx: `<text x="40" y="57" font-size="18" text-anchor="middle">⬆️</text>`
-    },
-    {
-      tool: "brush",
-      icon: "💩",
-      title: "Ślady po dwójce!",
-      quote: "„Albo robią kupę…”",
-      fx: `<circle cx="36" cy="53" r="4.5" fill="#5c3a21"/><circle cx="45" cy="55" r="3.5" fill="#4a2e19"/><circle cx="41" cy="50" r="3" fill="#6b4426"/>`
-    },
-    {
-      tool: "flush",
-      icon: "🌊",
-      title: "Nie spuszczona!",
-      quote: "„I życie byłoby mniej przechlapane!”",
-      fx: `<ellipse cx="40" cy="53" rx="13" ry="7" fill="#c9a227" opacity="0.75"/>`
-    }
-  ];
-
-  // --- WEB AUDIO API: EFEKTY + PRZYSPIESZAJĄCY BICIK ---
+  // --- DŹWIĘKI (WEB AUDIO API) ---
   let audioCtx = null;
-  let noiseBuf = null;
   let isMuted = false;
-  let musicEnabled = true;
-
-  let beatTimer = null;
-  let beatStep = 0;
-  const BASS_PATTERN = [110, 0, 110, 130.8, 146.8, 0, 130.8, 98];
 
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    if (!noiseBuf) {
-      const len = audioCtx.sampleRate * 1.5;
-      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    }
   }
 
   function toggleMute() {
@@ -818,480 +288,682 @@
     document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
   }
 
-  function toggleMusic() {
-    musicEnabled = !musicEnabled;
-    document.getElementById("musicBtn").textContent = musicEnabled ? "🎵" : "🚫🎵";
-    if (running && musicEnabled) startBeat();
-    else stopBeat();
-  }
-
-  function getCurrentBpm() {
-    const speedRatio = Math.max(0, Math.min(1, (4.8 - timeLimit) / (4.8 - 1.6)));
-    return Math.round(118 + speedRatio * 87);
-  }
-
-  function playBeatStep() {
-    if (!running || isMuted || !musicEnabled || !audioCtx) return;
-    const t = audioCtx.currentTime;
-    const step = beatStep % 8;
-
-    if (step % 2 === 0) {
+  function playPluck(freq = 280, dur = 0.16) {
+    if (isMuted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(145, t);
-      osc.frequency.exponentialRampToValueAtTime(42, t + 0.09);
-      gain.gain.setValueAtTime(0.11, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + dur);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(t);
-      osc.stop(t + 0.12);
-    } else {
-      const src = audioCtx.createBufferSource();
-      src.buffer = noiseBuf;
-      const hp = audioCtx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.setValueAtTime(5200, t);
+      osc.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playButtonChime() {
+    if (isMuted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      [660, 880].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, t + i * 0.05);
+        gain.gain.setValueAtTime(0.06, t + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.05 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + i * 0.05);
+        osc.stop(t + i * 0.05 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function playDamage() {
+    if (isMuted) return;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.025, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
-      src.connect(hp);
-      hp.connect(gain);
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(48, t + 0.28);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.29);
+      osc.connect(gain);
       gain.connect(audioCtx.destination);
-      src.start(t);
-      src.stop(t + 0.04);
-    }
-
-    const freq = BASS_PATTERN[step];
-    if (freq > 0) {
-      const bass = audioCtx.createOscillator();
-      const bGain = audioCtx.createGain();
-      bass.type = "triangle";
-      bass.frequency.setValueAtTime(freq, t);
-      bGain.gain.setValueAtTime(0.06, t);
-      bGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-      bass.connect(bGain);
-      bGain.connect(audioCtx.destination);
-      bass.start(t);
-      bass.stop(t + 0.13);
-    }
-    beatStep++;
+      osc.start(t);
+      osc.stop(t + 0.3);
+    } catch (e) {}
   }
 
-  function scheduleNextBeat() {
-    if (!running || !musicEnabled) { beatTimer = null; return; }
-    playBeatStep();
-    const eighthMs = (60 / getCurrentBpm() / 2) * 1000;
-    beatTimer = setTimeout(scheduleNextBeat, eighthMs);
-  }
+  // --- ŚWIAT GRY (SKLEP WOKULSKIEGO) ---
+  const WORLD_WIDTH = 2850;
+  const FLOOR_Y = 385;
+  const GRAVITY = 960;
 
-  function startBeat() {
-    stopBeat();
-    if (!musicEnabled || !running) return;
-    ensureAudio();
-    scheduleNextBeat();
-  }
-
-  function stopBeat() {
-    if (beatTimer) { clearTimeout(beatTimer); beatTimer = null; }
-  }
-
-  function playWipeSound() {
-    if (isMuted) return;
-    ensureAudio();
-    const t = audioCtx.currentTime;
-    for (let i = 0; i < 2; i++) {
-      const src = audioCtx.createBufferSource();
-      src.buffer = noiseBuf;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(2200 + i * 350, t + i * 0.14);
-      filter.Q.setValueAtTime(2.0, t + i * 0.14);
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.001, t + i * 0.14);
-      gain.gain.linearRampToValueAtTime(0.11, t + i * 0.14 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.14 + 0.12);
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      src.start(t + i * 0.14);
-      src.stop(t + i * 0.14 + 0.13);
-    }
-  }
-
-  function playLiftSeatSound() {
-    if (isMuted) return;
-    ensureAudio();
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(240, t);
-    osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
-    gain.gain.setValueAtTime(0.22, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.12);
-  }
-
-  function playBrushSound() {
-    if (isMuted) return;
-    ensureAudio();
-    const t = audioCtx.currentTime;
-    for (let i = 0; i < 3; i++) {
-      const start = t + i * 0.085;
-      const src = audioCtx.createBufferSource();
-      src.buffer = noiseBuf;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(950 + (i % 2) * 350, start);
-      filter.Q.setValueAtTime(1.4, start);
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.075);
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      src.start(start);
-      src.stop(start + 0.08);
-    }
-  }
-
-  function playFlushSound() {
-    if (isMuted) return;
-    ensureAudio();
-    const t = audioCtx.currentTime;
-    const src = audioCtx.createBufferSource();
-    src.buffer = noiseBuf;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(350, t);
-    filter.frequency.exponentialRampToValueAtTime(1100, t + 0.18);
-    filter.frequency.exponentialRampToValueAtTime(220, t + 0.72);
-    filter.Q.setValueAtTime(1.1, t);
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, t);
-    gain.gain.linearRampToValueAtTime(0.19, t + 0.12);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.78);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    src.start(t);
-    src.stop(t + 0.8);
-  }
-
-  function playErrorSound() {
-    if (isMuted) return;
-    ensureAudio();
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(150, t);
-    osc.frequency.exponentialRampToValueAtTime(75, t + 0.28);
-    gain.gain.setValueAtTime(0.16, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.32);
-  }
-
-  // --- STAN GRY ---
   let running = false;
-  let busyAnimating = false;
-  let score = 0;
-  let best = Number(localStorage.getItem(BEST_KEY) || 0);
-  let activeStall = -1;
-  let activeEvent = null;
-  let timeLimit = 4.8;
-  let timeLeft = 0;
   let lastTime = 0;
-  let rafId = null;
+  let timeElapsed = 0;
+  let camX = 0;
+  let lives = 3;
+  let score = 0;
+  let invuln = 0;
+  let shake = 0;
 
-  document.getElementById("bestStat").textContent = best;
+  let hooks = [];
+  let drums = [];
+  let buttons = [];
+  let shelves = [];
+  let dustMotes = [];
+  let floats = [];
 
-  async function startGame() {
-    ensureAudio();
-    run = null;
-    if (szlam) {
-      try {
-        run = await szlam.start();
-        window.__run = run;
-      } catch (e) {
-        run = null;
+  const doll = {
+    x: 160,
+    y: 190,
+    vx: 0,
+    vy: 0,
+    r: 16,
+    attachedHook: null,
+    ropeLen: 120,
+    angle: 0
+  };
+
+  const keys = {};
+  const touchHold = { left: false, right: false };
+
+  function buildLevel() {
+    hooks = [
+      { x: 160, y: 58 },
+      { x: 370, y: 46 },
+      { x: 590, y: 66 },
+      { x: 820, y: 48 },
+      { x: 1050, y: 62 },
+      { x: 1290, y: 44 },
+      { x: 1520, y: 68 },
+      { x: 1760, y: 50 },
+      { x: 1990, y: 60 },
+      { x: 2230, y: 46 },
+      { x: 2470, y: 58 },
+      { x: 2660, y: 68 }
+    ];
+
+    drums = [
+      { x: 480, y: 315, r: 44, speed: 3.6, phase: 0 },
+      { x: 935, y: 295, r: 48, speed: -4.2, phase: 1.2 },
+      { x: 1405, y: 310, r: 46, speed: 4.5, phase: 2.1 },
+      { x: 1645, y: 270, r: 42, speed: -5.0, phase: 0.5 },
+      { x: 2110, y: 300, r: 50, speed: 4.8, phase: 3.0 },
+      { x: 2350, y: 280, r: 44, speed: -4.3, phase: 1.7 }
+    ];
+
+    buttons = [
+      { x: 265, y: 175, got: false },
+      { x: 480, y: 135, got: false },
+      { x: 705, y: 165, got: false },
+      { x: 935, y: 145, got: false },
+      { x: 1170, y: 175, got: false },
+      { x: 1405, y: 130, got: false },
+      { x: 1640, y: 150, got: false },
+      { x: 1875, y: 170, got: false },
+      { x: 2110, y: 135, got: false },
+      { x: 2350, y: 145, got: false },
+      { x: 2570, y: 175, got: false }
+    ];
+
+    shelves = [];
+    for (let sx = 60; sx < WORLD_WIDTH - 120; sx += 260) {
+      shelves.push({
+        x: sx,
+        w: 170,
+        y: 120 + (sx % 3) * 32,
+        rows: 3
+      });
+    }
+
+    dustMotes = [];
+    for (let i = 0; i < 65; i++) {
+      dustMotes.push({
+        x: Math.random() * WORLD_WIDTH,
+        y: Math.random() * FLOOR_Y,
+        r: 1 + Math.random() * 2.4,
+        vx: -8 + Math.random() * 16,
+        vy: 6 + Math.random() * 12,
+        a: 0.15 + Math.random() * 0.45
+      });
+    }
+
+    floats = [];
+  }
+
+  function addFloat(text, x, y, color = "#e9c46a") {
+    floats.push({ text, x, y, vy: -32, life: 1.15, color });
+  }
+
+  function findNearestHook() {
+    let best = null;
+    let bestDist = 235;
+    for (const h of hooks) {
+      const d = Math.hypot(doll.x - h.x, doll.y - h.y);
+      if (d < bestDist && doll.y > h.y + 15) {
+        bestDist = d;
+        best = h;
       }
     }
+    return best;
+  }
 
-    document.getElementById("overlay").style.display = "none";
-    score = 0;
-    timeLimit = 4.8;
-    beatStep = 0;
-    busyAnimating = false;
+  function toggleRope() {
+    if (!running) return;
+    if (doll.attachedHook) {
+      doll.attachedHook = null;
+      doll.vy -= 175;
+      playPluck(330, 0.14);
+    } else {
+      const h = findNearestHook();
+      if (h) {
+        doll.attachedHook = h;
+        doll.ropeLen = Math.max(70, Math.min(185, Math.hypot(doll.x - h.x, doll.y - h.y)));
+        playPluck(220, 0.18);
+      } else {
+        playPluck(150, 0.09);
+      }
+    }
+  }
+
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (!running && k === " ") {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+    if (!keys[k] && (k === " " || k === "w" || k === "arrowup")) {
+      e.preventDefault();
+      toggleRope();
+    }
+    keys[k] = true;
+  });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+  // --- START STUKNIĘCIEM W EKRAN STARTOWY / KOŃCOWY ---
+  overlay.addEventListener("click", () => {
+    if (!running) startGame();
+  });
+
+  overlay.addEventListener("touchend", e => {
+    if (!running) {
+      e.preventDefault();
+      startGame();
+    }
+  });
+
+  // --- STEROWANIE DOTYKOWE (PRZYCISKI + PRZECIĄGANIE NA CANVASIE) ---
+  const leftBtn = document.getElementById("leftBtn");
+  const rightBtn = document.getElementById("rightBtn");
+  const actionBtn = document.getElementById("actionBtn");
+
+  function setLeft(state) {
+    touchHold.left = state;
+    leftBtn.style.filter = state ? "brightness(1.2)" : "";
+  }
+  function setRight(state) {
+    touchHold.right = state;
+    rightBtn.style.filter = state ? "brightness(1.2)" : "";
+  }
+
+  leftBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (leftBtn.setPointerCapture) leftBtn.setPointerCapture(e.pointerId);
+    setLeft(true);
+  });
+  leftBtn.addEventListener("pointerup", () => setLeft(false));
+  leftBtn.addEventListener("pointercancel", () => setLeft(false));
+
+  rightBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (rightBtn.setPointerCapture) rightBtn.setPointerCapture(e.pointerId);
+    setRight(true);
+  });
+  rightBtn.addEventListener("pointerup", () => setRight(false));
+  rightBtn.addEventListener("pointercancel", () => setRight(false));
+
+  actionBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    toggleRope();
+  });
+
+  const canvasTouch = { active: false, id: null, startX: 0, lastX: 0, moved: false };
+
+  canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if (!running || canvasTouch.active) return;
+    const t = e.changedTouches[0];
+    canvasTouch.active = true;
+    canvasTouch.id = t.identifier;
+    canvasTouch.startX = t.clientX;
+    canvasTouch.lastX = t.clientX;
+    canvasTouch.moved = false;
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (!canvasTouch.active || !running) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === canvasTouch.id) {
+        const dx = t.clientX - canvasTouch.lastX;
+        canvasTouch.lastX = t.clientX;
+        if (Math.abs(t.clientX - canvasTouch.startX) > 10) {
+          canvasTouch.moved = true;
+        }
+        doll.vx += dx * (doll.attachedHook ? 18 : 8);
+      }
+    }
+  }, { passive: false });
+
+  function endCanvasTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === canvasTouch.id) {
+        if (!canvasTouch.moved && running) {
+          toggleRope();
+        }
+        canvasTouch.active = false;
+        canvasTouch.id = null;
+      }
+    }
+  }
+  canvas.addEventListener("touchend", endCanvasTouch);
+  canvas.addEventListener("touchcancel", endCanvasTouch);
+
+  canvas.addEventListener("mousedown", e => {
+    e.preventDefault();
+    toggleRope();
+  });
+
+  function startGame() {
+    ensureAudio();
+    overlay.style.display = "none";
+    buildLevel();
+
     running = true;
+    timeElapsed = 0;
+    lives = 3;
+    score = 0;
+    invuln = 0;
+    shake = 0;
+    camX = 0;
+
+    doll.attachedHook = hooks[0];
+    doll.ropeLen = 135;
+    doll.x = hooks[0].x - 35;
+    doll.y = hooks[0].y + 130;
+    doll.vx = 90;
+    doll.vy = 0;
+
     updateHud();
-    openNextStall();
-    startBeat();
     lastTime = performance.now();
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   }
 
   function updateHud() {
+    document.getElementById("livesStat").textContent = lives > 0 ? "❤️".repeat(lives) : "💔";
     document.getElementById("scoreStat").textContent = score;
-    document.getElementById("bestStat").textContent = best;
-    document.getElementById("speedStat").textContent = `${timeLimit.toFixed(1)}s`;
+    const pct = Math.max(0, Math.min(100, Math.round((doll.x / (WORLD_WIDTH - 110)) * 100)));
+    document.getElementById("distStat").textContent = pct + "%";
   }
 
-  function closeAllStalls() {
-    for (let i = 0; i < 3; i++) {
-      const el = document.getElementById(`stall-${i}`);
-      el.classList.remove("active", "drop-hover");
-      document.getElementById(`fx-${i}`).innerHTML = "";
-    }
-  }
+  function hurtDoll(reason) {
+    if (invuln > 0) return;
+    lives--;
+    invuln = 1.5;
+    shake = 0.25;
+    playDamage();
+    addFloat(reason, doll.x, doll.y - 36, "#ff8787");
 
-  function openNextStall() {
-    closeAllStalls();
-    const prev = activeStall;
-    do {
-      activeStall = Math.floor(Math.random() * 3);
-    } while (activeStall === prev);
-
-    activeEvent = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-    timeLeft = timeLimit;
-
-    if (run) {
-      run.event("kabina_otwarta", { kabina: activeStall, tool: activeEvent.tool });
-    }
-
-    document.getElementById(`icon-${activeStall}`).textContent = activeEvent.icon;
-    document.getElementById(`title-${activeStall}`).textContent = activeEvent.title;
-    document.getElementById(`quote-${activeStall}`).textContent = activeEvent.quote;
-    document.getElementById(`fx-${activeStall}`).innerHTML = activeEvent.fx;
-    document.getElementById(`stall-${activeStall}`).classList.add("active");
-  }
-
-  function playCleanAnimation(stallIdx, tool) {
-    const animEl = document.getElementById(`clean-${stallIdx}`);
-    animEl.className = "clean-anim";
-
-    if (tool === "brush") {
-      animEl.innerHTML = `
-        <svg class="brush-svg" viewBox="0 0 24 74">
-          <rect x="10" y="2" width="4" height="20" rx="1.5" fill="#313335"/>
-          <polygon points="9,2 15,2 16,18 8,18" fill="#242628"/>
-          <ellipse cx="12" cy="20" rx="6" ry="2.5" fill="#1b1c1e"/>
-          <rect x="10.5" y="21" width="3" height="34" fill="#2a2c2e"/>
-          <rect x="11.5" y="21" width="1" height="34" fill="#4d5054"/>
-          <ellipse cx="12" cy="54" rx="4.5" ry="3" fill="#1b1c1e"/>
-          <ellipse cx="12" cy="62" rx="11" ry="11" fill="#0d0e10"/>
-          <path d="M4,60 C3,56 6,52 12,52 C18,52 21,56 20,60 C19,65 17,73 12,73 C7,73 5,65 4,60 Z" fill="#131518"/>
-          <path d="M3,58 L21,65 M4,65 L20,57 M2,62 L22,62 M5,55 L19,68 M12,50 L12,73 M7,54 L17,70 M17,54 L7,70 M10,51 L14,72 M15,52 L9,72 M3,61 L21,63 M5,60 L19,64 M4,58 L20,66" stroke="#0a0a0c" stroke-width="1.6"/>
-        </svg>
+    if (lives <= 0) {
+      running = false;
+      overlay.style.display = "flex";
+      modalContent.innerHTML = `
+        <h1 style="color:#ff8787;">💔 NICI SIĘ ZERWAŁY…</h1>
+        <p style="font-size:14px; margin:10px 0;">Zakurzona lalka nie zdążyła opuścić sklepu Wokulskiego tej nocy.</p>
+        <p style="color:#e9c46a;">Zebrane guziki: <strong>${score}</strong></p>
+        <button class="btn" onclick="startGame()">ZACZNIJ PONOWNIE</button>
+        <div style="font-size:11px; color:#c9a27e; margin-top:7px;">(lub po prostu stuknij w ekran / naciśnij Spację)</div>
       `;
     } else {
-      const emojiMap = { wipe: "🧻", lift: "🦶", flush: "💧" };
-      animEl.innerHTML = `<span class="clean-anim-inner">${emojiMap[tool]}</span>`;
+      const safeHook = findNearestHook() || hooks.reduce((a, b) =>
+        Math.abs(a.x - doll.x) < Math.abs(b.x - doll.x) ? a : b
+      );
+      doll.x = safeHook.x;
+      doll.y = safeHook.y + 125;
+      doll.vx = 40;
+      doll.vy = 0;
+      doll.attachedHook = safeHook;
+      doll.ropeLen = 125;
     }
-
-    void animEl.offsetWidth;
-    animEl.classList.add(`anim-${tool}`);
+    updateHud();
   }
 
-  function applyToolToStall(tool, stallIdx) {
-    if (!running || busyAnimating || activeStall === -1 || !activeEvent) return;
-
-    if (tool === "wipe") playWipeSound();
-    else if (tool === "lift") playLiftSeatSound();
-    else if (tool === "brush") playBrushSound();
-    else if (tool === "flush") playFlushSound();
-
-    if (run) {
-      run.event("akcja", { kabina: stallIdx, tool: tool });
-    }
-
-    if (stallIdx !== activeStall) {
-      endGame(`Upuściłeś narzędzie na zamkniętą kabinę nr ${stallIdx + 1}!`, "zamknieta");
-      return;
-    }
-
-    if (tool === activeEvent.tool) {
-      busyAnimating = true;
-      document.getElementById(`fx-${stallIdx}`).innerHTML = "";
-      playCleanAnimation(stallIdx, tool);
-
-      score++;
-      if (score > best) {
-        best = score;
-        localStorage.setItem(BEST_KEY, String(best));
-      }
-      timeLimit = Math.max(1.6, 4.8 - score * 0.14);
-      updateHud();
-
-      setTimeout(() => {
-        if (!running) return;
-        busyAnimating = false;
-        openNextStall();
-        lastTime = performance.now();
-      }, 480);
-    } else {
-      endGame(`Zły symbol! W kabinie nr ${activeStall + 1} było: „${activeEvent.title}”.`, "zle_narzedzie");
-    }
-  }
-
-  async function endGame(reason, kind) {
+  function winGame() {
     running = false;
-    busyAnimating = false;
-    stopBeat();
-    closeAllStalls();
-    playErrorSound();
-    const shell = document.getElementById("gameShell");
-    shell.classList.add("flash-bad");
-    setTimeout(() => shell.classList.remove("flash-bad"), 300);
-
-    const modal = document.getElementById("modalBox");
-    modal.innerHTML = `
-      <h1 style="color:#ff8787;">🚨 WSTYD ZOSTAJE!</h1>
-      <div class="source-tag">Źródło: Kult Szlamu nr 4</div>
-      <p style="font-size:14px; color:#fff; margin:10px 0;">${reason}</p>
-      <p style="font-size:13px; color:#b8e0a8; margin:0 0 8px 0;">
-        Ogarnięte kabiny: <strong>${score}</strong> • Rekord: <strong>${best}</strong>
-      </p>
-      <div class="szlam-info" id="szlamWynikInfo"></div>
-      <div id="szlamEndLogin" style="margin-bottom:10px;"></div>
-      <button class="btn" onclick="startGame()">SPRÓBUJ PONOWNIE</button>
+    playButtonChime();
+    overlay.style.display = "flex";
+    modalContent.innerHTML = `
+      <h1 style="color:#e9c46a;">🚪 Lalka wyszła ze sklepu Wokulskiego!</h1>
+      <p style="font-size:14px; margin:10px 0;">Nocne powietrze na zewnątrz jest chłodne i pachnie wolnością.</p>
+      <div class="quote">„Zakurzona lalka w zamkniętym sklepie Wokulskiego…” — udało się dotrzeć do uchylonych drzwi.</div>
+      <p style="color:#e9c46a;">Zebrane guziki: <strong>${score} / ${buttons.length}</strong> | Zachowane nici: <strong>${"❤️".repeat(lives)}</strong></p>
+      <button class="btn" onclick="startGame()">ZAGRAJ JESZCZE RAZ</button>
+      <div style="font-size:11px; color:#c9a27e; margin-top:7px;">(lub po prostu stuknij w ekran / naciśnij Spację)</div>
     `;
-    document.getElementById("overlay").style.display = "flex";
-
-    if (run) {
-      var r = run;
-      run = null;
-      if (kind === "czas") r.event("koniec_czasu", {});
-      try {
-        var out = await r.finish({ score: score });
-        var infoEl = document.getElementById("szlamWynikInfo");
-        if (infoEl) {
-          if (out.status === "verified") {
-            infoEl.textContent = "Oficjalny wynik: " + out.score + (out.rank ? " (miejsce #" + out.rank + ")" : "");
-          } else if (out.status === "rejected") {
-            infoEl.textContent = "Wynik odrzucony: " + (out.reason || "nieprawidłowa rozgrywka");
-          } else {
-            infoEl.textContent = "Tryb lokalny — zaloguj się, aby trafić do rankingu.";
-          }
-        }
-      } catch (e) {
-        // run przepadł (np. brak sieci)
-      }
-    }
-
-    var endLoginBox = document.getElementById("szlamEndLogin");
-    if (endLoginBox && szlam && szlam.online && !szlam.player) {
-      endLoginBox.innerHTML = `<button class="btn-secondary" id="szlamLoginBtnEnd">Zaloguj się / Załóż konto</button>`;
-      document.getElementById("szlamLoginBtnEnd").onclick = function () {
-        szlam.login().then(function () {
-          if (szlam.player) endLoginBox.innerHTML = "";
-        });
-      };
-    }
   }
 
   function loop(now) {
     if (!running) return;
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
+    timeElapsed += dt;
 
-    if (!busyAnimating && activeStall !== -1) {
-      timeLeft -= dt;
-      const pct = Math.max(0, (timeLeft / timeLimit) * 100);
-      document.getElementById(`timer-${activeStall}`).style.width = `${pct}%`;
+    if (invuln > 0) invuln -= dt;
+    if (shake > 0) shake -= dt;
 
-      if (timeLeft <= 0) {
-        endGame(`Zabrakło czasu w kabinie nr ${activeStall + 1}!`, "czas");
-        return;
+    let steer = 0;
+    if (keys["a"] || keys["arrowleft"] || touchHold.left) steer -= 1;
+    if (keys["d"] || keys["arrowright"] || touchHold.right) steer += 1;
+
+    if (doll.attachedHook) {
+      const h = doll.attachedHook;
+      doll.vx += steer * 560 * dt;
+      doll.vy += GRAVITY * dt;
+
+      doll.x += doll.vx * dt;
+      doll.y += doll.vy * dt;
+
+      const dx = doll.x - h.x;
+      const dy = doll.y - h.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = dx / dist;
+      const ny = dy / dist;
+
+      if (dist > doll.ropeLen) {
+        doll.x = h.x + nx * doll.ropeLen;
+        doll.y = h.y + ny * doll.ropeLen;
+        const radialVel = doll.vx * nx + doll.vy * ny;
+        if (radialVel > 0) {
+          doll.vx -= radialVel * nx;
+          doll.vy -= radialVel * ny;
+        }
+      }
+      doll.vx *= Math.pow(0.992, dt * 60);
+      doll.vy *= Math.pow(0.992, dt * 60);
+      doll.angle = Math.atan2(dx, dy) * -0.5;
+    } else {
+      doll.vx += steer * 240 * dt;
+      doll.vy += GRAVITY * dt;
+      doll.x += doll.vx * dt;
+      doll.y += doll.vy * dt;
+      doll.angle += doll.vx * 0.002 * dt;
+    }
+
+    if (doll.x < 30) { doll.x = 30; doll.vx = Math.abs(doll.vx) * 0.5; }
+    if (doll.y < 24) { doll.y = 24; doll.vy = Math.abs(doll.vy) * 0.3; }
+
+    if (doll.y >= FLOOR_Y - doll.r) {
+      hurtDoll("KURZ NA PODŁODZE!");
+    }
+
+    for (const d of drums) {
+      const dist = Math.hypot(doll.x - d.x, doll.y - d.y);
+      if (dist < doll.r + d.r - 6) {
+        hurtDoll("BĘBEN PRALKI!");
+        break;
       }
     }
 
-    rafId = requestAnimationFrame(loop);
-  }
-
-  // --- OBSŁUGA PRZECIĄGANIA (POINTER EVENTS) ---
-  const ghost = document.getElementById("dragGhost");
-  let draggedTool = null;
-  let originEl = null;
-
-  function clearDropHighlights() {
-    for (let i = 0; i < 3; i++) {
-      document.getElementById(`stall-${i}`).classList.remove("drop-hover");
-    }
-  }
-
-  document.querySelectorAll(".tool-symbol").forEach(el => {
-    el.addEventListener("pointerdown", e => {
-      if (!running || busyAnimating) return;
-      e.preventDefault();
-      ensureAudio();
-      draggedTool = el.dataset.tool;
-      originEl = el;
-      el.classList.add("dragging-origin");
-
-      if (el.dataset.type === "brush") {
-        ghost.innerHTML = el.querySelector("svg").outerHTML;
-      } else {
-        ghost.innerHTML = `<span style="font-size:52px; line-height:1;">${el.dataset.content}</span>`;
+    for (const b of buttons) {
+      if (!b.got && Math.hypot(doll.x - b.x, doll.y - b.y) < doll.r + 16) {
+        b.got = true;
+        score++;
+        playButtonChime();
+        addFloat("+1 GUZIK", b.x, b.y - 18, "#ffd43b");
       }
+    }
 
-      ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY}px`;
-      ghost.style.display = "block";
+    if (doll.x >= WORLD_WIDTH - 125) {
+      winGame();
+      return;
+    }
+
+    const targetCam = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, doll.x - canvas.width * 0.38));
+    camX += (targetCam - camX) * 0.1;
+
+    for (const m of dustMotes) {
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.y > FLOOR_Y) { m.y = 0; m.x = Math.random() * WORLD_WIDTH; }
+    }
+
+    floats = floats.filter(f => {
+      f.y += f.vy * dt;
+      f.life -= dt;
+      return f.life > 0;
     });
-  });
 
-  window.addEventListener("pointermove", e => {
-    if (!draggedTool) return;
-    ghost.style.left = `${e.clientX}px`;
-    ghost.style.top = `${e.clientY}px`;
-
-    clearDropHighlights();
-    const target = document.elementFromPoint(e.clientX, e.clientY);
-    const stallEl = target ? target.closest(".stall") : null;
-    if (stallEl) stallEl.classList.add("drop-hover");
-  });
-
-  function finishDrag(e) {
-    if (!draggedTool) return;
-    const tool = draggedTool;
-    draggedTool = null;
-    ghost.style.display = "none";
-    if (originEl) {
-      originEl.classList.remove("dragging-origin");
-      originEl = null;
-    }
-    clearDropHighlights();
-
-    const target = document.elementFromPoint(e.clientX, e.clientY);
-    const stallEl = target ? target.closest(".stall") : null;
-    if (stallEl) {
-      applyToolToStall(tool, Number(stallEl.dataset.stall));
-    }
+    updateHud();
+    draw();
+    if (running) requestAnimationFrame(loop);
   }
 
-  window.addEventListener("pointerup", finishDrag);
-  window.addEventListener("pointercancel", finishDrag);
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
 
-  window.addEventListener("keydown", e => {
-    const k = e.key.toLowerCase();
-    if (k === "m") toggleMute();
-    if (k === "b") toggleMusic();
-    if (!running && k === " ") {
-      e.preventDefault();
-      startGame();
+    const bg = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    bg.addColorStop(0, "#191221");
+    bg.addColorStop(1, "#2a1f2d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(-camX, 0);
+
+    for (const s of shelves) {
+      ctx.fillStyle = "#231914";
+      ctx.fillRect(s.x, s.y, s.w, FLOOR_Y - s.y);
+      ctx.strokeStyle = "#4d382c";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(s.x, s.y, s.w, FLOOR_Y - s.y);
+      for (let r = 1; r <= s.rows; r++) {
+        const ry = s.y + r * 62;
+        ctx.beginPath();
+        ctx.moveTo(s.x, ry);
+        ctx.lineTo(s.x + s.w, ry);
+        ctx.stroke();
+        ctx.fillStyle = "#3c2e2a";
+        ctx.fillRect(s.x + 18, ry - 26, 26, 26);
+        ctx.fillRect(s.x + 62, ry - 18, 34, 18);
+        ctx.fillRect(s.x + 115, ry - 30, 22, 30);
+      }
     }
-  });
+
+    const doorX = WORLD_WIDTH - 120;
+    const moonBeam = ctx.createLinearGradient(doorX, 0, doorX - 180, FLOOR_Y);
+    moonBeam.addColorStop(0, "rgba(233, 196, 106, 0.25)");
+    moonBeam.addColorStop(1, "rgba(233, 196, 106, 0.0)");
+    ctx.fillStyle = moonBeam;
+    ctx.beginPath();
+    ctx.moveTo(doorX, 90);
+    ctx.lineTo(doorX + 80, 90);
+    ctx.lineTo(doorX - 120, FLOOR_Y);
+    ctx.lineTo(doorX - 240, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#f4e1b6";
+    ctx.fillRect(doorX, 145, 76, FLOOR_Y - 145);
+    ctx.strokeStyle = "#8a6b52";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(doorX, 145, 76, FLOOR_Y - 145);
+    ctx.fillStyle = "#e9c46a";
+    ctx.font = "bold 12px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("WYJŚCIE", doorX + 38, 134);
+
+    ctx.fillStyle = "#2b1d16";
+    ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, canvas.height - FLOOR_Y);
+    ctx.strokeStyle = "#6e513e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, FLOOR_Y);
+    ctx.lineTo(WORLD_WIDTH, FLOOR_Y);
+    ctx.stroke();
+
+    for (const m of dustMotes) {
+      ctx.fillStyle = `rgba(244, 232, 200, ${m.a})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const nearest = !doll.attachedHook ? findNearestHook() : null;
+    for (const h of hooks) {
+      ctx.strokeStyle = "#8a6b52";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(h.x, 0);
+      ctx.lineTo(h.x, h.y);
+      ctx.stroke();
+
+      const isTarget = nearest === h;
+      ctx.fillStyle = isTarget ? "#ffe066" : "#c9a27e";
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, isTarget ? 9 : 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isTarget) {
+        ctx.strokeStyle = "rgba(255, 224, 102, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(doll.x, doll.y);
+        ctx.lineTo(h.x, h.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    for (const d of drums) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(timeElapsed * d.speed + d.phase);
+
+      ctx.fillStyle = "#495057";
+      ctx.beginPath();
+      ctx.arc(0, 0, d.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#adb5bd";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#212529";
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * (d.r * 0.56), Math.sin(a) * (d.r * 0.56), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    for (const b of buttons) {
+      if (b.got) continue;
+      const bob = Math.sin(timeElapsed * 4 + b.x) * 4;
+      ctx.save();
+      ctx.translate(b.x, b.y + bob);
+      ctx.fillStyle = "#e9c46a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#8a6b52";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#2a1f2d";
+      ctx.beginPath();
+      ctx.arc(-3, -3, 1.8, 0, Math.PI * 2);
+      ctx.arc(3, -3, 1.8, 0, Math.PI * 2);
+      ctx.arc(-3, 3, 1.8, 0, Math.PI * 2);
+      ctx.arc(3, 3, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (doll.attachedHook) {
+      ctx.strokeStyle = "rgba(244, 236, 225, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(doll.attachedHook.x, doll.attachedHook.y);
+      ctx.lineTo(doll.x, doll.y - 12);
+      ctx.stroke();
+    }
+
+    if (!(invuln > 0 && Math.floor(timeElapsed * 16) % 2 === 0)) {
+      ctx.save();
+      ctx.translate(doll.x, doll.y);
+      ctx.rotate(doll.angle);
+
+      ctx.fillStyle = "#c9a27e";
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.lineTo(-15, 18);
+      ctx.lineTo(15, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#6e4e35";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f4e8dc";
+      ctx.beginPath();
+      ctx.arc(0, -10, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1c1521";
+      ctx.beginPath();
+      ctx.arc(-3.5, -11, 1.8, 0, Math.PI * 2);
+      ctx.arc(3.5, -11, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(220, 100, 100, 0.45)";
+      ctx.beginPath();
+      ctx.arc(-5.5, -8, 2.2, 0, Math.PI * 2);
+      ctx.arc(5.5, -8, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    for (const f of floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.font = "bold 14px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
 </script>
 </body>
 </html>
